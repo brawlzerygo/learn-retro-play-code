@@ -14,7 +14,7 @@ ws.addEventListener('message', ev => { const m = JSON.parse(ev.data);
   if (m.id && wait.has(m.id)) { const [res, rej] = wait.get(m.id); wait.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); }
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') console.error('console:', m.params.args.map(a => a.value || a.description).join(' ').slice(0, 400));
   if (m.method === 'Runtime.exceptionThrown') console.error('exception:', (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 400));
-  if (m.method === 'Page.screencastFrame') { frames.push({ t: m.params.metadata.timestamp, data: m.params.data }); send('Page.screencastFrameAck', { sessionId: m.params.sessionId }, sid); } });
+  if (m.method === 'Page.screencastFrame') { if (!globalThis.recPaused) frames.push({ t: m.params.metadata.timestamp, data: m.params.data }); send('Page.screencastFrameAck', { sessionId: m.params.sessionId }, sid); } });
 let sid; const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; wait.set(i, [res, rej]); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
 const { targetId } = await send('Target.createTarget', { url: 'about:blank' }); ({ sessionId: sid } = await send('Target.attachToTarget', { targetId, flatten: true }));
 const W = +(process.env.REC_W || (phone ? 390 : 1280)), H = +(process.env.REC_H || (phone ? 844 : 720));   // REC_W/REC_H: another size (1920x1080 for board mock-ups)
@@ -49,6 +49,42 @@ if (scene === 'roll') {
   await click('#s-deck .dk'); await sleep(400); await ev(`(()=>{document.querySelector('#oppRand')&&document.querySelector('#oppRand').click();const b=[...document.querySelectorAll('#s-deck button')].find(b=>b.textContent.trim()==='Intermediate');b&&b.click();return 1})()`); await sleep(400);
   await click('#duelGo'); await sleep(2900);
   await send('Page.startScreencast', { format: 'jpeg', quality: 82, everyNthFrame: 1 }, sid); secs = +(process.env.REC_SECS || 26);
+} else if (scene === 'rewind') {
+  // 1.86 hotfix check (2026-12-01): the results screen's Duel log and Rewind buttons, then a rewind whose new line is the only one counted.
+  // The duel plays itself (autoplay, Fast) while recording is paused; pauses are cut from the clip (recGapCap)
+  globalThis.recGapCap = 1.2;
+  await ev(`(()=>{const s=JSON.parse(localStorage.getItem('lrplay:set')||'{}');s.speed='fast';s.muted=true;localStorage.setItem('lrplay:set',JSON.stringify(s));localStorage.setItem('lrplay:seenv','999');localStorage.removeItem('lrplay:resume');return 1})()`);
+  await send('Page.navigate', { url: 'http://localhost:8801/play/?rec=1&test=1&autoplay' }, sid);
+  for (let i = 0; i < 60; i++) { await sleep(250); try { if (await ev(`!!document.querySelector('#mainMenu .mi[data-go=mode]')`)) break; } catch {} } await sleep(1200);
+  await click('#mainMenu .mi[data-go=mode]'); await sleep(500); await click('[data-mode=standard]'); await sleep(600); await click('.fmt[data-fmt=goat]'); await sleep(900);
+  await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[0].click();return 1})()`); await sleep(2600); await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[1].click();const b=[...document.querySelectorAll('#s-deck button')].find(b=>b.textContent.trim()==='Beginner');b&&b.click();return 1})()`); await sleep(600);
+  await click('#duelGo');
+  const over = async () => { for (let i = 0; i < 600; i++) { await sleep(500); if (await ev(`!!document.getElementById('postBar')`)) return; } throw new Error('duel did not end'); };
+  globalThis.recPaused = true; await send('Page.startScreencast', { format: 'jpeg', quality: 80, everyNthFrame: 1 }, sid);
+  await over(); globalThis.recPaused = false; await sleep(1500);
+  await click('#postBar [data-p="res"]'); await sleep(3500);
+  await click('#resLog'); await sleep(2500); await click('.logdlg [data-x]'); await sleep(900);
+  await click('#resRew'); await sleep(2200);
+  await ev(`(()=>{const r=[...document.querySelectorAll('.rewdlg [data-r]')];const e=r[Math.max(0,r.length-3)];e.scrollIntoView({block:'center'});return 1})()`); await sleep(1200);
+  await ev(`(()=>{const r=[...document.querySelectorAll('.rewdlg [data-r]')];r[Math.max(0,r.length-3)].click();return 1})()`); await sleep(2600);   // the "are you sure?" question
+  await ev(`(()=>{const d=[...document.querySelectorAll('.dlg')].pop();d.querySelector('[data-y]').click();return 1})()`); await sleep(4000);
+  globalThis.recPaused = true; await over(); globalThis.recPaused = false; await sleep(1200);
+  await click('#postBar [data-p="res"]'); await sleep(1500);
+  await ev(`(()=>{const e=[...document.querySelectorAll('#s-results *')].find(x=>/damage in total/.test(x.textContent)&&x.children.length<2);e&&e.scrollIntoView({block:'center'});return 1})()`); secs = 3.5;
+} else if (scene === 'trapmon') {
+  // a Trap monster on the field shows its ATK/DEF (1.86 hotfix): Embodiment of Apophis Set, activated, lands in a Monster Zone with stats
+  const board = encodeURIComponent(JSON.stringify([{ st: [{ n: 'Embodiment of Apophis', pos: 'set' }], hand: ['Sangan'] }, { m: ['Mystic Tomato'] }]));
+  await ev(`(()=>{const s=JSON.parse(localStorage.getItem('lrplay:set')||'{}');s.speed='normal';s.muted=true;localStorage.setItem('lrplay:set',JSON.stringify(s));localStorage.setItem('lrplay:seenv','999');localStorage.removeItem('lrplay:resume');return 1})()`);
+  await send('Page.navigate', { url: 'http://localhost:8801/play/?rec=1&test=1&board=' + board }, sid);
+  for (let i = 0; i < 60; i++) { await sleep(250); try { if (await ev(`!!document.querySelector('#mainMenu .mi[data-go=mode]')`)) break; } catch {} } await sleep(1200);
+  await click('#mainMenu .mi[data-go=mode]'); await sleep(500); await click('[data-mode=standard]'); await sleep(600); await click('.fmt[data-fmt=goat]'); await sleep(900);
+  await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[0].click();return 1})()`); await sleep(2600); await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[1].click();return 1})()`); await sleep(600);
+  await click('#duelGo');
+  for (let i = 0; i < 80; i++) { await sleep(250); if (await ev(`(()=>{const D=self.__lr&&self.__lr.D;return !!(D&&D.prompt&&!D.busy&&D.prompt.type==='idle')})()`)) break; } await sleep(800);
+  await send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1 }, sid); await sleep(1200);
+  await ev(`(()=>{const D=self.__lr.D;const o=D.prompt.opts.find(o=>o.kind==='act');if(!o) throw new Error('no act: '+D.prompt.opts.map(o=>o.label).join('|'));self.__lr.send([o.key]);return 1})()`);
+  for (let i = 0; i < 40; i++) { await sleep(300); const t = await ev(`(()=>{const D=self.__lr.D;if(!D.prompt||D.busy) return 'wait';if(D.prompt.type==='idle') return 'idle';if(D.prompt.type==='respond'){self.__lr.send(['pass']);return 'p'}self.__lr.send([D.prompt.opts[0].key]);return 'x'})()`); if (t === 'idle') break; }
+  secs = 3;
 } else if (scene === 'undo') {
   // Undo (Zack, 2026-11-29: "make me a quick video on undo in action"): the ?demo Goat board with Undo on; you activate Mystical
   // Space Typhoon on their Set card, it resolves, then Undo puts everything back
@@ -84,7 +120,7 @@ if (scene === 'roll') {
 await sleep(secs * 1000);
 const endT = Date.now() / 1000; await send('Page.stopScreencast', {}, sid); await sleep(200);
 const fdir = fs.mkdtempSync(path.join(os.tmpdir(), 'frames-')); let list = '';
-frames.forEach((f, i) => { const p = path.join(fdir, `f${String(i).padStart(5, '0')}.jpg`); fs.writeFileSync(p, Buffer.from(f.data, 'base64')); const d = i + 1 < frames.length ? frames[i + 1].t - f.t : Math.max(0.04, endT - f.t); /* the last frame holds to the end */ list += `file '${p}'\nduration ${Math.max(0.01, d).toFixed(4)}\n`; });
+frames.forEach((f, i) => { const p = path.join(fdir, `f${String(i).padStart(5, '0')}.jpg`); fs.writeFileSync(p, Buffer.from(f.data, 'base64')); const d = Math.min(globalThis.recGapCap || 1e9, i + 1 < frames.length ? frames[i + 1].t - f.t : Math.max(0.04, endT - f.t)); /* the last frame holds to the end */ list += `file '${p}'\nduration ${Math.max(0.01, d).toFixed(4)}\n`; });
 list += `file '${path.join(fdir, `f${String(frames.length - 1).padStart(5, '0')}.jpg`)}'\n`;
 fs.writeFileSync(path.join(fdir, 'list.txt'), list);
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fdir, 'list.txt'), '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p', '-c:v', 'libx264', '-crf', '22', '-movflags', '+faststart', out]);
