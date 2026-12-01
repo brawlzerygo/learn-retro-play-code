@@ -48,7 +48,12 @@ function s.spcon(e,c)
 end
 function s.recon(e)
 	local c=e:GetHandler()
-	return c:IsFaceup() and c:GetDestination()==LOCATION_GRAVE and not c:IsDisabled() and c:IsAbleToDeck()
+	return c:IsFaceup() and c:GetDestination()==LOCATION_GRAVE and not c:IsDisabled()
+		and not Duel.IsExistingMatchingCard(s.gbfilter,0,LOCATION_MZONE,LOCATION_MZONE,1,nil)
+end
+--a face-up G.B. Hunter stops the return even when it leaves the field at the same time (ruling 8)
+function s.gbfilter(c)
+	return c:IsFaceup() and c:IsCode(4130270) and not c:IsDisabled()
 end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():GetSummonType()==SUMMON_TYPE_SPECIAL+1

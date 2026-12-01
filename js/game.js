@@ -1,13 +1,13 @@
 /* Learn Retro Play: the game. Screens, the deck picker, and the duel: engine events (from js/worker.js) become animations on
  the 3D table (js/table.js) and the HUD; your choices go back to the engine. The engine decides every rule; this file only
  shows the duel and passes on what you pick. */
-import { Table } from './table.js?v=440';
-import * as S from './sfx.js?v=440';
-import * as FX from './fx.js?v=440';
-import { Board, layoutOf, matChoice, wideZones } from './boards.js?v=440';
-import { NOTES, verLabel } from './notes.js?v=440';
-import { BUGFIXES } from './bugfixes.js?v=440';
-import { paintMenuBg } from './menubg.js?v=440';
+import { Table } from './table.js?v=443';
+import * as S from './sfx.js?v=443';
+import * as FX from './fx.js?v=443';
+import { Board, layoutOf, matChoice, wideZones } from './boards.js?v=443';
+import { NOTES, verLabel } from './notes.js?v=443';
+import { BUGFIXES } from './bugfixes.js?v=443';
+import { paintMenuBg } from './menubg.js?v=443';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -236,7 +236,7 @@ const artUrl = id => id == null ? 'img/back.webp' : typeof id === 'string' && TO
 
 /* ---------- the duel host ---------- */
 // the duel host: the rules come from YGOPro (the old engine was removed after 1.84)
-const newWorker = () => new Worker('js/worker.js?v=440' + (/[?&]yv=2\b/.test(location.search) ? '&yv=2' : ''));
+const newWorker = () => new Worker('js/worker.js?v=443' + (/[?&]yv=2\b/.test(location.search) ? '&yv=2' : ''));
 let W = newWorker();
 let READY = null; const readyP = new Promise(r => { W.addEventListener('message', function h(e) { if (e.data.type === 'ready') { READY = e.data.formats; W.removeEventListener('message', h); r(); } }); });
 W.postMessage({ type: 'init' });
@@ -383,6 +383,15 @@ async function renderDecks() {
       <div class="mute" style="font-size:16px;margin-top:10px;max-width:600px">${esc(LEVELS.find(l => l[0] === SEL.level)[2])}</div></div></div>`;
   if (!PK.you) $('#deckSide').insertAdjacentHTML('beforeend', `<div class="dk-pick"><div class="ph">Step 1 of 2</div><h3 class="disp">Choose your deck</h3><p>Pick a deck from the list on the left. Then pick the computer's deck, and the computer's level.</p></div>`);
   const ready = PK.you && PK.cpu; $('#duelGo').classList.toggle('off', !ready);
+  if (!MOBILE && DKWEB) {   // desktop: the phone's two seat tabs, so you can go back and change your deck (mock-ups ?dkweb=a|b|c)
+    const th = d => `<i style="background-image:url(${artUrl(keyCards(f, d)[0])})"></i>`;
+    const seat = (k, d, label, mt) => `<button class="${(mt === 'opp') === !!pickingOpp ? 'on' : ''} ${mt === 'opp' ? 'op' : ''}" data-mt="${mt}">${PK[k] ? th(d) : '<i class="empty"></i>'}<span><small>${label}</small>${PK[k] ? esc(d.name) : 'Choose'}</span>${PK[k] ? '<em>Change</em>' : ''}</button>`;
+    const html = seat('you', you, 'Your deck', 'you') + (DKWEB === 'c' ? '<b class="vs">VS</b>' : '') + seat('cpu', cpu, 'Opponent', 'opp');
+    let T = $('#mdTabs');
+    if (DKWEB === 'b') { T.innerHTML = ''; T.className = 'mdtabs'; T = document.createElement('div'); $('#deckSide').prepend(T); }   // the right panel is redrawn each time, so its seats are a fresh element
+    T.innerHTML = html; T.className = 'mdtabs web w' + DKWEB;
+    T.onclick = e => { const b = e.target.closest('[data-mt]'); if (!b) return; pickingOpp = b.dataset.mt === 'opp'; S.play('click'); renderDecks(); $('#deckList').scrollTop = 0; };
+  }
   if (MOBILE) {
     const thumb = d => `<i style="background-image:url(${artUrl(keyCards(f, d)[0])})"></i>`;
     const tb = (seat, d, label) => PK[seat] ? `${thumb(d)}<span><small>${label}</small>${esc(d.name)}</span>` : `<i class="empty"></i><span><small>${label}</small>Choose</span>`;
@@ -1956,6 +1965,7 @@ function declPop(what) {
    A slide: the list slides away and the computer's list slides in, under a blue "Now pick the computer's deck" bar
    B hand-off card: your deck locks in on a card in the middle of the screen, then it turns to the computer's side
    C stepper: a two-step bar over the tabs (1 Your deck, 2 Opponent) that fills in, and the screen turns blue */
+const DKWEB = (() => { const v = (new URLSearchParams(location.search).get('dkweb') || 'a').toLowerCase(); return ['a', 'b', 'c'].includes(v) ? v : 'a'; })();   // A, seats above the list, is the pick (Zack, 2026-12-01)
 const PICKFX = (() => { const v = (new URLSearchParams(location.search).get('pickfx') || 'b').toLowerCase(); return ['a', 'b', 'c'].includes(v) ? v : 'b'; })();   // B, the locked-in card (Zack, 2026-12-01: "lets try B")
 if (PICKFX) stage.dataset.pickfx = PICKFX;
 function oppHandoff(f, key, name) {

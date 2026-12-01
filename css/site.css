@@ -809,3 +809,29 @@ html[data-scr=duel] #lr-consent,html[data-scr=build] #lr-consent,html[data-scr=l
 /* deck rows: slightly rounded corners (Zack, 2026-12-01: "not fully rounded just slightly"); the row's panel is drawn by ::before, so it
    gets the rounding instead of the cut-corner shape. The Your deck / Opponent tabs stay as they were. */
 #stage #s-deck .dk::before{clip-path:none!important;border-radius:8px!important}
+/* desktop deck seats, mock-ups (?dkweb=a|b|c; Zack, 2026-12-01: "there no way to go back to change your deck... i like the mobile flow") */
+#stage:not(.m) .mdtabs.web{display:flex;gap:12px}
+#stage:not(.m) .mdtabs.web button{flex:1;min-width:0;display:flex;align-items:center;gap:14px;height:84px;padding:0 18px;border:1px solid #3a2f28;border-radius:12px;background:#1d1815;color:#cfc4b2;text-align:left;cursor:pointer}
+#stage:not(.m) .mdtabs.web button i{flex:none;width:56px;height:56px;border-radius:8px;background-size:135.4% auto;background-position:50% 38.3%;box-shadow:0 0 0 1px #4a3c31}
+#stage:not(.m) .mdtabs.web button i.empty{background:repeating-linear-gradient(45deg,#2a221d 0 6px,#221b17 6px 12px);box-shadow:inset 0 0 0 2px #4a3c31}
+#stage:not(.m) .mdtabs.web button span{flex:1;min-width:0;font:700 22px 'Space Grotesk';color:#f3ead9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage:not(.m) .mdtabs.web button small{display:block;font:700 12px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#ff7a45}
+#stage:not(.m) .mdtabs.web button.op small{color:#8fc1f0}
+#stage:not(.m) .mdtabs.web button em{font:700 12px 'Space Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#a8998a;padding:6px 10px;border:1px solid #4a3c31;border-radius:6px}
+#stage:not(.m) .mdtabs.web button.on{border-color:#ff5b1f;box-shadow:0 0 18px rgba(255,91,31,.3);background:#241c17}
+#stage:not(.m) .mdtabs.web button.on.op{border-color:#6aa8e8;box-shadow:0 0 18px rgba(106,168,232,.3);background:#18202a}
+#stage:not(.m) .mdtabs.web button.on em{display:none}
+#stage:not(.m) .mdtabs.web button:not(.on):hover{border-color:#6d5a4a}
+/* A: the two seats above the deck list, like the phone */
+#stage:not(.m) .mdtabs.wa{position:absolute;left:110px;top:200px;width:860px}
+#stage:not(.m)[data-dkwebA] .dk-wrap,#stage:not(.m) .mdtabs.wa ~ .dk-wrap{top:300px}
+/* B: the seats lead the right panel, stacked */
+#stage:not(.m) .mdtabs.wb{flex-direction:column;gap:10px;margin:0 0 18px}
+#stage:not(.m) .mdtabs.wb button{height:72px}
+/* C: a versus strip across the top */
+#stage:not(.m) .mdtabs.wc{position:absolute;left:110px;right:110px;top:190px;align-items:center}
+#stage:not(.m) .mdtabs.wc .vs{flex:none;font:700 26px 'Space Grotesk';color:#a8998a;letter-spacing:.08em}
+#stage:not(.m) .mdtabs.wc ~ .dk-wrap{top:300px}
+#stage:not(.m) .mdtabs.wc ~ .dk-side{top:300px}
+#stage:not(.m) .mdtabs.wa button,#stage:not(.m) .mdtabs.wc button{height:76px}
+#stage:not(.m) .mdtabs.wa{top:196px}
