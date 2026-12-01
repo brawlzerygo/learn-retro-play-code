@@ -876,3 +876,104 @@ html[data-scr=duel] #lr-consent,html[data-scr=build] #lr-consent,html[data-scr=l
 #stage.m #s-title .mhero .hrrow{display:flex;gap:10px;margin-top:12px}
 #stage.m #s-title .mhero .hrrow button{flex:1;height:44px;border-radius:7px;border:1px solid #4a3c31;background:rgba(23,18,15,.88);color:#f3ead9;font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #stage.m #s-title .mhero .hrrow button:active{transform:translateY(2px)}
+/* deck screen search (1.86, a player's request): decks by name or by a card they run */
+#stage .dksearch{flex:none;position:relative;display:flex;align-items:center}
+#stage .dksearch svg{position:absolute;left:14px;width:20px;height:20px;color:#a89c8d;pointer-events:none}
+#stage .dksearch input{width:100%;height:52px;padding:0 48px 0 46px;border-radius:8px;border:1px solid #4a3c31;background:#17120f;color:#f3ead9;font:500 19px 'Space Grotesk',sans-serif;outline:none}
+#stage .dksearch input:focus{border-color:#ff5b1f;box-shadow:0 0 0 3px rgba(255,91,31,.18)}
+#stage .dksearch input::placeholder{color:#7d7064}
+#stage .dksearch input::-webkit-search-cancel-button{display:none}
+#stage .dksearch button{position:absolute;right:8px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#a89c8d;cursor:pointer}
+#stage .dksearch button[hidden]{display:none}
+#stage .dksearch button svg{position:static;width:18px;height:18px}
+#stage .dk .dkhit{font:400 15px 'Space Mono',monospace;color:#ff7a45;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.m .dksearch input{height:44px;font-size:16px;padding-left:40px}
+#stage.m .dksearch svg{left:12px;width:18px;height:18px}
+#stage.m .dk .dkhit{font-size:11px}
+/* My decks: a star to favorite your own deck (1.86) */
+#stage .mydecks .mdfav{color:#a89c8d}
+#stage .mydecks .mdfav.on{color:#f5b301}
+#stage .mydecks .mdfav .star{width:20px;height:20px;display:block}
+/* after a duel: the bar over the final board (1.86) */
+#stage .postbar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:22px;padding:14px 18px;border-radius:12px;border:1px solid #ff5b1f;background:rgba(23,18,15,.96);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+#stage .postbar.lose{border-color:#6aa8e8}
+#stage .postbar .pbt{display:flex;flex-direction:column}
+#stage .postbar .pbt small{font:700 12px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#a89c8d}
+#stage .postbar .pbt b{font-size:34px;line-height:1;color:#f3ead9}
+#stage .postbar .pbk{display:flex;gap:10px}
+#stage .postbar .gb svg{width:18px;height:18px}
+#stage.m .postbar{left:12px;right:12px;transform:none;bottom:calc(var(--sab,0px) + 12px);flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+#stage.m .postbar .pbt{flex-direction:row;align-items:baseline;gap:10px}
+#stage.m .postbar .pbt b{font-size:24px}
+#stage.m .postbar .pbk .gb{flex:1;height:44px;font-size:12px;padding:0 6px}
+/* the log over the results screen and the Rewind list */
+#stage .logdlg .lines{max-height:560px;overflow:auto;font-size:15px;line-height:1.5;color:rgba(251,244,234,.88);margin:8px 0 14px}
+#stage .logdlg .lines div.turn{color:#ff7a45;font-weight:700;margin-top:8px}
+#stage .rewdlg .rewl{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+#stage .rewdlg .rewl .gb{justify-content:flex-start;gap:14px;text-align:left}
+#stage .rewdlg .rewl .rt{flex:none;font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#ff7a45;min-width:62px}
+#stage .rewdlg .rewl .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+#stage.m .logdlg .lines,#stage.m .rewdlg .rewl{max-height:55vh}
+#stage.m .rewdlg .rewl .gb{height:auto;min-height:48px;padding:8px 12px}
+/* web: the card pop-up with the phone's design (Zack, 2026-12-01): solid orange border, the card's name, an arrow resting on the card,
+   opening at its final spot; the buttons stay in one row (his pick for web) */
+#stage:not(.m) .amenu.mpop{position:absolute;z-index:60;width:auto!important;min-width:0;display:flex;flex-direction:column;gap:9px;padding:11px 12px 12px;background:#17120f!important;border:2px solid #ff5b1f!important;border-radius:12px!important;box-shadow:0 0 26px rgba(255,91,31,.45),0 18px 40px rgba(0,0,0,.65)!important;animation:mpopFadeW .16s ease-out}
+#stage:not(.m) .amenu.mpop::before,#stage:not(.m) .amenu.mpop::after{display:none!important;content:none!important}
+#stage:not(.m) .amenu.mpop .mpcap{font:700 14px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#ff7a45;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:560px}
+#stage:not(.m) .amenu.mpop.mweb .gb{width:auto!important;white-space:nowrap}
+#stage:not(.m) .amenu.mpop.mweb{flex-direction:column}
+#stage:not(.m) .amenu.mpop.mweb > .gb{display:inline-flex}
+#stage:not(.m) .amenu.mpop .mparr{position:absolute;left:var(--px,50%);bottom:-11px;width:18px;height:18px;background:#17120f;border-right:2px solid #ff5b1f;border-bottom:2px solid #ff5b1f;transform:translateX(-50%) rotate(45deg);pointer-events:none}
+#stage:not(.m) .amenu.mpop.below .mparr{bottom:auto;top:-11px;transform:translateX(-50%) rotate(225deg)}
+@keyframes mpopFadeW{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#stage:not(.m) .amenu.mpop{animation:none}}
+#stage:not(.m) .amenu.mpop.mweb{flex-direction:row;flex-wrap:wrap;max-width:900px}
+#stage:not(.m) .amenu.mpop.mweb .mpcap{flex:1 0 100%}
+#stage:not(.m) .amenu.mpop.mweb{flex-direction:column;flex-wrap:nowrap;max-width:none}
+#stage:not(.m) .amenu.mpop .mpcap{max-width:none;flex:none}
+#stage:not(.m) .amenu.mpop .mprow{display:flex;gap:8px}
+#stage:not(.m) .amenu.mpop .mprow .gb{flex:none}
+#stage:not(.m) .amenu.mpop.out{animation:mpopOutW .14s ease-in forwards!important;pointer-events:none}
+@keyframes mpopOutW{from{opacity:1}to{opacity:0}}
+#stage:not(.m) .amenu.mpop.out{animation:mpopOut2W .24s ease-out forwards!important}
+@keyframes mpopOut2W{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
+#stage #bListsPanel .lsearch{margin:0 0 14px}
+#stage #bListsPanel .ldeck .dkhit{font-size:13px;margin:0 0 2px}
+#stage.m #bListsPanel .ldeck .dkhit{font-size:10.5px}
+/* Deck lists: every tier tag sits on top of the cards with a solid fill (Zack, 2026-12-01: "should be solid color and over the cards") */
+#stage .ldeck .tg{z-index:4!important;opacity:1!important;background:#2b221c!important;border:1px solid #6d5a4a!important;color:#f3ead9!important;box-shadow:0 4px 10px rgba(0,0,0,.55)!important}
+#stage .ldeck .tg.hot{background:#e8561c!important;border-color:#e8561c!important;color:#fff!important}
+/* tier tags in Deck lists: the cream of the page's keys instead of brown (Zack, 2026-12-01: "different color that still blends with the page") */
+#stage .ldeck .tg{background:#f3ead9!important;border-color:#f3ead9!important;color:#17120f!important}
+#stage .ldeck .tg.hot{background:#e8561c!important;border-color:#e8561c!important;color:#fff!important}
+/* Deck lists: the search on the left of a smaller Goat / Edison switch, in one row (Zack, 2026-12-01) */
+#stage .blists .lsrow{display:flex;gap:10px;align-items:center}
+#stage .blists .lsrow .lsearch{flex:1;min-width:0;margin:0}
+#stage .blists .lsrow .lfmt{flex:none;display:flex;gap:6px}
+#stage .blists .lsrow .lfmt .gb{flex:none!important;padding:0 14px}
+#stage.m .blists .lsrow .lfmt .gb{height:44px;font-size:13px;padding:0 11px}
+#stage.m .blists .lsrow .lsearch input{height:44px}
+/* Deck lists: one color per tier, best first (Zack, 2026-12-01: "pills for all diff tiers needs to be different colors") */
+#stage .ldeck .tg.tt0{background:#e8561c!important;border-color:#e8561c!important;color:#fff!important}
+#stage .ldeck .tg.tt1{background:#f59e0b!important;border-color:#f59e0b!important;color:#1b1206!important}
+#stage .ldeck .tg.tt2{background:#6aa8e8!important;border-color:#6aa8e8!important;color:#0b1622!important}
+#stage .ldeck .tg.tt3{background:#5fbf7a!important;border-color:#5fbf7a!important;color:#0b1a10!important}
+#stage .ldeck .tg.tt4{background:#b08cf0!important;border-color:#b08cf0!important;color:#160d24!important}
+#stage .ldeck .tg.tt5{background:#f3ead9!important;border-color:#f3ead9!important;color:#17120f!important}
+/* the search lines up with Goat / Edison: same height, same top, smaller hint text */
+#stage .blists .lsrow{align-items:stretch}
+#stage .blists .lsrow .lfmt .gb{height:44px!important;min-height:44px!important;margin:0!important;transform:none!important}
+#stage .blists .lsrow .lsearch input{height:44px!important;box-sizing:border-box}
+#stage .blists .lsrow .lsearch input::placeholder{font-size:13px}
+#stage:not(.m) .blists .lsrow .lfmt .gb,#stage:not(.m) .blists .lsrow .lsearch input{height:52px!important}
+#stage:not(.m) .blists .lsrow .lsearch input::placeholder{font-size:16px}
+/* every search bar matches (Zack, 2026-12-01): the same box, icon and hint size, with the keys' raised bottom edge */
+#stage .dksearch input{box-shadow:0 5px 0 #0b0807!important;border-radius:6px!important;background:#221b16!important;border:1px solid #4a3c31!important}
+#stage .dksearch input:focus{border-color:#ff5b1f!important;box-shadow:0 5px 0 #0b0807,0 0 0 3px rgba(255,91,31,.18)!important}
+#stage .blists .lsrow .lsearch input::placeholder,#stage:not(.m) .blists .lsrow .lsearch input::placeholder{font-size:inherit}
+#stage #bBar .bqs{flex:1;min-width:0}
+#stage #bBar .bqs input{width:100%;height:52px;padding:0 16px 0 46px;font:500 19px 'Space Grotesk',sans-serif;color:#f3ead9}
+#stage.m #bBar .bqs input{height:44px;font-size:16px;padding-left:40px}
+#stage #bBar{align-items:stretch}
+#stage.m #bBar .fmtb .gb{height:44px!important;min-height:44px!important;margin:0!important}
+#stage:not(.m) #bBar .fmtb .gb{height:52px!important}

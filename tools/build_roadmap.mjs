@@ -30,6 +30,16 @@ export const PLANNED = [
 // these formats to a preselect based on the requests weve already gotten"; online set to 5 by Zack). The report Worker adds these to
 // real votes (SEED there must match); players who asked can still vote themselves.
 export const SEED = { 'fmt-perfect-circle': 5, 'fmt-hat': 4, 'fmt-tengu-plant': 1, 'online-rooms': 5, 'practice': 1, 'summon-effects': 1 };
+/* Feature requests (Zack, 2026-12-01: "when a feature is requested at least 3 times, it moves to the public roadmap page"): bug-fixes keeps
+   every request in notes/sessions/bug-fixes/board/features.json (asks across Instagram, Facebook and the in-game forms). Any feature with
+   3 or more asks that isn't done and has a roadmap entry ({ id: 'fr-...', icon, line }) joins the column, tagged with its ask count.
+   Ids start fr- so the report Worker accepts their votes without a redeploy. Done features stay on the timeline only. */
+const FEAT = path.join(play, '../notes/sessions/bug-fixes/board/features.json');
+const ICONS_OK = new Set(['layers', 'globe', 'cloud', 'package', 'sparkles', 'save', 'target', 'swords', 'mouse-pointer-click', 'bulb']);
+try { for (const f of (JSON.parse(fs.readFileSync(FEAT, 'utf8')).features || [])) {
+  if (!f.roadmap || f.status === 'done' || (f.asks || []).length < 3 || !/^fr-[a-z0-9-]{2,40}$/.test(f.roadmap.id) || PLANNED.some(x => x.id === f.roadmap.id)) continue;
+  PLANNED.push({ id: f.roadmap.id, icon: ICONS_OK.has(f.roadmap.icon) ? f.roadmap.icon : 'bulb', t: f.title, d: f.roadmap.line || f.title, tag: 'req', asks: f.asks.length, order: PLANNED.length });
+} } catch (e) { console.warn('feature requests not read:', e.message); }
 export const VOTE_IDS = PLANNED.flatMap(x => x.items ? x.items.map(s => s.id) : [x.id]);
 // the two numbers, counted fresh on every build (Zack, 2026-11-30: "auto update those counters whenever we're fixing bugs and pushing
 // updates"): every live publish of the game (commits in play-site/, the live repo) and every player report marked fixed in FEEDBACK.md

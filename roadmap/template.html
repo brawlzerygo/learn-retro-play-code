@@ -1,7 +1,7 @@
 <title>Roadmap</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Where Learn Retro Play is going: what's coming up, what's planned, every update so far, and a vote on what comes next.">
+<meta name="description" content="Where Learn Retro Play is going: what's coming up, what players asked for, every update so far, and a vote on what comes next.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
 __SITE__
 <style>
@@ -30,7 +30,7 @@ h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margi
 .lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
 .live{display:inline-block;margin-bottom:10px}
 .tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px;white-space:nowrap}
-.t-live{background:rgba(95,191,122,.15);color:var(--green)}.t-plan{background:rgba(245,158,11,.14);color:var(--amber)}.t-idea{background:rgba(106,168,232,.15);color:var(--blue)}
+.t-live{background:rgba(95,191,122,.15);color:var(--green)}.t-plan{background:rgba(245,158,11,.14);color:var(--amber)}.t-idea{background:rgba(106,168,232,.15);color:var(--blue)}.t-req{background:rgba(255,91,31,.15);color:#ff7a45}
 .sec{display:flex;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0}
 .sec .c{margin-left:auto;color:var(--muted);letter-spacing:.06em}
 /* keys */
@@ -136,7 +136,9 @@ h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margi
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></symbol>
+<symbol id="i-mouse-pointer-click" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 __HEADER__
@@ -150,10 +152,10 @@ __HEADER__
   <section class="timeline" aria-labelledby="rt">
     <div class="tl" id="tl"></div>
   </section>
-  <aside class="side" aria-label="Planned features">
+  <aside class="side" aria-label="Feature requests">
     <div class="keys"><button class="key" id="suggest" type="button"><svg class="ico"><use href="#i-bulb"/></svg>Suggest a feature</button><a class="key or" href="https://play.learnretro.com/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Play now</a></div>
     <div class="stats" id="stats"></div>
-    <h2 class="sec">Planned<span class="c">Most votes first</span></h2>
+    <h2 class="sec">Feature requests<span class="c">Most votes first</span></h2>
     <div class="plist" id="plist"></div>
     <p class="note">Tap the arrow to vote for what you want next. One vote per item on each device; tap again to take it back. Format names from <a href="https://formatlibrary.com/" target="_blank" rel="noopener">Format Library</a>.</p>
   </aside>
@@ -193,7 +195,7 @@ function planned() {
   if (!rank) resort();
   const list = DATA.planned.slice().sort((a, b) => rank[a.id] - rank[b.id]);
   $('#plist').innerHTML = list.map(it => {
-    const head = (right, extra = '') => `<div class="vc"><div class="ib${it.tag === 'idea' ? ' idea' : ''}"><svg class="ico"><use href="#i-${it.icon}"/></svg></div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p>${extra || `<span class="tag t-${it.tag === 'idea' ? 'idea' : 'plan'}">${it.tag === 'idea' ? 'Idea' : 'Planned'}</span>`}</div>${right}</div>`;
+    const head = (right, extra = '') => `<div class="vc"><div class="ib${it.tag === 'idea' ? ' idea' : ''}"><svg class="ico"><use href="#i-${it.icon}"/></svg></div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p>${extra || `<span class="tag t-${it.tag === 'idea' ? 'idea' : it.tag === 'req' ? 'req' : 'plan'}">${it.tag === 'idea' ? 'Idea' : it.tag === 'req' ? `Asked by ${it.asks} players` : 'Planned'}</span>`}</div>${right}</div>`;
     if (!it.items) return head(upBtn(it.id));
     const op = !!opened[it.id], subs = it.items.slice().sort((a, b) => rank[a.id] - rank[b.id]);
     const btn = `<button class="open" type="button" aria-expanded="${op}" data-open="${it.id}"><svg class="ico"><use href="#i-chev"/></svg>${op ? 'Hide' : it.items.length + ' ' + it.unit + ' · tap to vote'}</button>`;

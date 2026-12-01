@@ -19,6 +19,8 @@ const LIMITS = { report: { bytes: 120000, perIp: 6, daily: 300 }, duel: { bytes:
 const WHERE_ORIGINS = ['https://learnretro.com', 'https://www.learnretro.com', 'https://play.learnretro.com', 'https://preview.learnretro.com', 'http://preview.learnretro.com', 'https://brawlzerygo.github.io'];
 // roadmap votes (Zack, 2026-11-30): learnretro.com/roadmap, upvote only, one vote per item per browser (a random id the browser makes;
 // no name, account or IP stored). Item ids and starting counts come from play/tools/build_roadmap.mjs (VOTE_IDS, SEED): keep them in step.
+// feature requests that reached 3 asks join the roadmap with an fr- id (2026-12-01); any such id takes votes, no redeploy needed
+const voteOk = id => typeof id === 'string' && (VOTE_ITEMS.has(id) || /^fr-[a-z0-9-]{2,40}$/.test(id));
 const VOTE_ITEMS = new Set(['fmt-perfect-circle', 'fmt-hat', 'fmt-tengu-plant', 'fmt-wind-up', 'online-rooms', 'online-matchmaking', 'practice', 'accounts', 'boosters', 'summon-effects', 'save-export']);
 const SEED = { 'fmt-perfect-circle': 5, 'fmt-hat': 4, 'fmt-tengu-plant': 1, 'online-rooms': 5, 'practice': 1, 'summon-effects': 1 };
 const VOTE_ORIGINS = [...WHERE_ORIGINS, 'http://localhost:8801'];
@@ -55,13 +57,13 @@ export default {
         const recent = (hits.get(key) || []).filter(t => now - t < WINDOW); if (recent.length >= 80) return out({ error: 'too many, try again later' }, 429);
         let r; try { r = JSON.parse((await request.text()).slice(0, 500)); } catch { return out({ error: 'bad request' }, 400); }
         voter = s(r && r.voter, 64);
-        if (!VOTE_ITEMS.has(r && r.item) || !/^[a-z0-9-]{8,64}$/i.test(voter)) return out({ error: 'bad request' }, 400);
+        if (!voteOk(r && r.item) || !/^[a-z0-9-]{8,64}$/i.test(voter)) return out({ error: 'bad request' }, 400);
         if (r.on) await env.DB.prepare('INSERT OR IGNORE INTO votes (item, voter, created) VALUES (?, ?, ?)').bind(r.item, voter, new Date().toISOString()).run();
         else await env.DB.prepare('DELETE FROM votes WHERE item = ? AND voter = ?').bind(r.item, voter).run();
         recent.push(now); hits.set(key, recent);
       } else if (request.method !== 'GET') return out({ error: 'not found' }, 404);
       const counts = { ...SEED }, rows = await env.DB.prepare('SELECT item, COUNT(*) AS n FROM votes GROUP BY item').all();
-      for (const x of rows.results) if (VOTE_ITEMS.has(x.item)) counts[x.item] = (counts[x.item] || 0) + x.n;
+      for (const x of rows.results) if (voteOk(x.item)) counts[x.item] = (counts[x.item] || 0) + x.n;
       let mine = [];
       if (/^[a-z0-9-]{8,64}$/i.test(voter)) mine = (await env.DB.prepare('SELECT item FROM votes WHERE voter = ?').bind(voter).all()).results.map(x => x.item);
       return out({ counts, mine });
