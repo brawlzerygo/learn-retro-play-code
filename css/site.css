@@ -691,8 +691,7 @@ html[data-scr=duel] #lr-consent,html[data-scr=build] #lr-consent,html[data-scr=l
 /* the duel bar reads as one row of tape keys (Zack, 2026-11-30: "turn counter and phase button dont match the undo and duel log buttons"):
    the Turn counter and the Phase key take the same face, edge and drop as Undo and Log; the phase label keeps its color for whose turn it is */
 #stage .turnm::before,#stage .dial::before{background:#221b16!important;border:1px solid #4a3c31!important;border-radius:10px!important;box-shadow:0 4px 0 #0b0807!important}
-#stage .dial:active::before{box-shadow:0 2px 0 #0b0807!important}
-#stage .dial:active{translate:0 3px}
+#stage .dial:active::before{box-shadow:0 2px 0 #0b0807!important}   /* no translate on press: desktop places the key with translate, so moving it made the click miss (1.84 hotfix) */
 /* the menu key on phones (Zack, 2026-11-30: "menu button in corner icon is off center and the whole button isnt sitting cleanly"): its hidden
    label still took a 10px gap beside the icon, pushing the icon left; now the icon is centered and the key sits centered in the Life Points bar */
 #stage.m:not(.ml) #tMenu{gap:0!important;height:30px!important;width:40px!important;bottom:calc(var(--sab) + 14px)!important}
