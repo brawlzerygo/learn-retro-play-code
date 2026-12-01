@@ -1,11 +1,11 @@
-// the engine: YGOPro, the game's engine since 1.84 (Zack, 2026-12-01: "we need everything on the new engine"); OLD=1 runs the old one
-const OLDE = !!process.env.OLD; let YLIB = null, YMOD = null;
+// the engine: YGOPro, the game's only engine (Zack, 2026-12-01: "we need everything on the new engine")
+const OLDE = false; let YLIB = null, YMOD = null;
 // Drafts random decks with the game's own draft code (js/game.js, ARENA DRAFT) and plays them computer vs computer through the duel host,
 // to catch card mixes the prebuilt decks never put together. node play/tools/test_draft.js [duels per pool]
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const PLAY = path.join(__dirname, '..'), N = +process.argv[2] || 3;
 function host() {
-  const out = []; const ctx = { console, Math, Date, setTimeout, location: { search: OLDE ? '?engine=old' : '' }, postMessage: m => out.push(m), performance };
+  const out = []; const ctx = { console, Math, Date, setTimeout, location: { search: '' }, postMessage: m => out.push(m), performance };
   if (!OLDE) ctx.ygoBoot = async E => E.boot(YLIB, YMOD);
   ctx.self = ctx; ctx.importScripts = (...fs_) => { for (const f of fs_) vm.runInContext(fs.readFileSync(path.join(PLAY, 'js', f.replace(/\?.*$/, '')), 'utf8'), ctx, { filename: f }); };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(PLAY, 'js/worker.js'), 'utf8'), ctx, { filename: 'worker.js' });

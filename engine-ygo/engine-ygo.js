@@ -104,7 +104,10 @@ E.newDuel = function (cfg) {
   if (!LIB) throw new Error('YGOPro core not loaded (E.boot)');
   if (ACTIVE && ACTIVE.dirty) save(ACTIVE);
   load(BASE); ACTIVE = null;   // each duel lives alone in the core's memory, so copies stay small
-  const g = { cfg, swap: cfg.first === 1 ? 1 : 0, nextU: 1, p: [emptyP(cfg.names ? cfg.names[0] : 'You', cfg.decks[0].name), emptyP(cfg.names ? cfg.names[1] : 'Computer', cfg.decks[1].name)],
+  /* yv: the stand-in's rules revision a duel was played under, saved with it (like standbyWin), so a saved duel replays with the same
+   questions in the same order. 1 = 1.84 as released. 2 (2026-12-01): the Damage Step window for the attacker too (Honest), trigger
+   windows always offered (a second waiting trigger), and the extra Normal Summon used first (Swap Frog, Brain Research Lab). */
+  const g = { cfg, yv: cfg.yv || E.defaultYv || 1, swap: cfg.first === 1 ? 1 : 0, nextU: 1, p: [emptyP(cfg.names ? cfg.names[0] : 'You', cfg.decks[0].name), emptyP(cfg.names ? cfg.names[1] : 'Computer', cfg.decks[1].name)],
     turnNo: 0, tp: 0, phase: 'draw', chain: [], history: [], pzs: [], log: [], winner: null, why: '', prompt: null, hooks: null, mem: null, dirty: true, sel: null, lastEv: null, ns: [0, 0], aw: null, ctrHint: null };
   const board = cfg.board || null;
   const s = (cfg.seed >>> 0) || 1;
@@ -203,6 +206,7 @@ function run(g, resp) {
   for (let guard = 0; guard < 5000; guard++) {
     const st = LIB.duelProcess(g.h), msgs = LIB.duelGetMessage(g.h);
     let sel = null;
+    if (root.YGO_TRACE) for (const m of msgs) root.YGO_TRACE(g, m); // debugging: every core message (tests only)
     for (const m of msgs) { const r = apply(g, m); if (r) sel = m; }
     if (g.winner != null) { g.prompt = null; sync(g); return; }
     if (st === MOD.OcgProcessResult.END) { g.prompt = null; sync(g); return; }
@@ -272,7 +276,10 @@ function apply(g, m) {
       log(g, d ? `${E.name(a)} attacks ${d.pos === 'set' ? 'a face-down monster' : E.name(d)}.` : `${E.name(a)} attacks directly.`);
       ev(g, { type: 'attack', a, t: d, p: a.ctrl }); g.lastEv = 'attack'; g.lastBy = a.ctrl; g.lastAtk = a; break; }
     case 'BATTLE': g.inBattle = true; g.lastEv = 'battle'; break;
-    case 'DAMAGE_STEP_END': g.inBattle = false; break;
+    // the Damage Step is its own window for both players, the attacker included (Honest on your own attack: a player's report behind
+    // guard ATK1; the "your own attack" skip below had swallowed it, 2026-12-01)
+    case 'DAMAGE_STEP_START': if (g.yv >= 2) { g.lastEv = 'damage'; g.inDmg = true; } break;
+    case 'DAMAGE_STEP_END': g.inBattle = false; g.inDmg = false; break;
     case 'DAMAGE': { const p = seatOf(g, m.player); g.p[p].lp = Math.max(0, g.p[p].lp - m.amount); log(g, `${PN(g, p)} took ${m.amount} ${g.inBattle ? 'battle ' : ''}damage.`); ev(g, { type: 'damage', p, n: m.amount, battle: !!g.inBattle }); break; }
     case 'PAY_LPCOST': { const p = seatOf(g, m.player); g.p[p].lp = Math.max(0, g.p[p].lp - m.amount); log(g, `${PN(g, p)} paid ${m.amount} LP.`); ev(g, { type: 'damage', p, n: m.amount, battle: false }); break; }
     case 'RECOVER': { const p = seatOf(g, m.player); g.p[p].lp += m.amount; log(g, `${PN(g, p)} gained ${m.amount} LP.`); break; }
@@ -292,6 +299,16 @@ function apply(g, m) {
 /* ---------- the core's questions as our prompts ---------- */
 const by = (g, l) => findAt(g, l);
 const uOf = (g, l) => { const c = by(g, l); return c ? c.u : null; };
+// a series of choices inside one YGOPro question (an order, counters, zones): asked one step at a time; the answers are recorded like any
+// other, so a duel replays exactly. items: [{c (a card) or label, have (how many times it can be picked)}]
+function steps(g, p, n, items, text, finish, repeat = false) {
+  g.steps = { p, n, items, text, finish, repeat, picks: [] }; return stepAsk(g);
+}
+function stepAsk(g) {
+  const S = g.steps, used = i => S.picks.filter(x => x === i).length;
+  const opts = S.items.map((it, i) => ({ i, it })).filter(({ i, it }) => used(i) < (S.repeat ? it.have : 1)).map(({ i, it }) => ({ key: 's' + i, u: it.c ? it.c.u : undefined, label: it.c ? E.name(it.c) : it.label }));
+  g.sel = { steps: true, map: new Map() }; return ask(g, S.p, 'choose', S.text + (S.n > 1 ? ` (${S.picks.length + 1} of ${S.n})` : ''), opts);
+}
 function ask(g, p, type, text, opts, min = 1, max = 1, extra = {}) { g.prompt = { p, type, text, opts, min: Math.min(min, opts.length), max: Math.min(max, opts.length), ...extra }; return true; }
 function surface(g, m) {
   const t = T()[m.type], p = seatOf(g, m.player != null ? m.player : 0), RT = MOD.OcgResponseType;
@@ -301,7 +318,7 @@ function surface(g, m) {
   switch (t) {
     case 'SELECT_IDLECMD': {
       const A = MOD.SelectIdleCMDAction, out = [];
-      m.summons.forEach((l, i) => { const c = by(g, l); if (!c) return; const lv = E.lv(c); out.push({ key: 'ns:' + c.u, u: c.u, kind: 'ns', label: lv >= 5 ? 'Tribute Summon' : 'Normal Summon' }); add('ns:' + c.u, { type: RT.SELECT_IDLECMD, action: A.SELECT_SUMMON, index: i }); });
+      m.summons.forEach((l, i) => { const c = by(g, l); if (!c) return; const lv = E.lv(c); out.push({ key: 'ns:' + c.u, u: c.u, kind: 'ns', label: lv >= 5 && g.p[seatOf(g, m.player)].m.some(Boolean) ? 'Tribute Summon' : 'Normal Summon' }); /* no monster of yours to Tribute: it can only be a summon without Tributes (Blackwing - Sirocco the Dawn, a marketing screenshot 2026-12-01) */ add('ns:' + c.u, { type: RT.SELECT_IDLECMD, action: A.SELECT_SUMMON, index: i }); });
       m.monster_sets.forEach((l, i) => { const c = by(g, l); if (!c) return; out.push({ key: 'set:' + c.u, u: c.u, kind: 'set', label: 'Set face-down' }); add('set:' + c.u, { type: RT.SELECT_IDLECMD, action: A.SELECT_MONSTER_SET, index: i }); });
       m.special_summons.forEach((l, i) => { const c = by(g, l); if (!c) return; const syn = c.zone === 'extra' && (D(c) || {}).k === 'synchro'; const k = (syn ? 'syn:' : 'sp:') + c.u; out.push({ key: k, u: c.u, kind: syn ? 'syn' : 'sp', label: syn ? 'Synchro Summon' : 'Special Summon' }); add(k, { type: RT.SELECT_IDLECMD, action: A.SELECT_SPECIAL_SUMMON, index: i }); });
       m.pos_changes.forEach((l, i) => { const c = by(g, l); if (!c) return; const flip = c.pos === 'set'; const k = (flip ? 'flip:' : 'pos:') + c.u; out.push({ key: k, u: c.u, kind: flip ? 'flip' : 'pos', label: flip ? 'Flip Summon' : c.pos === 'atk' ? 'Change to Defense' : 'Change to Attack' }); add(k, { type: RT.SELECT_IDLECMD, action: A.SELECT_POS_CHANGE, index: i }); });
@@ -327,13 +344,30 @@ function surface(g, m) {
     case 'SELECT_CHAIN': {
       const none = { type: RT.SELECT_CHAIN, index: null };
       if (!m.selects.length) return none;
+      if (g.yv >= 2) { // a pure translation (Zack, 2026-12-01: YGOPro is the source of truth, the layer only serves what it offers)
+        if (m.forced && m.selects.length === 1) return { type: RT.SELECT_CHAIN, index: 0 };   // the only legal answer
+        // copies of the same effect that must activate (two Sangans Tributed together): every order is the same, so there's nothing to ask
+        if (m.forced && m.selects.every(l => l.code === m.selects[0].code && String(l.description) === String(m.selects[0].description))) return { type: RT.SELECT_CHAIN, index: 0 };
+        const why = g.lastEv, minor = !why || (['chain', 'attack', 'summon'].includes(why) && g.lastBy === p); if (!g.inDmg) g.lastEv = null;
+        const out = m.selects.map((l, i) => { const c = by(g, l); const u = c ? c.u : null; const k = `a:${u}:${i}`; add(k, { type: RT.SELECT_CHAIN, index: i }); return { key: k, u, kind: 'act', label: desc(l.code, l.description) || 'Activate' }; });
+        if (!m.forced) { out.push({ key: 'pass', label: 'Pass' }); add('pass', none); }
+        const L = g.chain[g.chain.length - 1];
+        const text = m.forced ? 'Your effects must activate: which first?' : m.spe_count > 0 ? 'Use a triggered effect?' : why === 'chain' && L ? `${E.name(L.c)} was activated. Respond?` : why === 'attack' && g.lastAtk ? `${E.name(g.lastAtk)} is attacking. Respond?`
+          : why === 'summon' ? 'Respond to the summon?' : why === 'damage' || why === 'battle' ? 'Damage Step. Activate a card or effect?' : why === 'phase' || why === 'turn' ? `${PHNAME[g.phase]}. Activate a card or effect?` : 'Activate a card or effect?';
+        // minor: no new event since the last chance, or right after your own action. The game may auto-pass these for a player who
+        // chooses that in Settings; the engine never decides it
+        return ask(g, p, m.forced ? 'choose' : 'respond', text, out, 1, 1, m.forced ? {} : { minor }); // must activate: a choice of which first, not a response
+      }
       if (m.forced) return { type: RT.SELECT_CHAIN, index: 0 };   // an effect that must activate (a mandatory trigger) just does, as in our engine
       // the windows our engine asks in: a summon, an activation, an attack, the start of a phase, the Damage Step; others pass quietly
-      if (!m.forced && !g.lastEv) return none;
+      // a trigger window (the core marks it with spe_count) is always offered, even right after your own activation: a second
+      // waiting trigger was being passed as "your own chain" (two Gokipon, one Verdant Sanctuary search; guard 153, 2026-12-01)
+      const trig = g.yv >= 2 && m.spe_count > 0;
+      if (!m.forced && !g.lastEv && !trig) return none;
       // your own summon, attack or activation: our engine never asked you to respond to yourself (YGOPro offers the turn player the first
       // chance by the rules); the window passes to the opponent, keeping the game's pace
-      if (!m.forced && ['chain', 'attack', 'summon'].includes(g.lastEv) && g.lastBy === p) return none;
-      const why = g.lastEv; g.lastEv = null;
+      if (!m.forced && !trig && ['chain', 'attack', 'summon'].includes(g.lastEv) && g.lastBy === p) return none;
+      const why = g.lastEv; if (!g.inDmg) g.lastEv = null; // inside the Damage Step every chance stays open to both players
       const out = m.selects.map((l, i) => { const c = by(g, l); const u = c ? c.u : null; const k = `a:${u}:${i}`; add(k, { type: RT.SELECT_CHAIN, index: i }); return { key: k, u, kind: 'act', label: desc(l.code, l.description) || 'Activate' }; });
       if (!m.forced) { out.push({ key: 'pass', label: 'Pass' }); add('pass', none); }
       const L = g.chain[g.chain.length - 1];
@@ -346,6 +380,11 @@ function surface(g, m) {
     case 'SELECT_YESNO': { add('y', { type: RT.SELECT_YESNO, yes: true }); add('n', { type: RT.SELECT_YESNO, yes: false }); const s = desc(0, m.description) || desc(Number(BigInt(m.description) >> 20n), m.description);
       return ask(g, p, 'yesno', s || 'Yes or no?', [{ key: 'y', label: 'Yes' }, { key: 'n', label: 'No' }]); }
     case 'SELECT_OPTION': { const out = m.options.map((o, i) => { add('c' + i, { type: RT.SELECT_OPTION, index: i }); return { key: 'c' + i, label: desc(0, o) || `Option ${i + 1}` }; });
+      // which summon a Normal Summon or Set uses (YGOPro asks "Option 1" = the regular one, or an extra one like Swap Frog's or Brain
+      // Research Lab's): the extra one goes first, as the rulings say, so the regular one stays open for any monster (2026-12-01)
+      // which summon a Normal Summon or Set uses (YGOPro's "1" is the regular one; the other is an extra one like Swap Frog's): asked in plain words
+      if (g.yv >= 2 && g.summoning && m.options.some(o => String(o) === '1')) { m.options.forEach((o, i) => { if (String(o) === '1') out[i].label = 'Use your regular Normal Summon'; else out[i].label = 'Use the extra Normal Summon' + ((out[i].label.match(/\((.+)\)/) || [])[1] ? ` (${out[i].label.match(/\((.+)\)/)[1]})` : ''); });
+        return ask(g, p, 'choose', 'Which Normal Summon does this use?', out); }
       if (out.length === 1) return g.sel.map.get('c0'); return ask(g, p, 'choose', 'Choose an effect', out); }
     case 'SELECT_POSITION': {
       const ps = [[POS.FUA, 'Attack Position'], [POS.FUD, 'Defense Position'], [POS.FDD, 'Face-down Defense Position'], [POS.FDA, 'Face-down Attack Position']].filter(([b]) => m.positions & b);
@@ -354,7 +393,11 @@ function surface(g, m) {
       const nm = (BYID.get(String(ourId(m.code))) || {}).n || (Y().N[m.code]) || 'Monster';
       return ask(g, p, 'choose', `${nm}: which position?`, out);
     }
-    case 'SELECT_PLACE': case 'SELECT_DISFIELD': return { type: t === 'SELECT_PLACE' ? RT.SELECT_PLACE : RT.SELECT_DISFIELD, places: pickPlaces(g, m) };
+    case 'SELECT_DISFIELD': if (g.yv >= 2) { const free = []; for (let b = 0; b < 32; b++) if (!(m.field_mask & (1 << b))) { const q = b >= 16 ? 1 - m.player : m.player, off = b % 16; if (off >= 13) continue;
+        free.push({ place: { player: q, location: off < 8 ? LOC.MZONE : LOC.SZONE, sequence: off % 8 }, label: `${q === m.player ? 'Your' : "Your opponent's"} ${off < 8 ? 'Monster' : 'Spell & Trap'} Zone ${off % 8 + 1}` }); }
+        if (free.length > (m.count || 1)) return steps(g, p, m.count || 1, free.map(f => ({ label: f.label, have: 1 })), 'Choose a zone that can\'t be used', picks => ({ type: RT.SELECT_DISFIELD, places: picks.map(i => free[i].place) })); }
+      // falls through: one zone left to choose (or the old revision), as before
+    case 'SELECT_PLACE': return { type: t === 'SELECT_PLACE' ? RT.SELECT_PLACE : RT.SELECT_DISFIELD, places: pickPlaces(g, m) };
     case 'SELECT_CARD': case 'SELECT_TRIBUTE': case 'SELECT_SUM': {
       const list = m.selects; const cards = list.map(l => by(g, l));
       const opts = cards.map((c, i) => { const u = c ? c.u : 900000 + i; return { key: 'u' + u, u, label: c ? E.name(c) : (Y().N[list[i].code] || 'Card') }; });
@@ -372,8 +415,13 @@ function surface(g, m) {
       g.sel.unsel = true;
       return ask(g, p, 'pick', (HINTMSG[g.selHint] || 'Choose a card') + (m.can_finish ? ' (or none to finish)' : ''), opts, m.can_finish ? 0 : 1, 1);
     }
-    case 'SELECT_COUNTER': { const out = m.cards.map(() => 0); let left = m.count; for (let i = 0; i < m.cards.length && left; i++) { const k = Math.min(left, m.cards[i].count); out[i] = k; left -= k; } return { type: RT.SELECT_COUNTER, counters: out }; }
-    case 'SORT_CARD': case 'SORT_CHAIN': return { type: RT.SORT_CARD, order: null };
+    case 'SELECT_COUNTER': if (g.yv >= 2) return steps(g, p, m.count, m.cards.map((l, i) => ({ c: by(g, l), have: l.count })), 'Remove a counter from which card?',
+        picks => { const out = m.cards.map(() => 0); for (const i of picks) out[i]++; return { type: RT.SELECT_COUNTER, counters: out }; }, true);
+      { const out = m.cards.map(() => 0); let left = m.count; for (let i = 0; i < m.cards.length && left; i++) { const k = Math.min(left, m.cards[i].count); out[i] = k; left -= k; } return { type: RT.SELECT_COUNTER, counters: out }; }
+    case 'SORT_CARD': case 'SORT_CHAIN': if (g.yv >= 2 && m.cards.length >= 2) return steps(g, p, m.cards.length - 1, m.cards.map(l => ({ c: by(g, l), have: 1 })),
+        t === 'SORT_CHAIN' ? 'These go on the chain at the same time: which first? (the first one resolves last)' : 'Put these cards in order: which first?',
+        picks => { const order = m.cards.map(() => -1); picks.forEach((i, r) => { order[i] = r; }); let r = picks.length; order.forEach((v, i) => { if (v < 0) order[i] = r++; }); return { type: RT.SORT_CARD, order }; });
+      return { type: RT.SORT_CARD, order: null };
     case 'ANNOUNCE_NUMBER': { const out = m.options.map((n, i) => { add('c' + i, { type: RT.ANNOUNCE_NUMBER, value: i }); return { key: 'c' + i, label: String(n) }; }); return ask(g, p, 'choose', 'Declare a number', out); }
     case 'ANNOUNCE_RACE': { const out = []; for (let b = 0; b < 25; b++) if (Number(m.available) & (1 << b)) { const k = 'c' + out.length; add(k, { type: RT.ANNOUNCE_RACE, races: [BigInt(1 << b)] }); out.push({ key: k, label: RACE[b] || 'Type ' + b }); }
       return ask(g, p, 'choose', 'Declare a Type', out); }
@@ -446,9 +494,13 @@ function sumFix(m, want) {
 E.act = function (g, keys, pz) {
   use(g);
   const pr = g.prompt; if (!pr) throw new Error('No question waiting');
-  g.history.push(keys); g.pzs.push(pz || null); g.pz = pz || null;
+  g.history.push(keys); g.pzs.push(pz || null); g.pz = pz || null; g.summoning = pr.type === 'idle' && /^(ns|set):/.test(keys[0] || '');
   const sel = g.sel; let resp;
-  if (pr.type === 'pick' && sel && sel.multi) {
+  if (sel && sel.steps && g.steps) {
+    const i = /^s\d+$/.test(keys[0] || '') ? +keys[0].slice(1) : -1; if (!pr.opts.some(o => o.key === keys[0])) throw new Error(`Bad answer ${JSON.stringify(keys)} to ${pr.type}: ${pr.text}`);
+    g.steps.picks.push(i); if (g.steps.picks.length < g.steps.n) { stepAsk(g); return g; }
+    resp = g.steps.finish(g.steps.picks); g.steps = null;
+  } else if (pr.type === 'pick' && sel && sel.multi) {
     const { t, m, opts } = sel.multi; const idx = keys.map(k => opts.findIndex(o => o.key === k)).filter(i => i >= 0);
     // a Tribute pick counts each card's Tribute value (most 1, some 0 or 2): top up a short answer with the next cards so it reaches the minimum
     if (t === 'SELECT_TRIBUTE') { const v = i => (m.selects[i] && m.selects[i].release_param) || 0; let tt = idx.reduce((a, i) => a + v(i), 0);

@@ -4,7 +4,6 @@
 #   sh play/tools/check.sh ui            screen-only change (CSS, layout, text): the syntax check alone, no duels
 #   sh play/tools/check.sh engine [N]    engine, card, computer or duel-host change: sync the shared engine into play/,
 #                                        the syntax check, then N quick duels per format (default 10; Edison takes about 30 s a duel, Goat about 8 s), both formats at once
-#   OLD=1 sh play/tools/check.sh engine   the same duels on the old engine (kept for one release after the swap)
 #   FULL=1 sh play/tools/check.sh engine big releases only: the slow run (Tournament-level hints, post-match review)
 # Prints a few lines and exits non-zero on any failure. Run from the Learn Retro folder or anywhere.
 cd "$(dirname "$0")/../.." || exit 1
@@ -19,8 +18,8 @@ python3 build/check_js.py > /dev/null 2>&1 || exit 1
 [ "$MODE" = "engine" ] || exit 0
 Q=1; [ -n "$FULL" ] && Q=
 TMP=$(mktemp -d)
-# the duels run on the engine the game uses: YGOPro since the engine v2 swap (1.84); OLD=1 runs the old engine instead
-EN=ygo; [ -n "$OLD" ] && EN=
+# the duels run on the game's engine, YGOPro
+EN=ygo
 ( ENGINE=$EN QUICK=$Q node play/tools/test_worker.js "$N" edison > "$TMP/e.txt" 2>&1; echo $? > "$TMP/e.rc" ) &
 ( ENGINE=$EN QUICK=$Q node play/tools/test_worker.js "$N" goat > "$TMP/g.txt" 2>&1; echo $? > "$TMP/g.rc" ) &
 wait

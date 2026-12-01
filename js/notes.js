@@ -11,6 +11,7 @@ export const NOTES = [
     'Cards you can play glow orange, the card menu opens above the card, and the hand keeps its order.',
     'Phones: a simpler duel bar with the turn number on the Phase key, which glows when it is your move. Desktop: a higher camera that shows more of the board.',
     'Hints explain their reasons and show the next step of the plan.',
+    'Since launch: favorite decks with a star, cleaner deck art, a smarter computer at every level, and card rules fixes.',
   ] },
   { v: 183, date: 'Nov 30, 2026', items: [
     'New: Suggest a feature on the home screen. Send us an idea, pick what it\'s about, and popular ideas go on the roadmap.',

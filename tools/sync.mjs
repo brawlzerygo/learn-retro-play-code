@@ -1,5 +1,6 @@
 // Copies what the game needs from the Edison and Goat sites into play/, so play.learnretro.com stands alone:
-//   engine/   the shared rules engine, every card script file and the computer (copied as they are, never edited here)
+//   engine/   the computer (js/ai.js). The rules come from engine-ygo/ since 1.84; the old engine and its card scripts were removed
+//             after one release (game-engine, Zack approved, 2026-12-01; backup in notes/archive/old-engine-2026-12-01.tar.gz)
 //   data/     edison.js and goat.js: only the cards in that format's decks, plus its decks
 //   img/      the art for those cards (421x614 WebP, the same files the sites serve) and the card back
 // Run after any engine, card script, deck or art change:  node play/tools/sync.mjs
@@ -9,15 +10,10 @@ const ROOT = path.resolve(PLAY, '..');                       // learn-edison/
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const load = files => { const ctx = { window: {} }; vm.createContext(ctx); for (const f of files) vm.runInContext(rd(f), ctx, { filename: f }); return ctx.window; };
 
-for (const d of ['engine', 'engine/cards', 'data', 'img']) fs.mkdirSync(path.join(PLAY, d), { recursive: true });
+for (const d of ['engine', 'data', 'img']) fs.mkdirSync(path.join(PLAY, d), { recursive: true });
 
-// engine, card scripts, computer
-// SYNC_SKIP=full-09,full-10 leaves out card files still being written (2026-11-26: the full card pool is scripted in batches)
-const SKIP = new Set((process.env.SYNC_SKIP || '').split(',').filter(Boolean).map(x => x.replace(/\.js$/, '') + '.js'));
-const engineFiles = ['js/engine.js', 'js/ai.js', ...fs.readdirSync(path.join(ROOT, 'js/cards')).filter(f => f.endsWith('.js') && !SKIP.has(f)).sort().map(f => 'js/cards/' + f)];
-for (const old of fs.readdirSync(path.join(PLAY, 'engine/cards'))) fs.rmSync(path.join(PLAY, 'engine/cards', old));
-for (const f of engineFiles) fs.copyFileSync(path.join(ROOT, f), path.join(PLAY, 'engine', f.replace('js/', '')));
-fs.writeFileSync(path.join(PLAY, 'engine/manifest.js'), `// written by tools/sync.mjs\nself.ENGINE_FILES = ${JSON.stringify(engineFiles.map(f => f.replace('js/', '')))};\n`);
+// the computer
+fs.copyFileSync(path.join(ROOT, 'js/ai.js'), path.join(PLAY, 'engine/ai.js'));
 
 // tokens: the engine's ids and their official token art (the same art the sites show)
 const TOKENS = { 'tok-sheep': [73915052, 73915053, 73915054, 73915055], 'tok-gorz': [44330099], 'tok-fluff': [15341822, 15341823] };
@@ -41,8 +37,9 @@ function pack(fmt, cardsFile, decksFile, cardsVar, decksVar, imgDir, classicFile
     return o;
   });
   // the deck builder's pool: every card the engine can play in this format (scripted, or a Normal monster), plus every deck card
-  const eng = load(engineFiles.filter(f => f !== 'js/ai.js')).EdisonEngine; eng.init(cards, { format: fmt });
-  for (const c of cards) if (eng.scripted(c.n)) used.add(String(c.id));
+  // (the old engine decided this until it was removed after 1.84; until the pool comes from YGOPro's own card list, the builder keeps the
+  // pool it had: every card already in play/data/<fmt>.js)
+  try { const prev = fs.readFileSync(path.join(PLAY, 'data', `${fmt}.js`), 'utf8'); const m = prev.match(/= (\{[\s\S]*\});\s*$/); if (m) for (const c of JSON.parse(m[1]).cards) used.add(String(c.id)); } catch (e) { console.warn(`${fmt}: could not read the previous card pool`); }
   const keep = [...used].map(id => byId.get(id)).map(c => { const r = { ...c }; delete r.rb; delete r.ru; return r; });
   for (const c of keep) {
     const src = [path.join(ROOT, imgDir, `${c.id}.webp`), path.join(ROOT, 'img', `${c.id}.webp`), path.join(ROOT, 'goat/img', `${c.id}.webp`), path.join(PLAY, 'assets/classic-img', `${c.id}.webp`)].find(p => fs.existsSync(p));

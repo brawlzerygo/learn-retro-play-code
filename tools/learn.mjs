@@ -37,14 +37,20 @@ await Promise.all(Array.from({ length: 6 }, async () => { while (want.length) { 
 // swap"). A duel that failed is tried again whenever its engine changes (eng, a fingerprint of that engine's files); a saved story
 // from an older sweep is redone when SV changes.
 const SV = 2;
-const LIVE = fs.existsSync(path.join(ROOT, 'play-site/engine/manifest.js')) ? path.join(ROOT, 'play-site') : PLAY;
-const ctx = { console: { log() {}, warn() {}, error() {} }, Math, Date }; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
-const hash = crypto.createHash('sha1');
-const run = (f, base = LIVE) => { const t = fs.readFileSync(path.join(base, f), 'utf8'); if (base === LIVE) hash.update(t); vm.runInContext(t, ctx, { filename: f }); };
-run('engine/manifest.js'); for (const f of ctx.ENGINE_FILES) run('engine/' + f); for (const f of ['edison', 'goat', 'tokens']) run(`data/${f}.js`);
-const eng = hash.digest('hex').slice(0, 12);
-run('js/ai.js', ROOT); // the current computer: its windowKind sorts response windows the same way it reads them
-const E = ctx.EdisonEngine, AI = ctx.EdisonAI;
+const LIVE = fs.existsSync(path.join(ROOT, 'play-site')) ? path.join(ROOT, 'play-site') : PLAY;
+// the old engine, for duels saved before the switch: the live build's copy while it still ships one, else the newest live build in
+// play-site's history that had it (the old engine leaves the game after 1.84; old duels keep replaying from that history)
+let ctx = null, eng = null;
+function oldCtx() {
+  if (ctx) return ctx;
+  if (!process.env.LEARN_OLD_FROM_HISTORY && fs.existsSync(path.join(LIVE, 'engine/manifest.js'))) { // LEARN_OLD_FROM_HISTORY=1: test the history path
+    ctx = { console: { log() {}, warn() {}, error() {} }, Math, Date }; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
+    const hash = crypto.createHash('sha1'); const run = (f, base = LIVE) => { const t = fs.readFileSync(path.join(base, f), 'utf8'); if (base === LIVE) hash.update(t); vm.runInContext(t, ctx, { filename: f }); };
+    run('engine/manifest.js'); for (const f of ctx.ENGINE_FILES) run('engine/' + f); for (const f of ['edison', 'goat', 'tokens']) run(`data/${f}.js`);
+    eng = hash.digest('hex').slice(0, 12); run('js/ai.js', ROOT); return ctx;
+  }
+  ctx = versionCtx(Infinity); eng = ctx ? ctx.__eng : 'none'; return ctx;
+}
 // the YGOPro engine, loaded the first time a YGOPro duel comes up: the live build's copy once it ships one, else play/'s
 let Y = null, engY = null;
 async function ygo() {
@@ -65,7 +71,11 @@ function versionCtx(v) {
   if (!fs.existsSync(path.join(ROOT, 'play-site/.git'))) return null;
   const git = (...a) => execFileSync('git', a, { cwd: path.join(ROOT, 'play-site'), encoding: 'utf8', maxBuffer: 1 << 28 });
   if (!VC) { VC = []; for (const h of git('log', '--format=%h', '--', 'index.html').trim().split('\n')) { const m = git('show', h + ':index.html').match(/game\.js\?v=(\d+)/); if (m) VC.push({ h, v: +m[1] }); } }
-  const pick = VC.filter(x => x.v <= v).sort((a, b) => b.v - a.v)[0]; if (!pick) return null;
+  const cands = VC.filter(x => x.v <= v).sort((a, b) => b.v - a.v);
+  for (const pick of cands) { const c = loadAt(pick); if (c) return c; if (v !== Infinity) return null; } return null;
+}
+function loadAt(pick) {
+  const git = (...a) => execFileSync('git', a, { cwd: path.join(ROOT, 'play-site'), encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
   if (verCtx.has(pick.h)) return verCtx.get(pick.h);
   const c = { console: { log() {}, warn() {}, error() {} }, Math, Date }; c.window = c; c.self = c; vm.createContext(c);
   const r = f => vm.runInContext(git('show', pick.h + ':' + f), c, { filename: f });
@@ -81,13 +91,13 @@ for (const f of fs.readdirSync(RAW)) {
   const out = path.join(SPOTS, f);
   const row = JSON.parse(fs.readFileSync(path.join(RAW, f), 'utf8')), r = JSON.parse(row.data), isY = r.engine === 'ygo';
   if (isY) await ygo();
-  if (fs.existsSync(out)) { const o = JSON.parse(fs.readFileSync(out, 'utf8')); if (o.sv === SV && (!o.err || (o.eng === (isY ? engY : eng) && (isY || o.vt)))) continue; }
+  if (fs.existsSync(out)) { const o = JSON.parse(fs.readFileSync(out, 'utf8')); if (o.sv === SV && (!o.err || (isY ? o.eng === engY : o.vt))) continue; }
   const play1 = (C, engName) => {
   const EE = C.EdisonEngine, AA = C.EdisonAI;
   const rec = { id: row.id, format: r.format, level: row.level, result: row.result, why: row.why, pid: row.pid, first: r.first || 0, engine: isY ? 'ygo' : 'old', spots: [], story: [], err: null, eng: engName, sv: SV };
   try {
     if (C.__fmt !== r.format) { EE.init(C.FORMATS[r.format].cards, { format: r.format }); C.__fmt = r.format; }
-    const g = EE.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined });
+    const g = EE.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1 });
     const nameOf = u => { for (const P of g.p) for (const z of ['hand', 'm', 'st', 'gy', 'ban', 'deck', 'extra']) for (const c of (P[z] || [])) if (c && c.u === u) return EE.name(c); return null; };
     let turn = -1; const mark = () => { if (g.turnNo !== turn) { turn = g.turnNo; rec.story.push({ t: g.turnNo, tp: g.tp, s: [snap(g, 0), snap(g, 1)] }); } };
     for (let i = 0; i < r.history.length; i++) {
@@ -107,8 +117,8 @@ for (const f of fs.readdirSync(RAW)) {
     rec.story.push({ t: g.turnNo, tp: g.tp, end: true, s: [snap(g, 0), snap(g, 1)] });
   } catch (e) { rec.err = e.message; rec.spots = []; rec.story = []; }
   return rec; };
-  ctx.__fmt = ctx.__fmt || null; if (Y) Y.__fmt = Y.__fmt || null;
-  let rec = play1(isY ? Y : ctx, isY ? engY : eng);
+  if (!isY) oldCtx();
+  let rec = isY ? play1(Y, engY) : ctx ? play1(ctx, eng) : { id: row.id, err: 'no old engine to replay on', eng: 'none', sv: SV, spots: [], story: [] };
   if (rec.err && !isY && r.v) { const vc = versionCtx(+r.v); if (vc) { const r2 = play1(vc, vc.__eng); if (!r2.err) rec = r2; } rec.vt = true; if (rec.err) rec.eng = eng; }
   if (rec.err) failed++; else replayed++;
   fs.writeFileSync(out, JSON.stringify(rec));

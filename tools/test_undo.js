@@ -1,12 +1,12 @@
-// the engine: YGOPro, the game's engine since 1.84 (Zack, 2026-12-01: "we need everything on the new engine"); OLD=1 runs the old one
-const OLDE = !!process.env.OLD; let YLIB = null, YMOD = null;
+// the engine: YGOPro, the game's only engine (Zack, 2026-12-01: "we need everything on the new engine")
+const OLDE = false; let YLIB = null, YMOD = null;
 // Undo check (Settings > Undo, 2026-11-29): plays duels in the game's duel host (js/worker.js), and at random choices takes the
 // last play back. After each undo the board and the prompt must be exactly what they were where that play started, and the duel
 // must play on to the end. node play/tools/test_undo.js [games] [format]
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const PLAY = path.join(__dirname, '..'); const N = +process.argv[2] || 6, FMT = process.argv[3] || 'goat';
 function host() {
-  const out = []; const ctx = { console, Math, Date, setTimeout: () => 0, location: { search: OLDE ? '?engine=old' : '' }, postMessage: m => out.push(m), performance };
+  const out = []; const ctx = { console, Math, Date, setTimeout: () => 0, location: { search: '' }, postMessage: m => out.push(m), performance };
   if (!OLDE) ctx.ygoBoot = async E => E.boot(YLIB, YMOD);
   ctx.self = ctx; ctx.importScripts = (...fs_) => { for (const f of fs_) vm.runInContext(fs.readFileSync(path.join(PLAY, 'js', f.replace(/\?.*$/, '')), 'utf8'), ctx, { filename: f }); };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(PLAY, 'js/worker.js'), 'utf8'), ctx, { filename: 'worker.js' });

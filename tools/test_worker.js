@@ -4,10 +4,10 @@ const vm = require('vm'), fs = require('fs'), path = require('path');
 const PLAY = path.join(__dirname, '..'); const N = +process.argv[2] || 5, FMT = process.argv[3] || 'edison';
 // QUICK=1 (tools/check.sh): your seat plays at the computer's quick level, no post-match review, one summary line. The full run is for big releases.
 const QUICK = !!process.env.QUICK, T0 = Date.now();
-// ENGINE=ygo: the same test on the YGOPro stand-in engine (engine-ygo/), loaded here since node's vm can't import() it
-const YGO = process.env.ENGINE === 'ygo'; let YLIB = null, YMOD = null;
+// the game's engine, YGOPro (engine-ygo/), loaded here since node's vm can't import() it (the old engine was removed after 1.84)
+const YGO = true; let YLIB = null, YMOD = null;
 function host() {
-  const out = []; const ctx = { console, Math, Date, setTimeout, location: { search: YGO ? '' : '?engine=old' }, postMessage: m => out.push(m), performance };
+  const out = []; const ctx = { console, Math, Date, setTimeout, location: { search: '' }, postMessage: m => out.push(m), performance };
   if (YGO) ctx.ygoBoot = async E => E.boot(YLIB, YMOD);
   ctx.self = ctx; ctx.importScripts = (...fs_) => { for (const f of fs_) vm.runInContext(fs.readFileSync(path.join(PLAY, 'js', f.replace(/\?.*$/, '')), 'utf8'), ctx, { filename: f }); };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(PLAY, 'js/worker.js'), 'utf8'), ctx, { filename: 'worker.js' });

@@ -82,5 +82,12 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
     const dust = run([{ st: [{ n: 'Trap Dustshoot', pos: 'set' }], m: ['Sangan'] }, { hand: ['Jinzo', 'Breaker the Magical Warrior', 'Sangan', 'Book of Moon', 'Sinister Serpent'] }], 'Trap Dustshoot');
     ok(dust[0] === 'main1:used' || /used/.test(dust[0] || ''), `AI15: Trap Dustshoot at its first chance (${dust.join(', ')})`);
   } finally { Math.random = random; } }
-E.init(F.cards, { format: 'edison' });
+// AI16: every level goes to battle against an open field (a player's report R-1034, 2026-11-30: Intermediate never attacked).
+// Beginner still slips at its usual rate, so it only needs to attack most of the time.
+{ E.init(F.cards, { format: 'edison' }); const random = Math.random;
+  try { for (const lv of LV) { let bp = 0; const n = lv === 'beginner' ? 20 : 4;
+    for (let i = 0; i < n; i++) { if (lv !== 'beginner') Math.random = () => 0.5; else Math.random = random;
+      const g = dz([{ m: [FILL, 'Junk Synchron'], turn: 2 }, {}]); for (let k = 0; k < 10 && g.prompt && g.prompt.type !== 'idle'; k++) E.act(g, ['pass']);
+      if (AI.decide(g, 0, lv)[0] === 'bp') bp++; }
+    ok(lv === 'beginner' ? bp >= n * 0.5 : bp === n, `AI16 ${lv}: goes to the Battle Phase against an empty field (${bp}/${n})`); } } finally { Math.random = random; } }
 console.log(fails ? `${fails} failed` : 'Computer guards passed on YGOPro.'); process.exit(fails ? 1 : 0);
