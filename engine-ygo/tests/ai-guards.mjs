@@ -92,4 +92,27 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
       const g = dz([{ m: [FILL, 'Junk Synchron'], turn: 2 }, {}]); for (let k = 0; k < 10 && g.prompt && g.prompt.type !== 'idle'; k++) E.act(g, ['pass']);
       if (AI.decide(g, 0, lv)[0] === 'bp') bp++; }
     ok(lv === 'beginner' ? bp >= n * 0.5 : bp === n, `AI16 ${lv}: goes to the Battle Phase against an empty field (${bp}/${n})`); } } finally { Math.random = random; } }
+// AI17-19: a player's Dragon Turbo report (2026-12-01). One turn of player A's, at every level but Beginner (its slips are by design).
+{ const Fm = ctx.FORMATS.edison; E.init(Fm.cards, { format: 'edison' }); const idf = n => Fm.cards.find(c => c.n === n).id;
+  const mkf = () => ({ name: 't', main: Array(40).fill(idf('Gene-Warped Warwolf')), extra: [] });
+  const QP = n => (Fm.cards.find(c => c.n === n) || {}).sub === 'Quick-Play';
+  const turn = (board, lv) => { const g = E.newDuel({ decks: [mkf(), mkf()], seed: 7, first: 0, noShuffle: true, names: ['A', 'B'], board }); const did = [];
+    const nm = u => { for (const P of g.p) for (const z of ['hand', 'm', 'st']) for (const c of P[z]) if (c && c.u === u) return E.name(c); return ''; };
+    for (let n = 0; n < 60 && g.prompt && g.winner == null && g.turnNo <= 1; n++) { const p = g.prompt.p, k = AI.decide(g, p, lv); if (p === 0) did.push(k[0].split(':')[0] + ':' + nm(+k[0].split(':')[1])); E.act(g, k); }
+    return { g, did }; };
+  const random = Math.random; Math.random = () => 0.5;
+  try { for (const lv of LV.filter(l => l !== 'beginner')) {
+    // AI17: a Spell that isn't a Quick-Play is played or kept in hand, never Set for nothing (Heavy Storm only takes it)
+    const a = turn([{ hand: ['Trade-In', 'Future Fusion', 'Cards of Consonance', 'Gene-Warped Warwolf'] }, {}], lv);
+    const sets = a.did.filter(x => /^setst:/.test(x) && !QP(x.split(':')[1]));
+    ok(!sets.length, `AI17 ${lv}: no Spell Set for nothing (${sets.join(', ') || 'none'})`);
+    // AI18: Debris Dragon isn't Normal Summoned with no monster of 500 or less ATK in the Graveyard to bring back
+    const b = turn([{ hand: ['Debris Dragon', 'Super Rejuvenation'], turn: 3 }, { m: ['Elemental HERO Stratos', 'Gladiator Beast Bestiari'] }], lv);
+    ok(!b.did.includes('ns:Debris Dragon'), `AI18 ${lv}: Debris Dragon not summoned with nothing to revive (${b.did.join(', ')})`);
+    // AI19: Super Rejuvenation only with a Dragon discarded or Tributed this turn, and then before the turn ends
+    const c0 = turn([{ st: ['Super Rejuvenation'], hand: ['Gene-Warped Warwolf'], turn: 2 }, {}], lv);
+    ok(!c0.did.includes('a:Super Rejuvenation'), `AI19 ${lv}: Super Rejuvenation kept with no Dragon discarded (${c0.did.join(', ')})`);
+    const c1 = turn([{ st: ['Super Rejuvenation'], hand: ['Trade-In', 'Blue-Eyes White Dragon'], turn: 2 }, {}], lv);
+    const ti = c1.did.indexOf('a:Trade-In'), sr = c1.did.indexOf('a:Super Rejuvenation');
+    ok(ti >= 0 && sr > ti, `AI19 ${lv}: Super Rejuvenation activated after Trade-In discards Blue-Eyes (${c1.did.join(', ')})`); } } finally { Math.random = random; } }
 console.log(fails ? `${fails} failed` : 'Computer guards passed on YGOPro.'); process.exit(fails ? 1 : 0);
