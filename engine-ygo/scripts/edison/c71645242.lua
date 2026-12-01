@@ -1,6 +1,7 @@
 --ブラック・ガーデン
 --Black Garden
 --Learn Retro edison version: the Rose Token is Summoned for a monster that is still on the field even if it was Summoned face-down or its ATK could not be halved (2010 text "if it is still on the field (even if face-down)"; ruling: a monster unaffected by Spells still gives a Rose Token).
+--Learn Retro edison version: its second effect can't be activated while this card can't be destroyed (ruling: Field Barrier), and if the destroyed Plants' total ATK no longer matches the target's ATK, nothing is Summoned (ruling: Shrink chained on the Plant).
 local SUMMONED_BY_BLACK_GARDEN=0x20
 local s,id=GetID()
 function s.initial_effect(c)
@@ -109,7 +110,8 @@ function s.dessptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and s.spfilter(chkc,e:GetLabel(),e,tp) end
 	local g=Duel.GetMatchingGroup(aux.FaceupFilter(Card.IsRace,RACE_PLANT),tp,LOCATION_MZONE,LOCATION_MZONE,nil)
 	local atk=g:GetSum(Card.GetAttack)
-	if chk==0 then return #g>0 and Duel.GetMZoneCount(tp,g)>0
+	--2010: can't be activated while this card can't be destroyed (Field Barrier)
+	if chk==0 then return #g>0 and e:GetHandler():IsDestructable(e) and Duel.GetMZoneCount(tp,g)>0
 		and Duel.IsExistingTarget(s.spfilter,tp,LOCATION_GRAVE,0,1,nil,atk,e,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local tg=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,0,1,1,nil,atk,e,tp)
@@ -135,7 +137,8 @@ function s.desspop(e,tp,eg,ep,ev,re,r,rp)
 	og:RemoveCard(c)
 	local atk=og:GetSum(Card.GetPreviousAttackOnField)
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToEffect(e) then
+	--2010: the total ATK of the destroyed Plants must still equal the target's ATK, or nothing is Summoned
+	if tc:IsRelateToEffect(e) and tc:IsAttack(atk) then
 		Duel.SpecialSummon(tc,SUMMONED_BY_BLACK_GARDEN,tp,tp,false,false,POS_FACEUP)
 	end
 end

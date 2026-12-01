@@ -66,20 +66,40 @@ E.onField = c => !!c && (c.zone === 'm' || c.zone === 'st' || c.zone === 'fz');
 E.atk = (g, c) => c && c.zone === 'm' && c.atk != null ? c.atk : (parseInt((D(c) || {}).atk, 10) || 0);
 E.def = (g, c) => c && c.zone === 'm' && c.def != null ? c.def : (parseInt((D(c) || {}).def, 10) || 0);
 E.lv = c => (D(c) || {}).lv || 0;
-E.scripted = n => { const d = BYNAME.get(n); if (!d) return false; if (d.k === 'normal' || d.k === 'token') return true; const S = (root.YGO_SCRIPTS || {})[FMT] || {}; const gv = Y().goatVer[d.id], y = ydata(+d.id), al = y && y.alias; return !!(S[`c${d.id}.lua`] || (al && S[`c${al}.lua`]) || (gv && S[`c${gv}.lua`])); };
+E.scripted = n => { const d = BYNAME.get(n); if (!d) return false; if (d.k === 'normal' || d.k === 'token') return true; const S = (root.YGO_SCRIPTS || {})[FMT] || {}; const nc = ydata(+d.id) ? +d.id : byNameCode(d); const gv = Y().goatVer[d.id] || Y().goatVer[nc], y = ydata(nc), al = y && y.alias; return !!(nc && (S[`c${nc}.lua`] || (al && S[`c${al}.lua`]) || (gv && S[`c${gv}.lua`]))); };
 
 /* ---------- the core and its memory ---------- */
-E.boot = (lib, mod) => { LIB = lib; MOD = mod; M = lib[mod.OcgCoreInternal].module; BASE = heap().slice(); };
+// any call into the core may write memory: ZT (everything from ZT up is known zero) is then unknown again
+E.boot = (lib, mod) => { MOD = mod; M = lib[mod.OcgCoreInternal].module; LIB = new Proxy(lib, { get: (t, k) => { const v = t[k]; return typeof v === 'function' ? (...a) => { ZT = -1; return v.apply(t, a); } : v; } }); BASE = snap(); };
 E.ready = () => !!LIB;
 const heap = () => M.HEAPU8;
-function save(g) { if (g.dirty) { g.mem = heap().slice(); g.dirty = false; } }
+/* a copy of the core's memory holds only the part in use (2026-12-01): the core has 16 MB but a duel uses about 2.5 MB, and every
+ copy was the whole 16 MB (each E.act and each of the computer's tries), which ran phones out of memory and closed the game.
+ Everything above the last non-zero byte is zero, so the short copy plus zeros (load) is the same memory, byte for byte. */
+let ZT = -1; // -1: unknown
+function used() {
+  const H = heap(), V = new Int32Array(H.buffer, H.byteOffset, H.length >> 2);
+  let i = V.length - 8; while (i > 0 && (V[i] | V[i + 1] | V[i + 2] | V[i + 3] | V[i + 4] | V[i + 5] | V[i + 6] | V[i + 7]) === 0) i -= 8;
+  i += 7; while (i > 0 && V[i] === 0) i--;
+  return ZT = (i + 1) * 4;
+}
+function snap() { const n = used(); return heap().slice(0, n); }
+function save(g) { if (g.dirty) { g.mem = snap(); g.dirty = false; } }
+// a short-lived copy (put back only if YGOPro refuses an answer, or after looking ahead at attack targets): one reused buffer each,
+// so a move makes no new memory for the phone to clean up (a copy still in use falls back to a new one)
+const KEEP = {};
+function snapKeep(slot) {
+  const b = KEEP[slot]; if (b && b.busy) return { mem: snap(), done() {} };
+  const n = used(), H = heap(); let buf = b && b.buf; if (!buf || buf.length < n) buf = new Uint8Array(Math.min(H.length, Math.ceil(n * 1.25 / 65536) * 65536));
+  buf.set(H.subarray(0, n)); const k = KEEP[slot] = { buf, busy: true, mem: buf.subarray(0, n), done() { k.busy = false; } }; return k;
+}
 function use(g) {
   if (ACTIVE === g) return; if (ACTIVE && ACTIVE.dirty) save(ACTIVE);
   load(g.mem); ACTIVE = g;
 }
 function load(mem) {
   let H = heap(); if (mem.length > H.length) { M.wasmMemory ? M.wasmMemory.grow(Math.ceil((mem.length - H.length) / 65536)) : null; H = heap(); }
-  H.set(mem);
+  H.set(mem); const z = ZT < 0 ? H.length : ZT; if (z > mem.length) H.fill(0, mem.length, z); ZT = mem.length;
 }
 const STAND_LUA = 'local s,id=GetID()\nfunction s.initial_effect(c) end\n';
 function scriptReader(name) { if (name === 'c999999901.lua' || name === 'c999999902.lua') return STAND_LUA; const S = (root.YGO_SCRIPTS || {})[FMT] || {}; if (name in S) return S[name]; return null; }
@@ -118,7 +138,8 @@ E.newDuel = function (cfg) {
   g.h = LIB.createDuel({ flags: mode, seed: [BigInt(s), BigInt(s ^ 0x5bd1e995) + 1n, 7n, 13n], team1: team, team2: { ...team }, cardReader, scriptReader, errorHandler: (t, x) => { if (root.YGO_DEBUG) console.warn('ygo', x); } });
   LIB.loadScript(g.h, 'constant.lua', scriptReader('constant.lua')); LIB.loadScript(g.h, 'utility.lua', scriptReader('utility.lua'));
   const put = (p, code, loc, seq, pos) => LIB.duelNewCard(g.h, { team: coreOf(g, p), duelist: 0, code, controller: coreOf(g, p), location: loc, sequence: seq, position: pos });
-  const codeFor = id => { const n = +id; return FMT === 'goat' && Y().goatVer[n] ? Y().goatVer[n] : n; };
+  // a site id YGOPro doesn't know (an alternate art id like Barrel Dragon's 81480461) plays as YGOPro's card of the same name (2026-12-01)
+  const codeFor = id => { let n = +id; if (!ydata(n)) { const alt = byNameCode(BYID.get(String(id))); if (alt) n = alt; } return FMT === 'goat' && Y().goatVer[n] ? Y().goatVer[n] : n; };
   const byName = n => { const d = BYNAME.get(n); if (!d) throw new Error('Unknown card ' + n); return d.id; };
   for (const p of [0, 1]) {
     const dk = cfg.decks[p], b = board && board[p] || {};
@@ -197,6 +218,8 @@ function desc(code, d) {   // an effect's description string (str1..str16 of a c
   if (cc) { const s = Y().S[cc] || Y().S[ourIdOrCode(cc)]; return (s && s[i]) || ''; }
   return HINTMSG[i] || '';
 }
+let NAMECODE = null; // YGOPro's card names to their codes, built once (main cards only: the lowest code for a name)
+function byNameCode(d) { if (!d || !d.n) return 0; if (!NAMECODE) { NAMECODE = new Map(); for (const [code, nm] of Object.entries(Y().N)) { const c = +code; if (!NAMECODE.has(nm) || c < NAMECODE.get(nm)) NAMECODE.set(nm, c); } } return NAMECODE.get(d.n) || 0; }
 const ourIdOrCode = c => { const d = ydata(c); return d && d.alias ? d.alias : c; };
 
 /* ---------- running the core until someone has a real choice ---------- */
@@ -446,7 +469,7 @@ function pickPlaces(g, m) {   // a zone for a card: the one the player tapped (p
 // the targets one attacker can pick, found on a copy of the core's memory (then put back)
 function attackTargets(g, i, l) {
   const RT = MOD.RT || MOD.OcgResponseType, A = MOD.SelectBattleCMDAction;
-  const keep = heap().slice(); const out = [];
+  const keep = snapKeep('atk'); const out = [];
   try {
     LIB.duelSetResponse(g.h, { type: RT.SELECT_BATTLECMD, action: A.SELECT_BATTLE, index: i });
     for (let n = 0; n < 50; n++) {
@@ -459,7 +482,7 @@ function attackTargets(g, i, l) {
       } else out.push({ u: null, then: null });   // no target question: a direct attack
       break;
     }
-  } finally { heap().set(keep); }
+  } finally { load(keep.mem); keep.done(); }
   return out;
 }
 
@@ -516,7 +539,7 @@ E.act = function (g, keys, pz) {
   if (resp.then) g.pending = [() => resp.then];
   const r = { ...resp }; delete r.then;
   if (pr.type === 'idle' || pr.type === 'respond') g.costDone = false;
-  const keep = { mem: heap().slice(), prompt: pr, sel, hist: g.history.length };
+  const kp = snapKeep('act'), keep = { mem: kp.mem, prompt: pr, sel, hist: g.history.length };
   g.prompt = null; g.sel = null;
   try { run(g, r); }
   catch (e) {
@@ -525,7 +548,7 @@ E.act = function (g, keys, pz) {
     load(keep.mem); g.prompt = keep.prompt; g.sel = keep.sel; g.history.length = keep.hist - 1; g.pzs.length = keep.hist - 1;
     const why = sel && sel.multi ? ` [${sel.multi.t} min ${sel.multi.m.min} max ${sel.multi.m.max}; ` + sel.multi.opts.map((o, i) => `${o.key}:${o.label}${sel.multi.m.selects[i] && sel.multi.m.selects[i].release_param != null ? '/' + sel.multi.m.selects[i].release_param : ''}`).join(', ') + ']' : '';
     throw new Error(`Bad answer ${JSON.stringify(keys)} to ${pr.type}: ${pr.text}${why}`);
-  }
+  } finally { kp.done(); }
   return g;
 };
 
@@ -538,6 +561,7 @@ E.clone = function (g) {
     chain: g.chain.map(L => ({ ...L, c: cc(L.c), t: (L.t || []).map(cc) })), history: g.history.slice(), pzs: g.pzs.slice(), log: g.log.slice(), hooks: null, dirty: false, mem: g.mem,
     aw: g.aw ? { a: cc(g.aw.a), t: cc(g.aw.t) } : null, lastAtk: cc(g.lastAtk), lastSum: cc(g.lastSum), lastChain: null, pending: [], ns: g.ns.slice() };
   if (g.sel) { h.sel = { ...g.sel, map: new Map(g.sel.map) }; }
+  if (g.steps) h.steps = { ...g.steps, picks: g.steps.picks.slice() }; // its own answers: a copy's tries must not reach the real duel
   h.prompt = g.prompt ? { ...g.prompt, opts: g.prompt.opts.slice() } : null;
   return h;
 };
@@ -569,6 +593,8 @@ E.hideCore = (g, me) => {
   const src = g.mem; E._lua(g, key); save(g); HIDE.src = src; HIDE.key = key; HIDE.mem = g.mem;
 };
 const HIDE = { src: null, key: null, mem: null };
+// a copy the computer has finished with (2026-12-01): its memory is never needed again, so don't save it when the core moves on
+E.drop = h => { if (!h) return; if (ACTIVE === h) ACTIVE = null; h.dirty = false; h.mem = null; };
 E.addScripts = () => {};   // our engine's card script files are not used here
 E.idleOpts = g => g.prompt && g.prompt.type === 'idle' ? g.prompt.opts : [];
 E.YGO = true;

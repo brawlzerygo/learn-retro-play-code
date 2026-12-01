@@ -11,7 +11,7 @@ export async function load() {
   run(path.join(HERE, 'data.js')); run(path.join(HERE, 'scripts-edison.js')); run(path.join(HERE, 'scripts-goat.js'));
   // our period scripts straight from their folders (no rebuild needed while writing them)
   for (const fmt of ['edison', 'goat']) { const d = path.join(HERE, 'scripts', fmt); if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.lua')) ctx.YGO_SCRIPTS[fmt][f] = fs.readFileSync(path.join(d, f), 'utf8'); }
-  run(path.join(HERE, 'engine-ygo.js'));
+  run(process.env.ENGINE_FILE || path.join(HERE, 'engine-ygo.js')); // ENGINE_FILE: measure another version of the layer
   ctx.EdisonEngine = ctx.EdisonEngineYGO;
   run(process.env.AI_FILE || path.join(ROOT, 'js/ai.js')); // AI_FILE: score another version of the computer (the live one, for comparison)
   const lib = await mod.default({ sync: true }); ctx.EdisonEngineYGO.boot(lib, mod);

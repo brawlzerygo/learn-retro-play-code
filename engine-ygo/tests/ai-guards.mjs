@@ -25,7 +25,7 @@ for (const lv of LV) { let atk = 0, asked = 0; for (let i = 0; i < N(lv); i++) {
   const g = dz([{ m: [FILL] }, { gy: ['Treeborn Frog'] }]); E.act(g, ['end']);
   for (let k = 0; k < 30 && g.prompt && !(g.prompt.type === 'choose' && /which position/.test(g.prompt.text)) && g.phase !== 'main1'; k++) { const pr = g.prompt; E.act(g, [pr.type === 'yesno' ? 'y' : pr.type === 'respond' ? 'pass' : pr.opts[0].key]); }
   if (g.prompt && g.prompt.type === 'choose' && /Treeborn Frog: which position/.test(g.prompt.text)) { asked++; const k = AI.decide(g, 1, lv)[0]; if (!/Defense/.test(g.prompt.opts.find(o => o.key === k).label)) atk++; } }
-  ok(!atk, `AI9 ${lv}: Treeborn Frog comes back in Defense Position (Attack ${atk}, asked ${asked})`); }
+  ok(asked > 0 && !atk, `AI9 ${lv}: Treeborn Frog comes back in Defense Position (Attack ${atk}, asked ${asked}; at least one asked case required)`); }
 // AI10: a card it could play now is not paid as a discard cost
 for (const lv of LV) { let bad = 0; for (let i = 0; i < N(lv); i++) {
   const g = dz([{ hand: ['Tribute to the Doomed', 'Mystical Space Typhoon', 'Gemini Elf'] }, { m: [FILL], st: [{ n: 'Mirror Force', pos: 'set' }] }]);
@@ -86,7 +86,9 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
 // Beginner still slips at its usual rate, so it only needs to attack most of the time.
 { E.init(F.cards, { format: 'edison' }); const random = Math.random;
   try { for (const lv of LV) { let bp = 0; const n = lv === 'beginner' ? 20 : 4;
-    for (let i = 0; i < n; i++) { if (lv !== 'beginner') Math.random = () => 0.5; else Math.random = random;
+    // Beginner's slips are random by design: a fixed seed makes the guard repeatable (2026-12-01: it passed at exactly its bar unseeded)
+    let sd = 12345; const seeded = () => { sd = (sd * 1103515245 + 12345) >>> 0; return sd / 4294967296; };
+    for (let i = 0; i < n; i++) { if (lv !== 'beginner') Math.random = () => 0.5; else Math.random = seeded;
       const g = dz([{ m: [FILL, 'Junk Synchron'], turn: 2 }, {}]); for (let k = 0; k < 10 && g.prompt && g.prompt.type !== 'idle'; k++) E.act(g, ['pass']);
       if (AI.decide(g, 0, lv)[0] === 'bp') bp++; }
     ok(lv === 'beginner' ? bp >= n * 0.5 : bp === n, `AI16 ${lv}: goes to the Battle Phase against an empty field (${bp}/${n})`); } } finally { Math.random = random; } }

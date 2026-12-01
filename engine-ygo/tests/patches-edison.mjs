@@ -138,3 +138,24 @@ report('Freed the Brave Wanderer', () => {
   const moon = g.log.some(l => /Freed the Brave Wanderer was turned face-down/.test(l)), gone = !!H.find(g, 1, 'gy', 'Blue-Eyes White Dragon');
   return { ok: moon && gone, msg: `Book of Moon on Freed: ${moon}; Blue-Eyes destroyed: ${gone} (want true)` };
 });
+
+// Crystal Seer (a player's report R-1036, 2026-12-01): only you look at the top 2; the card you add stays hidden
+// (Edison ruling: "The cards aren't revealed to your opponent"); YGOPro's reveals both and shows the added card.
+report('Crystal Seer', () => {
+  const g = duel({ m: [{ n: 'Crystal Seer', pos: 'set' }], deckTop: ['Heavy Storm', 'Dark Hole', ...filler] }, {});
+  E.act(g, [g.prompt.opts.find(o => /^flip/.test(o.key)).key]);
+  H.passUntil(g, p => p.type === 'pick'); H.pick(g, /Heavy Storm/, 0); H.passUntil(g, p => p.type === 'idle');
+  const added = !!H.find(g, 0, 'hand', 'Heavy Storm'), shown = g.log.some(l => /revealed/.test(l));
+  return { ok: added && !shown, msg: `Heavy Storm added: ${added}; anything revealed: ${shown} (want false)` };
+});
+
+// Mausoleum of the Emperor (a player's report R-1037, 2026-12-01): Evil HERO Malicious Edge needs 1 Tribute while the opponent
+// controls a monster, so Mausoleum costs 1000 LP; with an empty opposing field it still costs 2000. YGOPro's always asked 2000.
+report('Mausoleum of the Emperor', () => {
+  const lp = opp => { const g = duel({ hand: ['Evil HERO Malicious Edge'], fz: 'Mausoleum of the Emperor' }, opp ? { m: ['Ally of Justice Catastor'] } : {});
+    const o = g.prompt.opts.find(o => /^a:/.test(o.key) && H.name(g, o.u) !== 'Evil HERO Malicious Edge'); E.act(g, [o.key]);
+    for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'n' : g.prompt.opts[0].key]);
+    return [g.p[0].lp, !!H.find(g, 0, 'm', 'Evil HERO Malicious Edge')]; };
+  const [a, ea] = lp(true), [b, eb] = lp(false);
+  return { ok: a === 7000 && b === 6000 && ea && eb, msg: `LP after: ${a} with an opposing monster (want 7000), ${b} without (want 6000); summoned ${ea}/${eb}` };
+});

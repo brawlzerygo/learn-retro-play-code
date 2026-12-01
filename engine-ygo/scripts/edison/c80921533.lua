@@ -1,6 +1,6 @@
 --死皇帝の陵墓
 --Mausoleum of the Emperor
---Learn Retro edison version: the Normal Summon happens during this effect's resolution, so Solemn Judgment cannot negate it (Edison errata).
+--Learn Retro edison version: a monster that needs only 1 Tribute right now under its own condition (Evil HERO Malicious Edge while the opponent controls a monster) costs 1000 LP, not 2000 (Edison text: pay 1000 LP for each Tribute it requires).
 local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
@@ -29,6 +29,8 @@ end
 function s.sumfilter(c,se,ct)
 	if not (c:IsSummonableCard() and c:CanSummonOrSet(false,se)) then return false end
 	local mi,ma=c:GetTributeRequirement()
+	if ct==1 and s.onetrib(c) then return true end
+	if ct==2 and s.onetrib(c) then return false end
 	return mi==ct or ma==ct
 end
 function s.sumefftg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -49,17 +51,9 @@ function s.sumeffop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
 	local sc=Duel.SelectMatchingCard(tp,s.sumfilter,tp,LOCATION_HAND,0,1,1,nil,se,op):GetFirst()
 	if sc then
-		s.nonegate(e,sc)
 		Duel.SummonOrSet(tp,sc,false,se)
 	end
-end
---2010: the Summon happens while this effect resolves, so nothing (Solemn Judgment, Horn of Heaven) can negate it:
---the monster gets "its Summon can't be negated" for this one Summon (gone once it leaves the hand's Summon, is flipped face-down or leaves the field)
-function s.nonegate(e,sc)
-	local e1=Effect.CreateEffect(e:GetHandler())
-	e1:SetType(EFFECT_TYPE_SINGLE)
-	e1:SetCode(EFFECT_CANNOT_DISABLE_SUMMON)
-	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e1:SetReset(RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD)|RESET_PHASE|PHASE_END)
-	sc:RegisterEffect(e1)
+end-- Evil HERO Malicious Edge: "you can Normal Summon this card by Tributing 1 monster" while your opponent controls a monster
+function s.onetrib(c)
+	return c:IsCode(58554959) and Duel.GetFieldGroupCount(c:GetControler(),0,LOCATION_MZONE)>0
 end

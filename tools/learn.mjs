@@ -12,7 +12,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const PLAY = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), '..'), ROOT = path.join(PLAY, '..');
 const DRY = process.argv.includes('--dry');
-const MIN_SPOTS = 30, MIN_PLAYERS = 10, SHARE = 0.8;
+const MIN_SPOTS = 30, MIN_PLAYERS = 10, SHARE = 0.8, KEEP = 0.75;
+// the patterns the computer follows now (js/ai.js LEARNED block), for the band below
+const PREV = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'js/ai.js'), 'utf8').match(/const LEARNED = (.*);\n\/\/ LEARNED:END/); return t ? JSON.parse(t[1]) : {}; } catch (e) { return {}; } })();
 const RAW = path.join(PLAY, '.duels/raw'), SPOTS = path.join(PLAY, '.duels/spots');
 for (const d of [RAW, SPOTS]) fs.mkdirSync(d, { recursive: true });
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
@@ -141,7 +143,10 @@ for (const [k, x] of Object.entries(T)) {
   // Set or face-up is one choice between two answers, so both directions count. A response window is different: a card players
   // rarely use in a window kind (Solemn Judgment, 11% of summons) is "use it at the right moment", not "never use it", so only
   // "almost always used" is learned there.
-  const enough = x.n >= MIN_SPOTS && x.ids.size >= MIN_PLAYERS, strong = kind === 'summon' ? (s >= SHARE || s <= 1 - SHARE) : s >= SHARE;
+  // a band (2026-12-01: Bottomless Trap Hole went 81%, 80%, dropped): a new pattern needs SHARE (80%); one already learned stays until
+  // it falls below KEEP (75%), so a pattern near the bar doesn't flicker in and out night to night
+  const had = (PREV[kind] || {})[card], bar = had ? KEEP : SHARE;
+  const enough = x.n >= MIN_SPOTS && x.ids.size >= MIN_PLAYERS, strong = kind === 'summon' ? (s >= bar || s <= 1 - bar) : s >= bar;
   const e = { [kind === 'summon' ? 'set' : 'use']: Math.round(s * 100) / 100, n: x.n, players: x.ids.size };
   if (enough && strong) learned[kind][card] = e;
   else if (x.n >= 20 && c != null && x.cn >= 20 && Math.abs(s - c) >= 0.4) near.push(`${card} (${kind}): players ${pct(s)}% of ${x.n} (${x.ids.size} players), computer ${pct(c)}% of ${x.cn}`);
@@ -232,7 +237,8 @@ let guards = 'not run (no change)';
 if (changed && busy.length) guards = `not run: ${busy.join(', ')} is editing js/ai.js, so the file was left alone (tomorrow's run tries again)`;
 else if (changed && !DRY) {
   fs.writeFileSync(AIF, src.replace(m[0], `// LEARNED:BEGIN\nconst LEARNED = ${JSON.stringify(learned)};\n// LEARNED:END`));
-  try { execFileSync('node', ['build/test_root.js'], { cwd: ROOT, stdio: 'pipe', timeout: 900000 }); execFileSync('node', ['play/engine-ygo/tests/ai-guards.mjs'], { cwd: ROOT, stdio: 'pipe', timeout: 1800000 }); guards = 'passed'; }
+  // the guards players' engine runs (YGOPro since 1.84): the root-cause guards ported to it, and the computer's guards
+  try { for (const t of ['root-ported', 'ai-guards']) execFileSync('node', [`play/engine-ygo/tests/${t}.mjs`], { cwd: ROOT, stdio: 'pipe', timeout: 1800000 }); guards = 'passed'; }
   catch (e) { fs.writeFileSync(AIF, src); guards = 'FAILED, js/ai.js put back as it was:\n' + String(e.stdout || '').split('\n').filter(l => /FAIL|✗|Error/.test(l)).slice(0, 10).join('\n'); }
 }
 

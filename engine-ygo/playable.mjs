@@ -7,7 +7,9 @@ import { load } from './test.mjs';
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), ROOT = path.join(HERE, '../..');
 const ctx = await load(), E = ctx.EdisonEngine;
 const site = (files, key) => { const c = { window: {} }; c.self = c.window; vm.createContext(c); for (const f of files) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), c); return c.window[key] || c[key]; };
-const SRC = { edison: site(['data/cards.js'], 'EDISON_CARDS'), goat: site(['goat/data/cards.js'], 'GOAT_CARDS') };
+// Goat also covers the classic cards the game adds for its Duelist Kingdom and Battle City pools (play/data/classic-cards.js; 2026-12-01:
+// the first list missed these 107)
+const SRC = { edison: site(['data/cards.js'], 'EDISON_CARDS'), goat: [...site(['goat/data/cards.js'], 'GOAT_CARDS'), ...site(['play/data/classic-cards.js'], 'CLASSIC_CARDS')] };
 const out = {}, miss = {};
 for (const [fmt, cards] of Object.entries(SRC)) {
   E.init(cards, { format: fmt }); out[fmt] = []; miss[fmt] = [];

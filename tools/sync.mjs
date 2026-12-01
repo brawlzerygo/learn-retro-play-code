@@ -37,9 +37,9 @@ function pack(fmt, cardsFile, decksFile, cardsVar, decksVar, imgDir, classicFile
     return o;
   });
   // the deck builder's pool: every card the engine can play in this format (scripted, or a Normal monster), plus every deck card
-  // (the old engine decided this until it was removed after 1.84; until the pool comes from YGOPro's own card list, the builder keeps the
-  // pool it had: every card already in play/data/<fmt>.js)
-  try { const prev = fs.readFileSync(path.join(PLAY, 'data', `${fmt}.js`), 'utf8'); const m = prev.match(/= (\{[\s\S]*\});\s*$/); if (m) for (const c of JSON.parse(m[1]).cards) used.add(String(c.id)); } catch (e) { console.warn(`${fmt}: could not read the previous card pool`); }
+  // every card YGOPro can play in this format (engine-ygo/playable.json, written by node play/engine-ygo/playable.mjs; game-engine, 2026-12-01)
+  const PLAYABLE = JSON.parse(fs.readFileSync(path.join(PLAY, 'engine-ygo/playable.json'), 'utf8'));
+  for (const id of PLAYABLE[fmt] || []) if (byId.has(String(id))) used.add(String(id));
   const keep = [...used].map(id => byId.get(id)).map(c => { const r = { ...c }; delete r.rb; delete r.ru; return r; });
   for (const c of keep) {
     const src = [path.join(ROOT, imgDir, `${c.id}.webp`), path.join(ROOT, 'img', `${c.id}.webp`), path.join(ROOT, 'goat/img', `${c.id}.webp`), path.join(PLAY, 'assets/classic-img', `${c.id}.webp`)].find(p => fs.existsSync(p));

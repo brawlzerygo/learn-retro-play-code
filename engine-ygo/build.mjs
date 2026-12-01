@@ -17,6 +17,10 @@ const rows = [...q('cards.cdb', `select ${cols} from datas d join texts t on t.i
 const ctx = {}; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
 for (const f of ['edison', 'goat']) vm.runInContext(fs.readFileSync(path.join(PLAY, `data/${f}.js`), 'utf8'), ctx);
 const pool = { edison: new Set(ctx.FORMATS.edison.cards.map(c => +c.id).filter(Boolean)), goat: new Set(ctx.FORMATS.goat.cards.map(c => +c.id).filter(Boolean)) };
+// a pool id YGOPro doesn't have (an alternate art id like Barrel Dragon's 81480461) stands for YGOPro's card of the same name: that card's
+// data and script are included too (the engine maps the id by name at run time, engine-ygo.js codeFor); 2026-12-01
+{ const ids = new Set(rows.map(r => r.id)), byName = new Map(); for (const r of rows) if (r.id < 100000000 && (!byName.has(r.name) || r.id < byName.get(r.name))) byName.set(r.name, r.id);
+  for (const f of ['edison', 'goat']) for (const c of ctx.FORMATS[f].cards) if (+c.id && !ids.has(+c.id) && byName.has(c.n)) pool[f].add(byName.get(c.n)); }
 // Goat-era versions YGOPro ships (goat-entries: their own ids, alias = the card)
 const goatVer = {}; for (const r of rows) if (r.id >= 504700000 && r.id < 504800000 && r.alias) goatVer[r.alias] = r.id;
 // an alternate-art id in our Goat data (Mystic Tomato 83011278, Metalmorph 68540059) uses its original card's Goat version too
