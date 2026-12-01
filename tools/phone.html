@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Phone test frames</title>
+<!-- testing only (never published): the game in phone-sized frames (iPhone 14/15, SE, Pro Max, an iPhone with Safari's bars showing, and an SE with Safari's bars: 375x553, the smallest real case, where a tiny Extra Deck pile hid Synchro Summons on 2026-11-27), since the browser pane's
+     phone emulation misreports the window. Extra query text is passed on, e.g. phone.html?autoplay; ?phone follows each frame's shape, so resizing a frame sideways tries landscape -->
+<style>body{margin:0;background:#2a2d33;display:flex;gap:20px;padding:16px;align-items:flex-start}iframe{border:0;border-radius:28px;background:#000;flex:none}</style>
+<iframe width="390" height="844"></iframe><iframe width="375" height="667"></iframe><iframe width="430" height="932"></iframe><iframe width="390" height="664"></iframe><iframe width="375" height="553"></iframe>
+<script>const q = location.search.slice(1) || ''; const n = +(new URLSearchParams(q).get('n') || 1); document.querySelectorAll('iframe').forEach((f, i) => { if (i < n) f.src = /(^|&)phone\b/.test(q) ? '../?' + q : '../?mobile' + (q ? '&' + q : ''); else f.remove(); });</script>

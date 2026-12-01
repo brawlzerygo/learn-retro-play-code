@@ -1,0 +1,244 @@
+<title>Roadmap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Where Learn Retro Play is going: what's coming up, what's planned, every update so far, and a vote on what comes next.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+__SITE__
+<style>
+/* Learn Retro Play roadmap (Zack, 2026-11-30): layout B, one timeline from the future down to the first update, with a side column
+   (Suggest a feature, Play now, two numbers, Planned with upvotes). The Rewind look from DESIGN_LANGUAGE.md, one dark theme on purpose.
+   Built by play/tools/build_roadmap.mjs from js/notes.js and js/bugfixes.js; edit the template and PLANNED there, never the output. */
+:root{
+  --ground:#100c0a; --shell:#17120f; --panel:#221b16; --line:#4a3c31; --deep:#0b0807;
+  --cream:#f3ead9; --muted:#a89c8d; --orange:#ff5b1f; --key:#e8561c; --amber:#f59e0b; --blue:#6aa8e8; --green:#5fbf7a;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--shell);color:var(--cream);font:15px/1.5 var(--display);margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* layout */
+main{position:relative;z-index:1}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:'head side' 'tl side';grid-template-rows:auto 1fr;column-gap:32px;row-gap:0;padding-block:28px 56px;align-items:start}
+.head{grid-area:head}.timeline{grid-area:tl}.side{grid-area:side}
+.side{display:grid;gap:16px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.live{display:inline-block;margin-bottom:10px}
+.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px;white-space:nowrap}
+.t-live{background:rgba(95,191,122,.15);color:var(--green)}.t-plan{background:rgba(245,158,11,.14);color:var(--amber)}.t-idea{background:rgba(106,168,232,.15);color:var(--blue)}
+.sec{display:flex;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0}
+.sec .c{margin-left:auto;color:var(--muted);letter-spacing:.06em}
+/* keys */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.key{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 10px;border:0;border-radius:8px;font:700 15px var(--display);white-space:nowrap;text-decoration:none;cursor:pointer;background:var(--amber);color:#17120f;box-shadow:0 4px 0 #7a4b06;transition:transform .08s,box-shadow .08s}
+.key.or{background:var(--key);color:#fff;box-shadow:0 4px 0 #7c2a08}
+.key.dk{background:var(--panel);color:var(--cream);border:1px solid var(--line);box-shadow:0 4px 0 var(--deep)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.key svg{width:17px;height:17px;flex:none}
+.ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font:700 26px/1.1 var(--display);color:var(--orange);font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--muted)}
+/* timeline */
+.tl{position:relative;padding-left:28px;margin-top:22px;display:grid;gap:18px}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tli{position:relative}
+.tli::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--shell);border:2px solid var(--line)}
+.tli.now::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,91,31,.18)}
+.tli.fut::before{border-color:var(--amber);border-style:dashed}
+.v{font:700 13px var(--mono);letter-spacing:.08em;color:var(--orange)}.d{font:400 11.5px var(--mono);color:var(--muted);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+.tli ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.tli li{position:relative;padding-left:15px;font-size:14px;line-height:1.45;max-width:72ch}
+.tli li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:1px;background:var(--amber)}
+.fut .v{color:var(--amber)}
+.soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 13px}
+.card b{display:block;font-size:15px}.card p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.fixbtn{margin-top:9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:0;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:rgba(95,191,122,.15);color:var(--green)}
+.fixbtn svg{width:12px;height:12px;transition:transform .15s}.fixbtn[aria-expanded=true] svg{transform:rotate(90deg)}
+.fixes{margin-top:8px;display:grid;gap:8px}
+.fix{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;max-width:72ch}
+.fix b{display:block;font-size:13.5px;margin-bottom:2px}.fix .ok{color:var(--muted)}.fix .ok i{font-style:normal;color:var(--green);font-weight:700}
+/* planned */
+.plist{display:grid;gap:10px}
+.vc{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.ib{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--shell);border:1px solid var(--line);color:var(--amber)}.ib svg{width:22px;height:22px}
+.ib.idea{color:var(--blue)}
+.vc b{font-size:15px;display:block}.vc p{font-size:12.5px;color:var(--muted);line-height:1.4;margin:3px 0 7px}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:54px;height:58px;border-radius:8px;border:1px solid var(--line);background:var(--shell);box-shadow:0 4px 0 var(--deep);cursor:pointer;transition:transform .08s}
+.up:active{transform:translateY(3px)}
+.up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.up span{font:700 13px var(--mono);font-variant-numeric:tabular-nums}
+.up[aria-pressed=true]{background:var(--key);border-color:var(--key);box-shadow:0 4px 0 #7c2a08;color:#fff}.up[aria-pressed=true] svg{fill:#fff}
+.grp{background:var(--panel);border:1px solid var(--amber);border-radius:8px;overflow:hidden}
+.grp>.vc{border:0;border-radius:0}
+.open{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.open svg{width:14px;height:14px;transition:transform .15s}.open[aria-expanded=true] svg{transform:rotate(90deg)}
+.tot{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;font:700 11px var(--mono);color:var(--muted);text-align:center;line-height:1.2}.tot b{font-size:18px;color:var(--cream);font-variant-numeric:tabular-nums}
+.pills{display:grid;gap:7px;padding:2px 12px 12px}
+.pill{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 13px;border-radius:999px;background:var(--shell);border:1px solid var(--line)}
+.pill .nm{font:700 14px var(--display)}.pill .yr{font:400 11px var(--mono);color:var(--muted)}
+.pill .up{flex-direction:row;width:auto;height:34px;padding:0 12px;gap:6px;border-radius:999px;margin-left:auto;box-shadow:none}
+.pill .up svg{width:15px;height:15px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0}
+.note a{color:var(--cream)}
+/* suggest sheet */
+.veil{position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20}
+.sheet{position:fixed;z-index:21;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);background:#1c1612;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.out{animation:down .2s ease forwards}
+@keyframes up{from{transform:translate(-50%,100%)}}@keyframes down{to{transform:translate(-50%,100%)}}
+.grab{height:22px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab}.grab::before{content:"";width:44px;height:5px;border-radius:3px;background:#5a4a3d}
+.sheet h2{font:700 24px var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.cats{display:flex;flex-wrap:wrap;gap:7px}
+.cat{font:700 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:0 11px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.cat[aria-pressed=true]{background:var(--cream);color:#17120f;border-color:var(--cream)}
+.sheet label{font-weight:700}
+.sheet textarea{width:100%;min-height:96px;resize:none;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#100c0a;color:var(--cream);font:16px/1.4 var(--display)}
+.sheet .err{color:#ff8a65;font-size:14px;margin:0}
+.sheet .btns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+/* desktop: a centered popup with a close button instead of the phone's bottom sheet (Zack, 2026-11-30) */
+.sheet .x{display:none}
+@media (min-width:700px) and (pointer:fine){
+  .sheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(600px,calc(100% - 48px));border:1px solid var(--line);border-radius:12px;padding:22px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .18s ease-out}
+  .sheet.out{animation:popout .14s ease-in forwards}
+  .sheet .grab{display:none}
+  .sheet .x{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--cream);cursor:pointer}
+  .sheet .x svg{width:16px;height:16px}
+  .sheet h2{font-size:22px;padding-right:44px}
+  .sheet .btns{grid-template-columns:auto auto;justify-content:end}
+  .sheet .btns .key{height:44px;padding:0 20px}
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}}@keyframes popout{to{opacity:0;transform:translate(-50%,-48%) scale(.97)}}
+@media (max-width:900px){
+  main .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'side' 'tl';row-gap:20px}
+}
+@media (max-width:560px){
+  .soon{grid-template-columns:minmax(0,1fr)}
+  .key{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons (ISC License, Copyright (c) Lucide Icons and Contributors) -->
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+__HEADER__
+
+<main><div class="wrap">
+  <div class="head">
+    <span class="tag t-live live" id="liveTag"></span>
+    <h1 id="rt">Play roadmap</h1>
+    <p class="lede">Where Learn Retro Play is going and every update so far. Vote for what you want next, or suggest something new.</p>
+  </div>
+  <section class="timeline" aria-labelledby="rt">
+    <div class="tl" id="tl"></div>
+  </section>
+  <aside class="side" aria-label="Planned features">
+    <div class="keys"><button class="key" id="suggest" type="button"><svg class="ico"><use href="#i-bulb"/></svg>Suggest a feature</button><a class="key or" href="https://play.learnretro.com/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Play now</a></div>
+    <div class="stats" id="stats"></div>
+    <h2 class="sec">Planned<span class="c">Most votes first</span></h2>
+    <div class="plist" id="plist"></div>
+    <p class="note">Tap the arrow to vote for what you want next. One vote per item on each device; tap again to take it back. Format names from <a href="https://formatlibrary.com/" target="_blank" rel="noopener">Format Library</a>.</p>
+  </aside>
+</div></main>
+__FOOTER__
+
+<script>
+const DATA = __DATA__;
+const API = 'https://learn-retro-report.brawlzerygo.workers.dev';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const ver = v => 'v' + (v / 100).toFixed(2);
+// one random id per browser for voting (no name or account), and this browser's own votes
+let voter = store.get('lr:voter', null); if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('lr:voter', voter); }
+let mine = store.get('lr:votes', {}), counts = { ...DATA.seed }, online = false; // starting counts until the live ones load
+
+/* timeline: coming up, then every What's new entry with its bug fixes */
+function timeline() {
+  const fixesBy = {}; for (const g of DATA.fixes) (fixesBy[g.v] = fixesBy[g.v] || []).push(...g.items);
+  const soon = `<div class="tli fut"><span class="v">COMING UP</span><div class="soon">${DATA.soon.map(x => `<div class="card"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div>`).join('')}</div></div>`;
+  const rel = DATA.notes.map((n, i) => { const f = fixesBy[n.v] || [];
+    return `<div class="tli${i === 0 ? ' now' : ''}"><span class="v">${ver(n.v)}</span><span class="d">${esc(n.date)}${i === 0 ? ' · live now' : ''}</span><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${f.length ? `<button class="fixbtn" type="button" aria-expanded="false" data-fx="${n.v}"><svg class="ico"><use href="#i-chev"/></svg>${f.length} bug fix${f.length > 1 ? 'es' : ''}</button><div class="fixes" id="fx${n.v}" hidden>${f.map(x => `<div class="fix"><b>${esc(x.cards.join(' + '))}</b>${esc(x.bug)}<div class="ok"><i>Fixed:</i> ${esc(x.fix)}</div></div>`).join('')}</div>` : ''}</div>`; }).join('');
+  $('#tl').innerHTML = soon + rel;
+  $('#liveTag').textContent = ver(DATA.notes[0].v) + ' live now';
+  $('#stats').innerHTML = `<div class="stat"><b>${DATA.stats.updates}</b><span>updates since launch</span></div><div class="stat"><b>${DATA.stats.fixedReports}</b><span>reported bugs fixed</span></div>`;
+}
+$('#tl').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; const box = $('#fx' + b.dataset.fx), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); box.hidden = !open; });
+
+/* planned: icon cards with upvotes, groups open into a pill per choice; sorted by votes */
+const n = id => (counts[id] || 0);
+const total = it => it.items ? it.items.reduce((a, s) => a + n(s.id), 0) : n(it.id);
+const upBtn = id => `<button class="up" type="button" data-vote="${id}" aria-pressed="${!!mine[id]}" aria-label="Vote"><svg><use href="#i-up"/></svg><span>${n(id)}</span></button>`;
+let opened = store.get('lr:open', {}), rank = null;
+// sorted by votes when the page loads (and when the live counts arrive), not on every tap, so nothing jumps under your finger
+const resort = () => { rank = {}; DATA.planned.slice().sort((a, b) => total(b) - total(a) || a.order - b.order).forEach((x, i) => { rank[x.id] = i; (x.items || []).slice().sort((a, b) => n(b.id) - n(a.id) || a.order - b.order).forEach((y, j) => { rank[y.id] = j; }); }); };
+function planned() {
+  if (!rank) resort();
+  const list = DATA.planned.slice().sort((a, b) => rank[a.id] - rank[b.id]);
+  $('#plist').innerHTML = list.map(it => {
+    const head = (right, extra = '') => `<div class="vc"><div class="ib${it.tag === 'idea' ? ' idea' : ''}"><svg class="ico"><use href="#i-${it.icon}"/></svg></div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p>${extra || `<span class="tag t-${it.tag === 'idea' ? 'idea' : 'plan'}">${it.tag === 'idea' ? 'Idea' : 'Planned'}</span>`}</div>${right}</div>`;
+    if (!it.items) return head(upBtn(it.id));
+    const op = !!opened[it.id], subs = it.items.slice().sort((a, b) => rank[a.id] - rank[b.id]);
+    const btn = `<button class="open" type="button" aria-expanded="${op}" data-open="${it.id}"><svg class="ico"><use href="#i-chev"/></svg>${op ? 'Hide' : it.items.length + ' ' + it.unit + ' · tap to vote'}</button>`;
+    return `<div class="grp">${head(`<div class="tot"><b>${total(it)}</b>${total(it) === 1 ? 'vote' : 'votes'}</div>`, btn)}<div class="pills" ${op ? '' : 'hidden'}>${subs.map(s => `<div class="pill"><span class="nm">${esc(s.t)}</span>${s.y ? `<span class="yr">${esc(s.y)}</span>` : ''}${upBtn(s.id)}</div>`).join('')}</div></div>`;
+  }).join('');
+}
+$('#plist').addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'); if (o) { opened[o.dataset.open] = !opened[o.dataset.open]; store.set('lr:open', opened); return planned(); }
+  const b = e.target.closest('[data-vote]'); if (!b) return; const id = b.dataset.vote, on = !mine[id];
+  mine[id] = on; if (!on) delete mine[id]; store.set('lr:votes', mine); counts[id] = Math.max(0, n(id) + (on ? 1 : -1)); planned();
+  if (online) try { const r = await fetch(API + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: id, voter, on }) }); const j = await r.json(); if (j.counts) { counts = j.counts; planned(); } } catch (x) {}
+});
+async function loadVotes() {
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 4000); const r = await fetch(API + '/votes?voter=' + encodeURIComponent(voter), { signal: c.signal }); const j = await r.json();
+    if (j.counts) { counts = j.counts; online = true; rank = null; if (j.mine) { mine = {}; for (const id of j.mine) mine[id] = true; store.set('lr:votes', mine); } planned(); } }
+  catch (x) { /* offline or a preview: votes stay in this browser */ for (const id in mine) counts[id] = n(id) + 1; rank = null; planned(); }
+}
+
+/* Suggest a feature: the same form as the game's, sent to the same place */
+const CATS = ['Cards & decks', 'Duels', 'Game modes', 'Look & feel', 'Other'];
+$('#suggest').addEventListener('click', () => {
+  if ($('.sheet')) return; let cat = '';
+  const v = document.createElement('div'); v.className = 'veil'; const p = document.createElement('div'); p.className = 'sheet'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Suggest a feature');
+  p.innerHTML = `<button class="x" type="button" data-x aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button><div class="grab"></div><h2>Suggest a feature</h2><div class="cats">${CATS.map(c => `<button class="cat" type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label for="ideaText">What would you like to see?</label><textarea id="ideaText" maxlength="600" placeholder="Example: make me draw all five pieces of Exodia on turn one"></textarea>
+    <p class="note">Describe the idea and why it would help. We read every one, and popular ideas go on the roadmap.</p><p class="err" hidden></p>
+    <div class="btns"><button class="key dk" type="button" data-x>Cancel</button><button class="key" type="button" data-send>Send idea</button></div>`;
+  document.body.append(v, p); const ta = p.querySelector('textarea'); if (matchMedia('(pointer: fine)').matches) setTimeout(() => ta.focus(), 60);
+  const close = () => { p.classList.add('out'); v.remove(); setTimeout(() => p.remove(), 190); };
+  v.onclick = close; document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  let y0 = null; p.querySelector('.grab').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  p.addEventListener('touchmove', e => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); p.style.transform = `translate(-50%,${dy}px)`; }, { passive: true });
+  p.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 90) close(); else p.style.transform = ''; });
+  p.addEventListener('click', async e => {
+    const c = e.target.closest('[data-cat]'); if (c) { cat = cat === c.dataset.cat ? '' : c.dataset.cat; p.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cat === cat)); return; }
+    if (e.target.closest('[data-x]')) return close();
+    const s = e.target.closest('[data-send]'); if (!s) return; const text = ta.value.trim(), err = p.querySelector('.err');
+    if (!text) { err.hidden = false; err.textContent = 'Write a few words first.'; return; }
+    s.disabled = true; s.textContent = 'Sending…'; err.hidden = true;
+    try { const r = await fetch(API + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'idea', v: DATA.notes[0].v, text, card: cat, device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'web', screen: 'roadmap' }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || 'no answer');
+      p.innerHTML = `<button class="x" type="button" data-x aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button><div class="grab"></div><h2>Idea sent</h2><p>Thanks! We read every idea, and the popular ones go on the roadmap.</p><p class="note">Idea ${esc(j.id)}. Mention it if you message us.</p><div class="btns" style="grid-template-columns:1fr"><button class="key" type="button" data-x>Done</button></div>`;
+    } catch (x) { s.disabled = false; s.textContent = 'Send idea'; err.hidden = false; err.textContent = `Couldn't send (${x.message}). Try again, or send it from the game's home screen.`; }
+  });
+});
+
+timeline(); planned(); loadVotes();
+</script>

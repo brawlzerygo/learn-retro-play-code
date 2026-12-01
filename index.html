@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learn Retro Play</title>
+<meta name="description" content="Duel the computer in classic Yu-Gi-Oh! formats: Edison and Goat. Free, from Learn Retro.">
+<link rel="icon" href="assets/icon-d4-32.png">
+<link rel="apple-touch-icon" href="assets/icon-d4-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=424">
+<meta name="theme-color" content="#17120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LearnRetro">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=VT323&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css?v=424">
+<link rel="stylesheet" href="css/rewind.css?v=424">
+<link rel="stylesheet" href="css/mobile.css?v=424">
+<link rel="stylesheet" href="css/site.css?v=424">
+<script src="data/tile-art.js"></script>
+<script>
+/* the phone home hero (Zack, 2026-11-29: "taking about 5 sec to load... lets get it instantly"): today's art is picked here, before the
+   card data and the game load, and starts downloading at once; js/game.js uses the same pick (self.LR_HERO) */
+(function () { var ids = (self.TILE_ART || []).map(Number).sort(function (a, b) { return a - b; }); if (!ids.length) return;
+  var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), src = 'assets/art/' + ids[(day * 7) % ids.length] + '.webp';
+  self.LR_HERO = src; var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = src; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l);
+  document.documentElement.style.setProperty('--hero', 'url(' + new URL(src, location.href).href + ')'); })();
+</script>
+<script src="js/bg-monsters.js?v=424"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- Lucide icons (Zack, 2026-11-30: "real icons on all these buttons"): every game icon but the brand logos and the Safari how-to glyphs; i-bulb, i-bug and i-addhome first: Lucide icons (lightbulb, bug, square-plus), ISC License, Copyright (c) Lucide Icons and Contributors; originals and license in assets/icons/lucide/ (Zack, 2026-11-30: "a real bug icon and a real lightbulb icon") -->
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6" /> <path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5" /> <path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586" /> <path d="m16 16 4 4" /> <path d="m19 21 2-2" /> <path d="m5 14 4 4" /> <path d="m5 21-2-2" /> <path d="M7.5 16.5 4 20" /></symbol>
+  <symbol id="i-end" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-skip-forward" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polygon points="5 4 15 12 5 20 5 4" /> <line x1="19" x2="19" y1="5" y2="19" /></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-fast-forward" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polygon points="13 19 22 12 13 5 13 19" /> <polygon points="2 19 11 12 2 5 2 19" /></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-scroll-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 12h-5" /> <path d="M15 8h-5" /> <path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M7 11h10"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-zap" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-refresh-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-volume-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-volume-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <line x1="22" x2="16" y1="9" y2="15" /> <line x1="16" x2="22" y1="9" y2="15" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12h.01" /> <path d="M3 18h.01" /> <path d="M3 6h.01" /> <path d="M8 12h13" /> <path d="M8 18h13" /> <path d="M8 6h13" /></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-maximize" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+  <symbol id="i-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /></symbol>
+  <!-- i-addhome: Lucide square-plus, ISC License, Copyright (c) Lucide Icons and Contributors (assets/icons/lucide/) --><symbol id="i-addhome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-ellipsis" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
+  <symbol id="i-safmenu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></symbol>
+  <symbol id="i-viewmore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".18" stroke="none"/><path d="M8 10.5l4 4 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.460.0 - ISC --> <svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /></symbol>
+  <!-- the community row's icons: the brands' own marks (Discord, TikTok, Instagram from Simple Icons, CC0; YouTube, Facebook, X as on the learnretro.com hub; Zack, 2026-11-30: "we need to use the actual discord icon") -->
+  <symbol id="i-yt" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor" stroke="none"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#221b16" stroke="none"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-tt" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M13.2 21.8v-7.2h2.3l.4-2.7h-2.7v-1.7c0-.8.3-1.3 1.4-1.3H16V6.5a17 17 0 0 0-2.1-.1c-2.1 0-3.4 1.2-3.4 3.5v2h-2.3v2.7h2.3v7.2z" fill="#221b16" stroke="none"/></symbol>
+  <symbol id="i-xlogo" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-dc" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></symbol>
+</svg>
+<!-- phones held upright: the game is played sideways (Zack, 2026-11-24: touch + landscape) -->
+<div id="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Turn your phone upright</b><span>On a phone, Learn Retro Play is played upright.</span></div>
+<div id="stage" data-scr="title">
+  <div id="sabProbe" style="position:absolute;left:0;top:0;width:0;height:var(--sab,10px);visibility:hidden"></div>
+
+  <!-- TITLE -->
+  <section class="screen on" id="s-title">
+    <button class="gb sm" id="gFull" hidden><svg><use href="#i-full"/></svg>Full screen<span class="shine"></span></button>
+    <div class="menubg bc"></div><div class="rays"></div>
+    <div class="slab"></div><div class="slab2"></div>
+    <div class="heroes"><div class="card h1" style="background-image:url(img/73580471.webp)"></div><div class="card h2" style="background-image:url(img/72989439.webp)"></div></div>
+    <div class="ttl-logo"><div><div class="ttl-word"><img src="assets/logo-t4.png" alt="">Learn<span>Retro</span></div><div class="ttl-sub">PLAY</div></div></div>
+    <div class="mhero" id="mHero"><div class="art"></div><div class="in"><div class="t">Duel</div><div class="s">Goat or Edison, against the computer</div><button class="mplay" data-go="mode">Play now</button></div></div>
+    <button class="mcont" id="mCont" hidden><span class="th"></span><span class="tx"><b></b><i></i></span><span class="rm">Rematch</span></button>
+    <div class="mm bmenu" id="mainMenu">
+      <div class="mi on" data-go="mode">Duel</div>
+      <div class="mi lock" data-practice><svg class="mic"><use href="#i-target"/></svg>Practice <span class="soon">coming soon</span></div>
+      <div class="mi" data-go="build"><svg class="mic"><use href="#i-cards"/></svg>Decks</div>
+      <div class="mi" data-go="stats">Stats</div>
+      <div class="mi lock"><svg class="mic"><use href="#i-globe"/></svg>Online <span class="soon">coming soon</span></div>
+      <div class="mi" data-go="settings">Settings</div>
+      <div class="mi" data-href="https://learnretro.com/"><svg class="mic"><use href="#i-book"/></svg>Lessons</div>
+    </div>
+    <button class="a2hs" id="a2hs" hidden><span class="a2tag">Recommended for phones</span><svg><use href="#i-addhome"/></svg><span>Add to home screen<small>Full screen, no browser bars, opens like an app</small></span></button>
+    <div class="bug">LR <span>PLAY</span></div>
+    <!-- footer, option B (Zack, 2026-11-30: "B, community row"): a row that invites players to the channels with a Report a problem key,
+         then one line of fine print (short legal note, Full legal, Privacy, the save note, the version and What's new) -->
+    <div class="cfoot" id="cFoot">
+      <!-- the work-in-progress note sits just above the community row; bugs go to Report a problem below it (Zack, 2026-11-30) -->
+      <div class="wip" id="wipNote" hidden><b><i class="wfull">Work in progress</i><i class="wabbr">WIP</i></b><span><i class="wlong">The duel simulator is still being built. Found a bug? Use Report a problem below.</i><i class="wshort">Still being built. Found a bug? Report a problem below.</i></span><button class="wipx" id="wipX" aria-label="Hide this note"><svg><use href="#i-x"/></svg></button></div>
+      <div class="cf-row">
+        <span class="cf-lbl">Join the community</span>
+        <div class="cf-links">
+          <a class="cf-k" href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube"><svg><use href="#i-yt"/></svg><b>YouTube</b></a>
+          <a class="cf-k" href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram"><svg><use href="#i-ig"/></svg><b>Instagram</b></a>
+          <a class="cf-k" href="https://www.tiktok.com/@learnretro" target="_blank" rel="noopener" aria-label="Learn Retro on TikTok"><svg><use href="#i-tt"/></svg><b>TikTok</b></a>
+          <a class="cf-k" href="https://www.facebook.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on Facebook"><svg><use href="#i-fb"/></svg><b>Facebook</b></a>
+          <a class="cf-k" href="https://x.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on X (Twitter)"><svg><use href="#i-xlogo"/></svg><b>X</b></a>
+          <span class="cf-k off" aria-label="Discord, coming soon" title="Discord, coming soon"><svg><use href="#i-dc"/></svg><b>Discord</b></span>
+        </div>
+        <div class="cf-acts"><button class="cf-rep" id="cfReport"><svg><use href="#i-bug"/></svg>Report a problem</button><button class="cf-rep cf-idea" id="cfIdea"><svg><use href="#i-bulb"/></svg>Suggest a feature</button></div>
+      </div>
+      <div class="cf-fine">
+        <p>Fan-made and free. <span class="cf-long">Yu-Gi-Oh! is a trademark of Shueisha and Konami; card names, text and art are Konami's. </span>Not affiliated with Konami or 4K Media. <button class="cf-l" id="cfLegal">Full legal</button> · <a class="cf-l" href="https://learnretro.com/privacy/" target="_blank" rel="noopener">Privacy</a> · <a class="cf-l" href="https://github.com/brawlzerygo/learn-retro-play-code" target="_blank" rel="noopener">Source code</a><span class="cf-save"><span class="cf-long">Your decks, stats and settings are saved in this browser; clearing site data deletes them.</span><span class="cf-short">Saved in this browser.</span></span></p>
+        <div class="verbar"><span id="verNum"></span><button class="vnotes" id="verNotes">What's new</button><a class="vnotes" id="verRoad" href="https://learnretro.com/roadmap/" target="_blank" rel="noopener">Roadmap</a></div>
+      </div>
+    </div>
+    <div class="ticker" style="display:none"><div class="tk" id="ticker">LEARN RETRO PLAY</div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="s-settings">
+    <div class="menubg bc"></div><div class="rays"></div>
+    <div class="water">Settings</div>
+    <div class="crumbs"><span>Home</span><i></i><span class="on">Settings</span></div>
+    <h2 class="htitle disp">Settings</h2>
+    <div class="vlist" id="setList"></div>
+    <div class="vdesc" id="setDesc"></div>
+    <div class="ticker"><div class="tk"><span class="mouse">↑↓ Choose a setting <i class="dia"></i> ←→ Change it</span><span class="touch">Tap the arrows to change a setting</span> <i class="dia"></i> Decks, stats and settings are saved in this browser. Clearing cookies and site data deletes them.</div></div>
+  </section>
+
+  <!-- FORMAT -->
+  <!-- DUEL MODES (Zack, 2026-11-25) -->
+  <section class="screen" id="s-mode">
+    <div class="menubg"></div><div class="lamp"></div>
+    <div class="crumbs"><span>Home</span><i></i><span class="on">Duel</span></div>
+    <h2 class="htitle disp">Pick a mode</h2>
+    <div class="fmt-row moderow" id="modeRow"></div>
+    <div class="keybar"><div class="kh"><span class="key">1 2</span>Pick a mode</div><div class="kh"><span class="key">Esc</span>Back</div><div class="sp"></div></div>
+  </section>
+
+  <!-- RANDOM AND JANK (Zack, 2026-11-25) -->
+  <section class="screen" id="s-random">
+    <div class="menubg bc"></div><div class="lamp"></div>
+    <div class="crumbs"><span>Duel</span><i></i><span class="on">Random &amp; Jank</span></div>
+    <h2 class="htitle disp" id="rndTitle">Random &amp; Jank</h2>
+    <div class="draft" id="rndBody"></div>
+    <div class="keybar"><div class="kh"><span class="key">1 2 3 4</span>Pick</div><div class="kh"><span class="key">Esc</span>Back</div><div class="sp"></div></div>
+  </section>
+
+  <!-- SEALED (Zack, 2026-11-25) -->
+  <section class="screen" id="s-sealed">
+    <div class="menubg bc"></div><div class="lamp"></div>
+    <div class="crumbs"><span>Duel</span><i></i><span class="on">Sealed</span></div>
+    <h2 class="htitle disp" id="sealTitle">Sealed</h2>
+    <button class="gb sm restart" id="sRestartTop" hidden>Start over<span class="shine"></span></button>
+    <div class="draft" id="sealBody"></div>
+    <div class="keybar"><div class="kh k123"><span class="key">1 2</span>Open, next</div><div class="kh"><span class="key">Esc</span>Back, your packs are kept</div><div class="sp"></div></div>
+  </section>
+
+  <section class="screen" id="s-format">
+    <div class="menubg"></div><div class="lamp"></div>
+    <div class="crumbs cap"><span class="on">Format</span><i></i><span>Decks</span><i></i><span>Duel</span></div>
+    <h2 class="htitle disp">Pick a format</h2>
+    <div class="fmt-row">
+      <div class="fmt" data-fmt="goat"><div class="art" style="background-image:url(assets/art/73915051.webp)"></div><span class="tg hot" id="gtReady">Ready</span>
+        <div class="txt"><h3 class="disp">Goat</h3><p>Yu-Gi-Oh! as of summer 2005. Scapegoat, Chaos and the classic control decks.</p></div></div>
+      <div class="fmt" data-fmt="edison"><div class="art" style="background-image:url(assets/art/44508094.webp)"></div><span class="tg hot" id="edReady">Ready</span>
+        <div class="txt"><h3 class="disp">Edison</h3><p>Yu-Gi-Oh! as of April 2010. Synchro Summons, Blackwings, Frogs and Plants.</p></div></div>
+    </div>
+    <div class="keybar"><div class="kh"><span class="key">←→</span>Pick</div><div class="kh"><span class="key">Enter</span>Choose decks</div><div class="kh"><span class="key">Esc</span>Back</div><div class="sp"></div></div>
+  </section>
+
+  <!-- DECKS -->
+  <section class="screen" id="s-deck">
+    <div class="menubg"></div><div class="lamp"></div>
+    <div class="crumbs cap"><span>Format</span><i></i><span class="on">Decks</span><i></i><span>Duel</span></div>
+    <h2 class="htitle disp" id="deckTitle">Your deck</h2>
+    <div class="mdtabs" id="mdTabs"></div>
+    <div class="dk-wrap"><div class="seg-tabs" id="tierTabs"></div><div class="dk-list" id="deckList"></div><div class="mdtools" id="mdTools"></div></div>
+    <div class="mdfoot" id="mdFoot"></div>
+    <div class="dk-side pn" id="deckSide"></div>
+    <div class="keybar"><div class="kh"><span class="key">↑↓</span>Deck</div><div class="kh"><span class="key">Esc</span>Back</div><div class="sp"></div>
+      <button class="gb pri" id="duelGo"><svg><use href="#i-swords"/></svg>Duel<span class="key">Enter</span><span class="shine"></span></button></div>
+  </section>
+
+  <!-- DRAFT (Zack, 2026-11-25; MODES_PLAN.md) -->
+  <section class="screen" id="s-draft">
+    <div class="menubg bc"></div><div class="lamp"></div>
+    <div class="crumbs"><span>Duel</span><i></i><span class="on">Draft</span></div>
+    <h2 class="htitle disp" id="draftTitle">Draft</h2>
+    <button class="gb sm restart" id="dRestartTop" hidden>Start over<span class="shine"></span></button>
+    <div class="draft" id="draftBody"></div>
+    <div class="keybar"><div class="kh k123"><span class="key">1 2 3</span>Pick a card</div><div class="kh"><span class="key">Esc</span>Back, your picks are kept</div><div class="sp"></div></div>
+  </section>
+
+  <!-- DECK BUILDER -->
+  <section class="screen" id="s-build">
+    <div class="menubg bc"></div>
+    <div class="board" id="bBoard"></div>
+    <div class="savebar bd"><i>i</i>Your decks, stats and settings are saved in this browser. Clearing cookies and site data deletes them.</div>
+    <div class="mbtabs" id="mbTabs"></div>
+    <div class="bbar" id="bBar"></div>
+    <div class="pool2" id="bPool"></div>
+    <div class="roster" id="bDeck"></div>
+    <div class="blists" id="bListsPanel"></div>
+    <div class="pn bpeek hidden" id="bPeek"></div>
+    <div class="bkeys"><div class="kh mouse"><span class="key">Click</span>Read a card</div><div class="kh mouse"><span class="key">Drag</span>Add to or remove from your deck</div><div class="kh mouse"><span class="key">Right-click</span>Quick add or remove</div><div class="kh mouse"><span class="key">Esc</span>Close or go back</div><div class="kh touch"><b class="tkey">Tap</b>Read a card, then add or remove it</div><div class="kh touch"><b class="tkey">Hold and drag</b>Move a card in or out of your deck</div><div class="sp"></div><div class="bstat" id="bStat"></div></div>
+  </section>
+
+  <!-- DUEL -->
+  <section class="screen" id="s-duel">
+    <div id="scene"></div>
+    <canvas id="gl"></canvas>
+    <div id="ov"></div>
+    <div class="ohand" id="ohand"></div>
+    <div class="hand" id="hand"></div>
+    <div class="turnm" id="turnm"><div><b class="disp" id="turnNo">1</b><span class="cap">Turn</span></div></div>
+    <div class="dial op" id="dial"><div><div class="p disp" id="phaseTxt">Draw</div><div class="s cap">Phase</div></div></div>
+    <div class="lp op pn" id="lpOp"><div class="em" id="emOp"></div><div><div class="who cap" id="whoOp">Computer</div><button class="banb" id="banOp" hidden>Banished <b>0</b></button><div class="num disp" id="lpOpN">8000</div><div class="bar" id="barOp"></div></div><div class="hcnt"><b id="hcOp">0</b>Hand</div></div>
+    <div class="lp me pn" id="lpMe"><div class="em" id="emMe"></div><div><div class="who cap" id="whoMe">You</div><button class="banb" id="banMe" hidden>Banished <b>0</b></button><div class="num disp" id="lpMeN">8000</div><div class="bar" id="barMe"></div></div><div class="hcnt"><b id="hcMe">0</b>Hand</div></div>
+    <div class="prompt hidden" id="prompt"></div>
+    <div class="inspect pn hidden" id="inspect"></div>
+    <div class="chainp pn hidden" id="chainp"></div>
+    <button class="gb" id="tMenu" title="Menu (Esc)"><svg><use href="#i-menu"/></svg>Menu<span class="key">Esc</span><span class="shine"></span></button>
+    <div class="tools">
+      <button class="gb ico" id="tLog" title="Duel log"><svg><use href="#i-log"/></svg><span class="shine"></span></button>
+      <button class="gb ico" id="tSpeed" title="Speed"><svg><use href="#i-fast"/></svg><span class="shine"></span></button>
+      <button class="gb ico" id="tSound" title="Sound"><svg><use href="#i-sound"/></svg><span class="shine"></span></button>
+      <button class="gb" id="tUndo" hidden title="Undo your last play (Z)"><svg><use href="#i-undo"/></svg>Undo<span class="key">Z</span><span class="shine"></span></button>
+      <button class="gb" id="tHint"><svg><use href="#i-bulb"/></svg>Hint<span class="key">H</span><span class="shine"></span></button>
+    </div>
+    <div id="layer"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-results">
+    <div class="menubg"></div><div class="lamp"></div><div class="dust"></div>
+    <!-- end of duel, two columns (Zack, 2026-11-30, option A): the result, numbers and buttons left, the review right; nothing overlaps -->
+    <div class="resc">
+    <div class="res-hero" id="resHero"></div>
+    <div class="tiles" id="resTiles"></div>
+    <div class="res-btns">
+      <button class="gb pri" id="resAgain"><svg><use href="#i-redo"/></svg>Rematch<span class="key">Enter</span><span class="shine"></span></button>
+      <button class="gb" data-go="deck"><svg><use href="#i-cards"/></svg><span class="nom">Change </span>decks<span class="shine"></span></button>
+      <button class="gb" data-go="title"><svg><use href="#i-home"/></svg>Home<span class="shine"></span></button>
+      <button class="gb" id="resReport" hidden>Report a problem<span class="shine"></span></button></div>
+    </div>
+    <div class="review pn" id="resReview"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="screen" id="s-stats">
+    <div class="menubg"></div><div class="lamp"></div>
+    <div class="crumbs cap"><span>Home</span><i></i><span class="on">Stats</span></div>
+    <h2 class="htitle disp">Your Stats</h2>
+    <div class="seg sfmt" id="stFmt"></div>
+    <div class="savebar st"><i>i</i>Your decks, stats and settings are saved in this browser. Clearing cookies and site data deletes them.</div>
+    <div id="stBody"></div>
+    <div class="keybar"><div class="kh"><span class="key">Esc</span>Back</div><div class="sp"></div></div>
+  </section>
+
+  <!-- phones: the tab bar on the menu screens (css/mobile.css) -->
+  <nav id="mTabs"><button data-tab="title" class="on"><svg><use href="#i-home"/></svg>Home</button><button data-tab="build"><svg><use href="#i-cards"/></svg>Decks</button><button data-tab="stats"><svg><use href="#i-chart"/></svg>Stats</button><button data-tab="settings"><svg><use href="#i-cog"/></svg>Settings</button></nav>
+  <div class="gbackbar" aria-hidden="true"></div>
+  <button class="gb gback" id="gBack" aria-label="Back"><svg><use href="#i-back"/></svg>Back<span class="shine"></span></button>
+
+  <div id="crt"></div>
+
+  <!-- LOADING / COIN TOSS -->
+  <section class="screen" id="s-load">
+    <div class="menubg"></div><div class="lamp"></div>
+    <div class="center"><div><div class="coinwrap"><div class="coin" id="coin"><div class="cf"><svg class="cring" viewBox="0 0 200 200"><defs><path id="cpath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#cpath" startOffset="0">LEARN RETRO · PLAY · DUEL · LEARN RETRO · PLAY · DUEL ·</textPath></text></svg><i></i></div><div class="cb"><img src="assets/logo-t4.png" alt=""></div></div></div><div class="disp" style="font-size:64px" id="loadTxt">Shuffling…</div><div class="mute" style="font-size:22px;margin-top:10px" id="loadSub"></div></div></div>
+  </section>
+</div>
+<script src="data/edison.js?v=424"></script>
+<script src="data/goat.js?v=424"></script>
+<script src="data/draft-pools.js"></script>
+<script src="data/box-mix.js"></script>
+<script src="data/tokens.js?v=424"></script>
+<script type="module" src="js/game.js?v=424"></script>
+<!-- Google Analytics behind learnretro.com's cookie banner: GA loads only after Accept, and only on the live game (Zack, 2026-11-29) -->
+<script src="https://learnretro.com/consent.js" defer></script>
+</body>
+</html>

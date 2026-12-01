@@ -1,0 +1,20 @@
+// Replays a player's bug report: node tools/replay_report.mjs <report.json> [moves]   (report.json = the D1 row's data column)
+// Loads the same engine files the game ships (play/engine), replays every move and prints the log and the board.
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+const PLAY = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), '..');
+const r = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), N = process.argv[3] ? +process.argv[3] : r.history.length;
+// a duel played on YGOPro (its setup says engine 'ygo', the default since 1.84) replays on the YGOPro stand-in; older ones on the old engine
+let ctx;
+if (r.engine === 'ygo') { ctx = await (await import('../engine-ygo/test.mjs')).load(); console.log('Engine: YGOPro'); }
+else { ctx = { console, Math, Date }; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
+  const run = f => vm.runInContext(fs.readFileSync(path.join(PLAY, f), 'utf8'), ctx, { filename: f });
+  run('engine/manifest.js'); for (const f of ctx.ENGINE_FILES) run('engine/' + f); for (const f of ['edison', 'goat', 'tokens']) run(`data/${f}.js`); console.log('Engine: old (saved before the YGOPro switch)'); }
+const E = ctx.EdisonEngine; E.init(ctx.FORMATS[r.format].cards, { format: r.format });
+const now = (fs.readFileSync(path.join(PLAY, 'index.html'), 'utf8').match(/game\.js\?v=(\d+)/) || [])[1];
+if (now && +now !== r.v) console.log(`NOTE: report made on version ${r.v}, this code is ${now}: replay may differ (check out that version if it does).`);
+const g = E.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined });
+for (let i = 0; i < N; i++) { try { E.act(g, r.history[i], r.pzs && r.pzs[i]); } catch (e) { console.log(`stopped at move ${i}: ${e.message}`); break; } }
+console.log(g.log.slice(-40).join('\n'));
+const nm = c => c ? `${E.name(c)}${c.pos === 'set' ? ' (set)' : c.pos === 'def' ? ' (def)' : ''}` : '-';
+g.p.forEach((P, i) => console.log(`\n${i === 0 ? 'Player' : 'Computer'}: ${P.lp} LP | M: ${P.m.map(nm).join(', ')} | S/T: ${P.st.map(nm).join(', ')} | Field: ${nm(P.fz)}\n  Hand: ${P.hand.map(nm).join(', ')}\n  GY: ${P.gy.map(nm).join(', ')}\n  Banished: ${P.ban.map(nm).join(', ')}`));
+console.log(`\nTurn ${g.turnNo}, ${g.phase}; waiting: ${g.prompt ? `player ${g.prompt.p} ${g.prompt.type} "${g.prompt.text || ''}"` : 'nothing'}`);

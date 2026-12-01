@@ -1,0 +1,810 @@
+<title>Roadmap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Where Learn Retro Play is going: what's coming up, what's planned, every update so far, and a vote on what comes next.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>/* The "Rewind" look (Zack, 2026-11-29), on trial on the preview only (build/assemble.mjs). A tape deck taken from the
+   rewind logo: stripes under the header, cream labels with a two-color band, and buttons that are tape-player keys.
+   Home pages are dark; reading pages are cream. The logo is LEARNRETRO in capitals (option A). */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* ============ Edison and Goat ============ */
+html[data-rw=edison][data-theme], html[data-rw=goat][data-theme]{
+  --accent:#c2410c; --accent-soft:#fbe4d3; --c:#e8561c; --c2:#f59e0b; --cd:#7c2a08;
+  --bg:#f6f0e4; --surface:#fffdf8; --ink:#221a14; --muted:#655a4c; --line:#d9cdb8; --sec:#efe6d4;
+  --deck:#17120f; --cream:#f3ead9;
+  --display:"Space Grotesk",Verdana,sans-serif; --body:"Space Grotesk",Verdana,sans-serif; --label:"Space Mono",ui-monospace,monospace;
+}
+html[data-rw=goat][data-theme]{--accent:#15803d; --accent-soft:#dff0e4; --c:#1c8f47; --c2:#7bd39a; --cd:#0c4a24}
+html[data-rw=edison][data-rw-home][data-theme], html[data-rw=goat][data-rw-home][data-theme]{
+  --bg:#17120f; --surface:#221b16; --ink:#f3ead9; --muted:#bcb0a0; --line:#45372d; --sec:#2b221c; --accent:#ff7a3d; --accent-soft:#3a261a; color-scheme:dark;
+}
+html[data-rw=goat][data-rw-home][data-theme]{--accent:#5fc98a; --accent-soft:#16321f}
+
+/* Header: always the dark deck, with the stripes on top. Its own colors, so it looks the same on cream pages. */
+html:is([data-rw=edison],[data-rw=goat]) .top{--ink:#f3ead9; --muted:#bcb0a0; --line:#45372d; --surface:#221b16; --bg:#17120f;
+  --accent:#ff7a3d; --accent-soft:#3a261a; --soc-bg:#17120f; background:#17120f; border-bottom:0; backdrop-filter:none; padding-top:14px; color:#f3ead9}
+html:is([data-rw=edison],[data-rw=goat]) .top::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;
+  background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+html[data-rw=goat] .top{--accent:#5fc98a; --accent-soft:#16321f}
+html:is([data-rw=edison],[data-rw=goat]) .top .top-in{min-height:68px}
+html:is([data-rw=edison],[data-rw=goat]) .top .brand{color:#f3ead9}
+html[data-rw] .brand .bhub{font-family:"Space Grotesk",Verdana,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.008em}
+html[data-rw] .brand .bhub em{color:#ff5b1f}
+html:is([data-rw=edison],[data-rw=goat]) .brand .blogo{content:url(data:image/png;base64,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)}
+html:is([data-rw=edison],[data-rw=goat]) .brand .bfmt{font-family:var(--label);text-transform:uppercase;letter-spacing:.08em;font-size:12px;border-radius:4px;border:1px solid var(--accent);background:transparent;gap:8px}
+html[data-rw] .brand .bfmt svg{width:13px;height:13px}
+html[data-rw] .brand .bfmt svg path{stroke-width:2.2}
+html:is([data-rw=edison],[data-rw=goat]) .fmtmenu{--surface:#fffdf8; --ink:#221a14; --muted:#655a4c; --line:#d9cdb8; --bg:#f6f0e4; --accent-soft:#fbe4d3; color:#221a14}
+
+/* Header keys */
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .nav{gap:8px;align-items:center}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .nav :is(a,.ndrop-btn){display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;
+  font:400 12.5px/1 var(--label);text-transform:uppercase;letter-spacing:.07em;color:#f3ead9;background:#221b16;border:1px solid #4a3c31;border-radius:4px;box-shadow:0 3px 0 #0b0807;cursor:pointer}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .nav :is(a,.ndrop-btn):hover{border-color:#8a7560}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .nav :is(a,.ndrop-btn):is(.on,[aria-expanded=true]){background:#f3ead9;border-color:#f3ead9;color:#17120f;box-shadow:0 1px 0 #0b0807;transform:translateY(2px)}
+.rw-chev{flex:none;transition:transform .15s}
+.ndrop-btn[aria-expanded=true] .rw-chev{transform:rotate(180deg)}
+html:is([data-rw=edison],[data-rw=goat]) .ndrop-menu{border-radius:6px}
+html:is([data-rw=edison],[data-rw=goat]) .mburger{background:#221b16;border:1px solid #4a3c31;border-radius:6px;box-shadow:0 3px 0 #0b0807;color:#f3ead9}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .top input[type=search]{background:#f3ead9;color:#221a14;border-color:#f3ead9;border-radius:5px}
+html:is([data-rw=edison],[data-rw=goat]) .mnav:not([hidden]){--bg:#f6f0e4; --surface:#fffdf8; --ink:#221a14; --muted:#655a4c; --line:#d9cdb8; --accent:#c2410c; --accent-soft:#fbe4d3}
+html:is([data-rw=edison],[data-rw=goat]) .ssearch .sres{--surface:#fffdf8; --ink:#221a14; --muted:#655a4c; --line:#d9cdb8; --sec:#efe6d4; --accent:#c2410c; --accent-soft:#fbe4d3; color:#221a14}
+
+/* Headings */
+html:is([data-rw=edison],[data-rw=goat]) :is(h1,h2,h3){letter-spacing:-.02em}
+html:is([data-rw=edison],[data-rw=goat]) .crumbs{font:700 11.5px var(--label);text-transform:uppercase;letter-spacing:.12em}
+html:is([data-rw=edison],[data-rw=goat]) .crumbs a{color:var(--accent)}
+html:is([data-rw=edison],[data-rw=goat]) .lmain h2::before{content:"";display:inline-block;width:18px;height:10px;margin-right:10px;vertical-align:1px;background:linear-gradient(var(--c) 0 4px,transparent 4px 6px,var(--c2) 6px 10px)}
+html:is([data-rw=edison],[data-rw=goat]) .hhero h1::before{display:block;font:700 12px/1.4 var(--label);text-transform:uppercase;letter-spacing:.14em;color:#f59e0b;margin-bottom:14px}
+html[data-rw=edison] .hhero h1::before{content:"◀◀  Edison format · April 2010"}
+html[data-rw=goat] .hhero h1::before{content:"◀◀  Goat format · 2005";color:#7bd39a}
+html:is([data-rw=edison],[data-rw=goat])[data-rw-home] .hh{font:700 13px var(--label);text-transform:uppercase;letter-spacing:.14em;color:#f59e0b}
+
+/* Keys: every page button (the duel board keeps its own) */
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .btn:not(:where(.arena *,.apop *)){font-family:var(--label);font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;
+  border-radius:5px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 22%,var(--bg));transition:transform .08s,box-shadow .08s}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .btn:not(:where(.arena *,.apop *)):active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 22%,var(--bg))}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .btn.primary:not(:where(.arena *,.apop *)){background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 0 var(--cd)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .btn:disabled:not(:where(.arena *)){opacity:.45}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns{gap:14px}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn{min-height:50px;align-items:stretch;padding:0;gap:0}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn::before{content:"■";display:flex;align-items:center;padding:0 15px;margin-right:18px;border-right:1px solid rgba(0,0,0,.28);font-size:11px}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn.primary::before{content:"▶"}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn{display:inline-flex;line-height:1.3;padding-right:20px}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn{white-space:normal;text-align:left}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn:not(:where(.arena *)){align-items:center}
+html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn::before{align-self:stretch}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .chip{border-radius:4px;font-family:var(--label)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] :is(select,input[type=text],input[type=number],input[type=search],textarea){background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:5px}
+
+/* Tape labels: the stripe band across the top of every box */
+html:is([data-rw=edison],[data-rw=goat])[data-theme] :is(.hsec,.hpath a,.hcod,.lcard,.sbox,.goals,.recap,.deckcard,.call,.vcard,.qa-grid>*){
+  border:1px solid var(--line);border-radius:9px;background:linear-gradient(var(--c) 0 5px,var(--surface) 5px 7px,var(--c2) 7px 10px,var(--surface) 10px) border-box;box-shadow:0 16px 28px -26px #2b1c0c}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] :is(.hpath a,.lcard,.goals,.recap,.call,.sbox,.hcod){padding-top:22px}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .hsec{padding-top:10px}
+html:is([data-rw=edison],[data-rw=goat]) :is(.sbox h4,.goals h4,.hcod h4){font:700 11px var(--label);text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+html:is([data-rw=edison],[data-rw=goat]) .hpath .hnum{font-family:var(--label);background:var(--c);border-radius:4px}
+html:is([data-rw=edison],[data-rw=goat]) .hlinks a{color:var(--accent)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .level-head{background:#221a14;border-color:#221a14;color:#f3ead9;border-bottom:4px solid var(--c);--muted:#cfc3b2;--accent:#ff9a6a}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .level-head h2{color:#f3ead9}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .level-tag{font-family:var(--label);background:var(--c);border-radius:3px}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .lessons{background:transparent;border-color:var(--line)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .pill{font-family:var(--label);background:var(--sec);color:var(--muted)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] table{border-radius:9px;background:var(--surface)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] th{background:#221a14;color:#f3ead9;font:700 11px var(--label);letter-spacing:.1em}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] td{border-bottom-color:var(--line)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .call.analogy{--surface:#fff1e0}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] .skipbar{background:var(--surface);border-color:var(--line);color:var(--ink)}
+
+/* Dark home pages: the day's monsters glow on the dark deck */
+html:is([data-rw=edison],[data-rw=goat])[data-rw-home] .lrbg{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.20),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.13),transparent 70%),#17120f}
+html[data-rw=goat][data-rw-home] .lrbg{background:radial-gradient(900px 560px at 85% 8%,rgba(34,160,84,.18),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.12),transparent 70%),#17120f}
+html:is([data-rw=edison],[data-rw=goat])[data-rw-home] .lrbg .lrm{opacity:.2;mix-blend-mode:screen;filter:sepia(.4)}
+html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) .lrbg .lrm{opacity:.11}
+html:is([data-rw=edison],[data-rw=goat])[data-rw-home] :is(.sitefoot){--muted:#a2968a}
+
+/* Phones */
+@media (max-width:860px){
+  html:is([data-rw=edison],[data-rw=goat]) .hhero h1{font-size:30px;line-height:1.14}
+  html:is([data-rw=edison],[data-rw=goat]) .hero-btns{display:grid;grid-template-columns:1fr}
+  html:is([data-rw=edison],[data-rw=goat]) .hero-btns .btn{justify-content:flex-start}
+  /* lesson keys stay pinned at the bottom while reading */
+  html:is([data-rw=edison],[data-rw=goat]) .lesson-foot{position:sticky;bottom:0;z-index:15;display:flex;flex-wrap:nowrap;gap:8px;background:var(--bg);border-top:1px solid var(--line);margin:0 -16px;padding:10px 12px 14px}
+  html:is([data-rw=edison],[data-rw=goat])[data-theme] .lesson-foot .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:6px 4px;font-size:10.5px;letter-spacing:.03em;line-height:1.25}
+}
+
+/* ============ Hub ============ */
+html[data-rw=hub] body{--bg:#17120f;--bg-2:#211914;--ink:#f3ead9;--muted:#bcb0a0;--body:"Space Grotesk",Verdana,sans-serif;--label:"Space Mono",ui-monospace,monospace}
+html[data-rw=hub] header{position:relative;padding-top:26px}
+html[data-rw=hub] header::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+html[data-rw=hub] .brand{font-family:"Space Grotesk",Verdana,sans-serif;text-transform:uppercase;letter-spacing:.008em}
+html[data-rw=hub] .brand em{color:#ff5b1f}
+html[data-rw=hub] h1 .glow{background:none;color:#ff7a3d;animation:none}
+.rw-eye{font:700 12px/1.4 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.14em;color:#f59e0b;margin-bottom:12px}
+.rw-keys{display:none}
+@media (min-width:901px){
+  html[data-rw=hub] header{text-align:left}
+  html[data-rw=hub] header .wrap{display:flex;align-items:center;gap:8px}
+  html[data-rw=hub] header .brand{margin-right:auto}
+  html[data-rw=hub] header .hsoc{position:static;transform:none}
+  .rw-keys{display:flex;gap:8px}
+  .rw-keys a{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;font:400 12.5px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.07em;text-decoration:none;color:#f3ead9;background:#221b16;border:1px solid #4a3c31;border-radius:4px;box-shadow:0 3px 0 #0b0807}
+  .rw-keys a.on{background:#f3ead9;border-color:#f3ead9;color:#17120f;transform:translateY(2px);box-shadow:0 1px 0 #0b0807}
+}
+html[data-rw=hub] .fmt{--c:#e8561c;--c2:#f59e0b;--cd:#7c2a08;--ct:#fff;border-radius:10px;background:#221b16;border-color:#45372d;box-shadow:0 22px 40px -24px #000}
+html[data-rw=hub] .fmt.goat{--c:#1c8f47;--c2:#7bd39a;--cd:#0c4a24}
+html[data-rw=hub] .fmt.play{--c:#f5a80b;--c2:#ffd56b;--cd:#8a5a00;--ct:#231600}
+html[data-rw=hub] .fmt .meta{order:-1;justify-content:space-between;margin:-6px -28px 14px;padding:12px 18px 24px;color:#1b1410;
+  background:linear-gradient(transparent calc(100% - 12px),var(--c) calc(100% - 12px) calc(100% - 6px),#f3ead9 calc(100% - 6px) calc(100% - 4px),var(--c2) calc(100% - 4px)),#f3ead9}
+html[data-rw=hub] .fmt h2{font-size:28px}
+html[data-rw=hub] .fmt .chip{border:0;padding:0;color:#1b1410;font-family:var(--label);font-size:12px;letter-spacing:.12em}
+html[data-rw=hub] .fmt p.sub{color:var(--c2)}
+html[data-rw=hub] .fmt li{color:#e6dccd;font-size:15px}
+html[data-rw=hub] .fmt li::before{background:var(--c2)}
+html[data-rw=hub] .fmt .go{padding-top:18px}
+html[data-rw=hub] .fmt .go .btn{width:100%;min-height:52px;gap:0;padding:0;border-radius:6px;background:var(--c);color:var(--ct);box-shadow:0 5px 0 var(--cd);border-top:1px solid rgba(255,255,255,.4);font:700 13.5px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+html[data-rw=hub] .fmt .go .btn::before{content:"◀◀";align-self:stretch;display:flex;align-items:center;padding:0 15px;margin-right:20px;border-right:1px solid rgba(0,0,0,.28);font-size:11px}
+html[data-rw=hub] .fmt.play .go .btn::before{content:"▶"}
+html[data-rw=hub] .fmt .go .btn span{margin-left:auto;margin-right:18px}
+@media (max-width:820px){html[data-rw=hub] .fmt .meta{margin:0 -20px 14px}}
+html[data-rw=hub] h1{font-size:clamp(30px,3.4vw,46px);max-width:1080px;line-height:1.1}
+html[data-rw=hub] .lead{max-width:720px}
+html[data-rw=hub] .fmt .go .btn span{display:none}
+@media (min-width:821px){html[data-rw=hub] .fmt .fan{height:178px;margin-top:-8px}}
+/* Phones: lesson tables wrap inside the screen instead of scrolling sideways */
+@media (max-width:640px){
+  html:is([data-rw=edison],[data-rw=goat])[data-theme] .lmain :is(th,td){white-space:normal;padding:8px 8px;font-size:13.5px;line-height:1.45}
+  html:is([data-rw=edison],[data-rw=goat])[data-theme] .lmain th{font-size:9.5px;letter-spacing:.04em}
+  html:is([data-rw=edison],[data-rw=goat])[data-theme] .lmain td .cref{text-underline-offset:3px}
+}
+html:is([data-rw=edison],[data-rw=goat]) td button.cref{text-align:left}
+/* "Everything on the site" tiles show the card's art alone, never the frame or text (Zack, 2026-11-29). The square art
+   window (51,112 to 371,432 of the 421x614 scan) is sized to cover the cover column, whatever its shape. */
+html:is([data-rw=edison],[data-rw=goat]) .hsec{grid-template-columns:190px minmax(0,1fr);padding-top:10px}
+html:is([data-rw=edison],[data-rw=goat]) .hcover{position:relative;overflow:hidden;container-type:size;min-height:190px;background-size:0 0}
+html:is([data-rw=edison],[data-rw=goat]) .hcover::before{content:"";position:absolute;left:50%;top:50%;width:100cqmax;height:100cqmax;transform:translate(-50%,-50%);
+  background-image:inherit;background-repeat:no-repeat;background-size:133% auto;background-position:50.5% 38.2%}
+@media (max-width:640px){html:is([data-rw=edison],[data-rw=goat]) .hsec{grid-template-columns:104px minmax(0,1fr)}
+  html:is([data-rw=edison],[data-rw=goat]) .hcover{align-self:center;width:92px;height:92px;min-height:0;margin-left:12px;border-radius:6px}}
+/* Reading pages (Zack, 2026-11-29: text was hard to read over the monsters): the page's content sits on a solid cream
+   sheet, so the monsters show around it, never behind the words. Home pages and the practice board keep the open view. */
+html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){background:#fdf9f1;border:1px solid var(--line);border-radius:12px;margin-top:18px;margin-bottom:18px;padding:24px 28px 56px;max-width:1220px;box-shadow:0 24px 48px -36px rgba(43,28,12,.5)}
+@media (max-width:1260px){html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){margin-left:10px;margin-right:10px}}
+@media (max-width:640px){html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){margin:8px 6px;padding:16px 12px 40px;background:rgba(253,249,241,.96)}
+  html:is([data-rw=edison],[data-rw=goat]) .lesson-foot{margin:0 -12px}}
+
+/* ============ Practice board: the duel simulator's Rewind table (Zack, 2026-11-29) ============
+   play.learnretro.com's Rewind board (play/js/boards.js paintRewind) with its broadcast HUD: a matte tape deck with
+   cream screen-printed zones and label tabs (orange for you, blue for the opponent), the tape window with its reels
+   across the middle, and slanted dark slabs with italic condensed type. */
+html[data-rw] .arena{--you:#ff6a1f;--opp:#5aa8ff;--cream:#efe3cf;--slab:#14151a;--hud:"Barlow Condensed","Space Grotesk",sans-serif;
+  --gold:#ff6a1f;--gold-soft:rgba(239,227,207,.22);--ink-a:#f6eee2;--panel:rgba(20,21,26,.94);
+  background:radial-gradient(ellipse at 50% 42%,rgba(226,120,60,.22),transparent 62%),repeating-linear-gradient(90deg,#3a2318 0 92px,#2f1c13 92px 94px,#36211a 94px 188px,#2a1911 188px 190px);color:var(--ink-a)}
+html[data-rw] .arena .astage{padding-top:0}
+/* the deck slab and the two rings round it */
+html[data-rw] .arena .amat{border-radius:16px;border:1px solid rgba(239,227,207,.35);
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,236,214,.05),rgba(0,0,0,.35) 100%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .86  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),#1a1411;
+  box-shadow:0 0 0 5px #1a1411,0 0 0 7px #3a2d26,0 0 0 12px rgba(26,18,14,.85),0 0 0 14px rgba(239,227,207,.45),0 0 0 18px rgba(122,52,26,.75),0 0 0 20px rgba(255,91,31,.5),0 26px 60px 20px rgba(0,0,0,.5);margin:4px 0 0}
+html[data-rw] .arena .ahalf.opp{filter:none}
+/* zones: cream outlines with a tape-label tab at one corner */
+html[data-rw] .arena .arow .zone{border:1.5px solid rgba(239,227,207,.55);border-radius:4px;background:rgba(0,0,0,.22);box-shadow:none}
+html[data-rw] .arena .arow .zone:hover{border-color:var(--cream);box-shadow:0 0 0 2px rgba(239,227,207,.25)}
+html[data-rw] .arena .arow .zone.pz{border-color:rgba(239,227,207,.3);background:rgba(0,0,0,.3)}
+html[data-rw] .arena .arow .zone::after{content:"";position:absolute;width:18%;height:5px;border-radius:1px;pointer-events:none;z-index:1}
+html[data-rw] .arena .ahalf.you .zone::after{left:6%;bottom:4px;background:var(--you)}
+html[data-rw] .arena .ahalf.opp .zone::after{right:6%;top:4px;background:var(--opp)}
+html[data-rw] .arena .arow .zone.pz::after{background:rgba(239,227,207,.35)}
+html[data-rw] .arena .arow .zone:has(.zimg,.facedown,.ctile)::after{display:none}
+html[data-rw] .arena .arow .zone:not(.pz):not(.st)::before{display:none}
+html[data-rw] .arena .arow .zone.st:not(.pz)::before{inset:auto 28%;top:50%;height:1.5px;border:0;border-radius:0;background:rgba(239,227,207,.18)}
+html[data-rw] .arena .pzicon{color:rgba(239,227,207,.28)}
+html[data-rw] .arena .pcount{font:italic 800 13px/1.5 var(--hud);text-transform:uppercase;letter-spacing:.04em;background:var(--you);color:#1a0d06;border:0;border-radius:2px;padding:0 9px;transform:translate(-50%,50%) skewX(-8deg)}
+html[data-rw] .arena .ahalf.opp .pcount{background:var(--opp);color:#06121f}
+/* the tape window across the middle: two reels, and the status on the tape between them */
+html[data-rw] .arena .astrip{min-height:36px;margin:5px 0;width:100%;border-radius:99px;background:#0d0a09;border:1.5px solid rgba(239,227,207,.5)}
+html[data-rw] .arena .astrip::before,html[data-rw] .arena .astrip::after{content:"";position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;opacity:1;
+  background:radial-gradient(circle,#0d0a09 0 4px,var(--cream) 4px 6px,transparent 6px),repeating-conic-gradient(#2b221d 0 30deg,#6b5c4f 30deg 60deg);box-shadow:0 0 0 2px rgba(239,227,207,.55)}
+html[data-rw] .arena .astrip::before{left:7%;right:auto}
+html[data-rw] .arena .astrip::after{right:7%;left:auto;top:50%}
+html[data-rw] .arena .phase{font:italic 800 17px/1.15 var(--hud);text-transform:uppercase;letter-spacing:.05em;background:var(--slab);color:var(--ink-a);border:0;border-radius:3px;padding:3px 18px;transform:skewX(-8deg);box-shadow:inset 0 -3px 0 var(--you);max-width:68%;text-align:center}
+html[data-rw] .arena .phase::before{content:"◀◀";color:var(--you);margin-right:10px;font-size:.75em}
+html[data-rw] .arena .astrip .phase.hint{box-shadow:inset 0 -3px 0 #ffd77a;color:#ffe7a6}
+/* HUD: slanted dark slabs */
+html[data-rw] .arena .abar{background:linear-gradient(rgba(10,8,8,.72),rgba(10,8,8,0))}
+html[data-rw] .arena .atitle{font:italic 800 27px/1 var(--hud);text-transform:uppercase;letter-spacing:.02em}
+html[data-rw] .arena .asub{font-family:"Space Grotesk",sans-serif;color:rgba(246,238,226,.7)}
+html[data-rw] .arena :is(.abtn,.btn),html[data-rw] .apop .btn{font:italic 800 15px/1.1 var(--hud)!important;text-transform:uppercase;letter-spacing:.05em;background:var(--slab);color:var(--ink-a);border:0;border-radius:3px;box-shadow:inset 0 -3px 0 rgba(239,227,207,.22);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:9px 16px}
+html[data-rw] .arena :is(.abtn,.btn):hover,html[data-rw] .apop .btn:hover{background:#24262e;box-shadow:inset 0 -3px 0 var(--you)}
+html[data-rw] .arena .btn.primary,html[data-rw] .apop .btn.primary{background:var(--you)!important;color:#1a0d06!important;box-shadow:inset 0 -3px 0 #a8441a}
+html[data-rw] #arena .atools select{font:italic 800 15px var(--hud)!important;text-transform:uppercase;letter-spacing:.04em;background-color:#14151a!important;border:0!important;border-radius:3px!important;color:#f6eee2!important;box-shadow:inset 0 -3px 0 rgba(239,227,207,.22)}
+html[data-rw] .arena .lpbox{background:var(--slab);border:0;border-radius:4px;width:176px;padding:8px 14px 12px;position:relative;box-shadow:inset 0 0 0 1px rgba(239,227,207,.14),0 12px 28px rgba(0,0,0,.5)}
+html[data-rw] .arena .lpbox::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:4px;background:repeating-linear-gradient(90deg,var(--you) 0 16px,transparent 16px 19px)}
+html[data-rw] .arena .lp-opp .lpbox::after{background:repeating-linear-gradient(90deg,var(--opp) 0 16px,transparent 16px 19px)}
+html[data-rw] .arena .lpbox.turn{box-shadow:inset 0 0 0 2px var(--you),0 12px 28px rgba(0,0,0,.5)}
+html[data-rw] .arena .lpbox .who{font:italic 800 16px var(--hud);text-transform:uppercase;letter-spacing:.06em}
+html[data-rw] .arena .lpv span{color:rgba(246,238,226,.6);font:italic 800 15px var(--hud)}
+html[data-rw] .arena .lpbox :is(.lpv input,.lpnum){font:italic 800 38px/1 var(--hud);color:#fff;background:transparent}
+html[data-rw] .arena .lpbtns .abtn{font-size:12.5px!important;padding:5px 10px;background:#262830}
+html[data-rw] .arena :is(.alog,.aacts .synpanel,.ahint,.aacts .amsg),html[data-rw] .apop{background:var(--panel);border:0;border-top:3px solid var(--you);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+html[data-rw] .apop .aptitle{font:italic 800 17px var(--hud);text-transform:uppercase;letter-spacing:.04em}
+html[data-rw] .arena .lvbadge{background:var(--you);color:#1a0d06;font-family:var(--hud);font-style:italic;font-weight:800}
+html[data-rw] .arena .zone[data-can],html[data-rw] .arena .zone.can{border-color:var(--you)!important;background:rgba(255,106,31,.16)!important;box-shadow:0 0 0 3px rgba(255,106,31,.5),0 0 20px rgba(255,106,31,.65)!important}
+html[data-rw] .arena .zone.sel,html[data-rw] .ahand>.armed{outline-color:var(--you)}
+html[data-rw] .arena .ahand .empty{font:italic 700 16px var(--hud);text-transform:uppercase;letter-spacing:.04em;border:0;background:var(--slab)}
+@media (max-width:819px){
+  html[data-rw] .arena .amat{box-shadow:0 0 0 4px #1a1411,0 0 0 6px rgba(239,227,207,.4),0 14px 30px rgba(0,0,0,.5);margin:8px 0}
+  html[data-rw] .arena .astrip{min-height:40px}
+  html[data-rw] .arena .astrip::before,html[data-rw] .arena .astrip::after{width:22px;height:22px;margin-top:-11px}
+  html[data-rw] .arena .astrip::before{left:3%} html[data-rw] .arena .astrip::after{right:3%}
+  html[data-rw] .arena .phase{font-size:13.5px;padding:5px 10px;max-width:74%}
+  html[data-rw] .arena .atitle{font-size:23px}
+  html[data-rw] .arena :is(.abtn,.btn){min-height:44px}
+  html[data-rw] .arena .pcount{font-size:10px;padding:0 4px}
+  html[data-rw] .arena .arow .zone::after{height:3px}
+}
+/* the card back: base.css names it relative to themes/, where it doesn't exist, so face-down cards showed blank */
+html[data-rw=edison] :is(.cback,.arena .zone .facedown){background:url(https://learnretro.com/edison/img/back.webp) center/cover,#3a2414}
+html[data-rw=goat] :is(.cback,.arena .zone .facedown){background:url(https://learnretro.com/goat/img/back.webp) center/cover,#3a2414}
+@media (max-width:819px){
+  html[data-rw] .arena .asub{display:none}
+  html[data-rw] .arena .abar{padding:6px 8px;gap:8px}
+  html[data-rw] .arena .atools{margin-left:0;gap:6px;width:100%}
+  html[data-rw] .arena :is(.abar .abtn,.abar .btn){font-size:13.5px!important;padding:6px 11px}
+  html[data-rw] #arena .atools select{font-size:13.5px!important;height:44px!important;line-height:42px!important}
+  html[data-rw] .arena .lpbox{width:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 12px 12px}
+  html[data-rw] .arena .lpbox .sub{display:none}
+  html[data-rw] .arena .lpbox :is(.lpv input,.lpnum){font-size:28px;width:86px}
+  html[data-rw] .arena .lpbtns{margin:0 0 0 auto}
+}
+/* phones: start the zones at a size that fits, so the page never lays out wider than the screen before it is sized */
+@media (max-width:819px){html[data-rw] .arena{--cw:max(40px, calc((100vw - 56px) / 7))!important;overflow-x:clip}}
+
+/* No underline on the logo on hover, anywhere (Zack, 2026-11-29: only RETRO got underlined) */
+html[data-rw] .brand :is(.bhub,a):hover,html[data-rw] .brand :is(.bhub,a):hover em,html[data-rw] a.brand:hover,html[data-rw] a.brand:hover em{text-decoration:none}
+
+/* ============ Blog and privacy (Zack, 2026-11-29: "match the rewind look, but make sure its still readable") ============
+   The dark deck header with the stripes and keys; each post sits on a cream sheet with dark text at a comfortable line
+   length, so reading is as easy as before. */
+html[data-rw=blog] body{--bg:#17120f;--ink:#221a14;--muted:#655a4c;--line:#d9cdb8;--accent:#c2410c;--body:"Space Grotesk",Verdana,sans-serif;
+  background:radial-gradient(900px 520px at 80% 0%,rgba(226,96,42,.16),transparent 70%),#17120f;color:#221a14;font-family:"Space Grotesk",Verdana,sans-serif}
+html[data-rw=blog] header:not(.lrhead){position:relative;border:0;background:#17120f;padding-top:14px}
+html[data-rw=blog] header:not(.lrhead)::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+html[data-rw=blog] header:not(.lrhead) .brand{color:#f3ead9;font-family:"Space Grotesk",Verdana,sans-serif;text-transform:uppercase;letter-spacing:.008em}
+html[data-rw=blog] header:not(.lrhead) .brand em{color:#ff5b1f}
+html[data-rw=blog] header:not(.lrhead) nav{gap:8px}
+html[data-rw=blog] header:not(.lrhead) nav a:not(.soc){display:inline-flex;align-items:center;min-height:40px;padding:0 13px;font:400 12.5px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:#f3ead9;background:#221b16;border:1px solid #4a3c31;border-radius:4px;box-shadow:0 3px 0 #0b0807}
+html[data-rw=blog] header:not(.lrhead) nav a:not(.soc):hover{border-color:#8a7560}
+html[data-rw=blog][data-rw-sec=blog] header:not(.lrhead) nav a[href="/blog/"]{background:#f3ead9;border-color:#f3ead9;color:#17120f;transform:translateY(2px);box-shadow:0 1px 0 #0b0807}
+html[data-rw=blog] header:not(.lrhead) nav .soc{color:#bcb0a0;--soc-bg:#17120f}
+html[data-rw=blog] header:not(.lrhead) nav .soc:hover{color:#ff7a3d}
+html[data-rw=blog] main{padding:28px 16px 56px}
+html[data-rw=blog] main>:is(.post,.bloghead){background:#fdf9f1;border:1px solid #d9cdb8;border-radius:12px;padding:28px 36px 36px;box-shadow:0 24px 48px -36px rgba(0,0,0,.6)}
+html[data-rw=blog] main>.bloghead{padding-bottom:22px;margin-bottom:18px}
+html[data-rw=blog] .post{font-size:18px;line-height:1.72;color:#221a14}
+html[data-rw=blog] :is(h1,h2,h3){font-family:"Space Grotesk",Verdana,sans-serif;letter-spacing:-.02em;color:#1b1410}
+html[data-rw=blog] .post h2{display:flex;align-items:center;gap:12px}
+html[data-rw=blog] .post h2::before{content:"";flex:none;width:18px;height:10px;background:linear-gradient(#e8561c 0 4px,transparent 4px 6px,#f59e0b 6px 10px)}
+html[data-rw=blog] a{color:#c2410c;text-underline-offset:3px}
+html[data-rw=blog] :is(.crumbs,.date){font:700 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.12em}
+html[data-rw=blog] .crumbs a{color:#c2410c}
+html[data-rw=blog] .date{color:#655a4c}
+html[data-rw=blog] blockquote{border-left-color:#e8561c;color:#4a4036;background:#f5ecdd;padding:10px 18px;border-radius:0 8px 8px 0}
+html[data-rw=blog] .bloghead p{color:#4a4036}
+html[data-rw=blog] .pfan img{box-shadow:0 14px 30px -10px rgba(40,25,10,.55),0 0 0 1px rgba(0,0,0,.1)}
+/* the post list: tape labels with the stripe band */
+html[data-rw=blog] .posts{gap:16px}
+html[data-rw=blog] .posts a{color:#221a14;border:1px solid #d9cdb8;border-radius:9px;padding:24px 22px 18px;background:linear-gradient(#e8561c 0 5px,#fdf9f1 5px 7px,#f59e0b 7px 10px,#fdf9f1 10px);box-shadow:0 16px 28px -26px rgba(0,0,0,.7)}
+html[data-rw=blog] .posts a:hover{border-color:#b9ab93;background:linear-gradient(#e8561c 0 5px,#fffdf8 5px 7px,#f59e0b 7px 10px,#fffdf8 10px)}
+html[data-rw=blog] .posts p{color:#4a4036}
+html[data-rw=blog] .posts time{font:700 11.5px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:#b45309}
+/* tables */
+html[data-rw=blog] .post .tablewrap{border-color:#d9cdb8;background:#fffdf8}
+html[data-rw=blog] .post th{background:#221a14;color:#f3ead9;font:700 11px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+html[data-rw=blog] .post :is(th,td){border-bottom-color:#e6dcc8}
+html[data-rw=blog] .post td:first-child{color:#4a4036;font-weight:700}
+html[data-rw=blog] .lr-consent-open{font:700 12.5px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.07em;padding:10px 16px;border-radius:5px;border:1px solid #d9cdb8;background:#fffdf8;color:#221a14;box-shadow:0 4px 0 #cdbfa6;cursor:pointer}
+/* footer stays on the dark deck */
+html[data-rw=blog] footer{border-top:0;color:#a2968a;background:#120e0c}
+html[data-rw=blog] footer .socfoot .soc{color:#f3ead9;--soc-bg:#120e0c}
+html[data-rw=blog] footer a{color:#ff9a6a}
+@media (max-width:600px){
+  html[data-rw=blog] header:not(.lrhead) .wrap{padding-top:6px;padding-bottom:8px}
+  html[data-rw=blog] header:not(.lrhead) nav a:not(.soc){min-height:44px;padding:0 10px;font-size:11.5px}
+  html[data-rw=blog] main{padding:16px 8px 40px}
+  html[data-rw=blog] main>:is(.post,.bloghead){padding:20px 16px 26px;border-radius:10px}
+  html[data-rw=blog] .post{font-size:17px}
+}
+@media (max-width:420px){html[data-rw=blog] header:not(.lrhead) .brand{font-size:17px}html[data-rw=blog] header:not(.lrhead) .brand .blogo{width:28px;height:28px;margin-right:7px}}
+
+/* Logo mark sized and spaced to the wordmark like the banner (Zack, 2026-11-29, his latest Canva banner): the mark's ink is
+   1.33x the height of the capitals, the gap before the L is half the capital height, and the mark is centred on the capitals.
+   Checked at banner scale against the export. */
+html[data-rw] .brand .blogo{width:1.02em!important;height:1.02em!important;margin-right:.26em!important;flex:none}
+
+/* Blog and privacy on phones: the four header keys get their own full-width row under the logo, so none runs off the
+   screen (2026-11-29 phone check: "Edison" was cut off). */
+@media (max-width:600px){
+  html[data-rw=blog] header:not(.lrhead) .wrap{flex-wrap:wrap;row-gap:10px;padding-bottom:12px}
+  html[data-rw=blog] header:not(.lrhead) nav{width:100%;gap:6px}
+  html[data-rw=blog] header:not(.lrhead) nav a:not(.soc){flex:1 1 0;justify-content:center;padding:0 4px;font-size:12px;letter-spacing:.05em}
+  html[data-rw=blog] header:not(.lrhead) nav a[href="/"]{display:inline-flex}
+}
+
+/* Announcement bar and cookie banner in the Rewind look (2026-11-29 audit: both still used the old Board index font,
+   the older orange and rounded pills). Text in Space Grotesk, buttons as tape keys in Space Mono. */
+html[data-rw] #lr-announce{background:#17120f;color:#f3ead9;font:500 14px/1.4 "Space Grotesk",Verdana,sans-serif;border-bottom:0}
+html[data-rw] #lr-announce strong{color:#f59e0b;font:700 12px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+html[data-rw] #lr-announce a.go{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:4px;background:#ff5b1f;color:#17120f;
+  font:700 12px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.07em;text-decoration:none;box-shadow:0 3px 0 #7a2c10}
+html[data-rw] #lr-announce a.go:hover{background:#ff7a3d}
+html[data-rw] #lr-announce a.go:active{transform:translateY(2px);box-shadow:0 1px 0 #7a2c10}
+html[data-rw] #lr-announce button{font:400 22px/1 "Space Grotesk",Verdana,sans-serif;color:#f3ead9}
+html[data-rw] #lr-consent{background:rgba(23,18,15,.97);color:#f3ead9;border:1px solid #4a3c31;border-radius:8px;font:500 13.5px/1.45 "Space Grotesk",Verdana,sans-serif;
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html[data-rw] #lr-consent a{color:#ff7a3d}
+html[data-rw] #lr-consent button{font:700 12px/1 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.07em;min-height:40px;padding:0 16px;border-radius:4px;
+  background:#221b16;border:1px solid #4a3c31;color:#f3ead9;box-shadow:0 3px 0 #0b0807}
+html[data-rw] #lr-consent button.y{background:#ff5b1f;border-color:#ff5b1f;color:#17120f;box-shadow:0 3px 0 #7a2c10}
+html[data-rw] #lr-consent button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0807}
+@media (max-width:640px){html[data-rw] #lr-announce{font-size:13px}html[data-rw] #lr-announce a.go{min-height:30px;padding:0 10px}}
+
+/* ============ Site footer (Zack, 2026-11-30: option 1 "Columns", on the hub, blog, Edison and Goat) ============
+   Markup from build/rewind/site-chrome.mjs. Dark deck, stripes on top, four columns that become a 2x2 grid on phones. */
+html[data-rw] footer.lrfoot{--lri-bg:#120d0b;display:block;margin:0;margin-top:auto;padding:0;border:0;max-width:none;background:#120d0b;color:#a89c8d;font:15px/1.5 "Space Grotesk",Verdana,sans-serif;text-align:left}
+html[data-rw] .lrfoot *{box-sizing:border-box}
+html[data-rw] .lrfoot .lrw,html[data-rw] .lrhead .lrw{max-width:1240px;margin:0 auto;padding-left:24px;padding-right:24px}
+html[data-rw] .lrstripes{height:9px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 6px,#f59e0b 6px 9px)}
+html[data-rw] .lrlogo{display:inline-flex;align-items:center;gap:.26em;font:700 24px/1 "Space Grotesk",Verdana,sans-serif;letter-spacing:.01em;color:#f3ead9;text-decoration:none;white-space:nowrap}
+html[data-rw] .lrlogo img{width:1.02em;height:1.02em;flex:none;margin:0;border-radius:0}
+html[data-rw] .lrlogo em{font-style:normal;color:#ff5b1f}
+html[data-rw] .lrlogo:hover,html[data-rw] .lrlogo:hover em{text-decoration:none}
+html[data-rw] .lrsoon{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:4px;border:1px solid #6b4b15;background:#3a2a12;color:#f59e0b;font:700 9.5px/1.3 "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+html[data-rw] .lrdc{opacity:.6;cursor:default}
+html[data-rw] .lri{width:18px;height:18px;flex:none}
+html[data-rw] .lrfoot .lrf-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px;padding-top:30px;padding-bottom:24px}
+html[data-rw] .lrfoot .lrf-logo{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+html[data-rw] .lrfoot .lrpill{display:inline-flex;align-items:center;font:700 11px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:5px;border:1px solid}
+html[data-rw] .lrfoot .lrpill-edison{color:#ff7a3d;border-color:#ff7a3d}
+html[data-rw] .lrfoot .lrpill-goat{color:#5fc98a;border-color:#5fc98a}
+html[data-rw] .lrfoot .lrf-brand p{margin:12px 0 0;max-width:290px;font-size:14px;line-height:1.5;color:#a89c8d}
+html[data-rw] .lrfoot h2{margin:0 0 10px;padding:0;border:0;font:700 10.5px/1.4 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f59e0b}
+html[data-rw] .lrfoot h2::before,html[data-rw] .lrfoot h2::after{display:none}
+html[data-rw] .lrfoot .lrf-col a,html[data-rw] .lrfoot .lrf-col .lrdc{display:flex;align-items:center;gap:9px;min-height:34px;color:#a89c8d;font-size:14.5px;font-weight:400;text-decoration:none}
+html[data-rw] .lrfoot .lrf-col a:hover{color:#f3ead9}
+html[data-rw] .lrfoot .lrf-base{border-top:1px solid #2a211b}
+html[data-rw] .lrfoot .lrf-base .lrw{padding-top:16px;padding-bottom:26px}
+html[data-rw] .lrfoot .lrf-base p{margin:0 0 6px;max-width:920px;font-size:12px;line-height:1.55;color:#8c8072}
+html[data-rw] .lrfoot p.lrf-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 10px;font:12px/1.4 "Space Mono",monospace;color:#a89c8d}
+html[data-rw] .lrfoot p.lrf-links a{color:#a89c8d;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+html[data-rw] .lrfoot p.lrf-links a:hover{color:#f3ead9}
+html[data-rw] .lrfoot a:focus-visible,html[data-rw] .lrhead :is(a,button):focus-visible{outline:2px solid #f59e0b;outline-offset:2px;border-radius:4px}
+@media (max-width:700px){
+  html[data-rw] .lrfoot .lrw,html[data-rw] .lrhead .lrw{padding-left:16px;padding-right:16px}
+  html[data-rw] .lrlogo{font-size:22px}
+  html[data-rw] .lrfoot .lrf-cols{grid-template-columns:1fr 1fr;gap:22px 16px;padding-top:24px;padding-bottom:18px}
+  html[data-rw] .lrfoot .lrf-brand,html[data-rw] .lrfoot .lrf-follow{grid-column:1/-1}
+  html[data-rw] .lrfoot .lrf-col a{min-height:44px}
+  html[data-rw] .lrfoot .lrf-soc{display:flex;flex-wrap:wrap;gap:8px}
+  html[data-rw] .lrfoot .lrf-soc :is(a,.lrdc){width:46px;height:46px;min-height:46px;justify-content:center;border:1px solid #4a3c31;border-radius:8px;background:#221b16;color:#f3ead9;--lri-bg:#221b16}
+  html[data-rw] .lrfoot .lrf-soc .lrdc{border-style:dashed}
+  html[data-rw] .lrfoot .lrf-soc :is(a span,.lrdc .lrdc-name){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html[data-rw] .lrfoot .lrf-soc .lrdc{width:auto;padding:0 12px;gap:2px}
+  html[data-rw] .lrfoot p.lrf-links a{min-height:44px}
+}
+
+/* ============ Shared header (Zack, 2026-11-30: option A "Follow bar" plus a Community dropdown; the same header on the
+   hub, the blog and privacy pages and the roadmap: "the main header needs to stay the same as hub though, same with the blog page") ============
+   A slim Follow strip (every channel by name; icons on phones), the stripes, then the logo and the keys:
+   Formats and Community open menus, Blog, and Play as the main orange key. On phones a menu key holds all of it. */
+html[data-rw] header.lrhead{--lri-bg:#17120f;position:relative;z-index:50;padding:0;margin:0;text-align:left;background:#17120f;font-family:"Space Grotesk",Verdana,sans-serif}
+html[data-rw] header.lrhead::before{display:none}
+html[data-rw] .lrhead *{box-sizing:border-box}
+html[data-rw] .lrhead .lrh-bar{background:#0e0a08;border-bottom:1px solid #2a211b;--lri-bg:#0e0a08}
+html[data-rw] .lrhead .lrh-barin{display:flex;align-items:center;gap:2px;min-height:40px}
+html[data-rw] .lrhead .lrh-t{font:700 10.5px/1 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f59e0b;margin-right:10px}
+html[data-rw] .lrhead .lrh-barin > :is(a,.lrdc){display:inline-flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;color:#a89c8d;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap}
+html[data-rw] .lrhead .lrh-barin > a:hover{color:#f3ead9}
+html[data-rw] .lrhead .lrh-sp{flex:1}
+html[data-rw] .lrhead .lrh-barin > a.lrh-new{display:inline-block;min-height:0;max-width:420px;overflow:hidden;text-overflow:ellipsis;padding:0;font-size:12.5px;font-weight:400}
+html[data-rw] .lrhead .lrh-new[hidden]{display:none}
+html[data-rw] .lrhead .lrh-new b{color:#f3ead9;font-weight:500}
+html[data-rw] .lrhead .lrh-mainin{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:18px}
+html[data-rw] .lrhead .lrh-keys{display:flex;align-items:center;gap:10px;margin-left:auto;width:auto;flex-wrap:nowrap}
+html[data-rw] .lrhead .lrdd{position:relative}
+html[data-rw] .lrhead .lrkey{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border-radius:7px;border:1px solid #4a3c31;background:#221b16;color:#f3ead9;font:700 12px/1 "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 4px 0 #0b0807;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .08s}
+html[data-rw] .lrhead .lrkey:hover{border-color:#8a7560}
+html[data-rw] .lrhead .lrkey:active,html[data-rw] .lrhead .lrkey[aria-expanded=true]{transform:translateY(3px);box-shadow:0 1px 0 #0b0807}
+html[data-rw] .lrhead .lrkey[aria-expanded=true]{border-color:#ff5b1f}
+html[data-rw] .lrhead .lrkey-pri{background:#e8561c;border-color:#e8561c;color:#fff;box-shadow:0 4px 0 #7c2a08}
+html[data-rw] .lrhead .lrkey-pri:hover{border-color:#ff7a3d}
+html[data-rw] .lrhead .lrkey-pri:active{box-shadow:0 1px 0 #7c2a08}
+html[data-rw] .lrhead .lrkey-icon{width:46px;padding:0;justify-content:center}
+html[data-rw] .lrhead .lrchev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+html[data-rw] .lrhead [aria-expanded=true] .lrchev{transform:rotate(225deg) translate(-2px,-1px)}
+html[data-rw] .lrhead .lrmenu{position:absolute;right:0;top:calc(100% + 12px);width:340px;background:#221b16;border:1px solid #4a3c31;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6);z-index:60;--lri-bg:#17120f}
+html[data-rw] .lrhead .lrmenu[hidden]{display:none}
+html[data-rw] .lrhead .lrm-hd{padding:13px 16px 9px;font:700 10.5px/1 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f59e0b}
+html[data-rw] .lrhead .lrmenu > :is(a,.lrdc){display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px;border-top:1px solid #30261f;color:#f3ead9;text-decoration:none}
+html[data-rw] .lrhead .lrmenu > a:hover{background:#2b221c}
+html[data-rw] .lrhead .lrmenu b{display:block;font-size:15px;font-weight:700}
+html[data-rw] .lrhead .lrmenu small{display:block;color:#a89c8d;font:12px/1.4 "Space Mono",monospace}
+html[data-rw] .lrhead .lrm-ic{width:36px;height:36px;border-radius:8px;background:#17120f;border:1px solid #4a3c31;display:grid;place-items:center;flex:none}
+html[data-rw] .lrhead .lrm-ar{margin-left:auto;color:#a89c8d}
+html[data-rw] .lrhead .lrdd-phone{display:none}
+@media (max-width:760px){
+  html[data-rw] .lrhead .lrh-barin{justify-content:space-between;gap:0}
+  html[data-rw] .lrhead .lrh-t,html[data-rw] .lrhead .lrh-barin > a span,html[data-rw] .lrhead .lrh-barin > .lrdc .lrdc-name,html[data-rw] .lrhead .lrh-sp,html[data-rw] .lrhead .lrh-new{display:none!important}
+  html[data-rw] .lrhead .lrh-barin > :is(a,.lrdc){width:44px;min-height:44px;padding:0;justify-content:center;color:#d8ccbb}
+  html[data-rw] .lrhead .lrh-barin > .lrdc{width:auto;padding:0 2px;gap:0}
+  html[data-rw] .lrhead .lrh-barin .lrsoon{margin-left:5px;font-size:8.5px;padding:2px 4px}
+  html[data-rw] .lrhead .lrh-mainin{padding-top:12px;padding-bottom:14px}
+  html[data-rw] .lrhead .lrh-keys > :not(.lrkey-pri):not(.lrdd-phone){display:none}
+  html[data-rw] .lrhead .lrdd-phone{display:block;position:static}
+  html[data-rw] .lrhead .lrkey{min-height:46px}
+  html[data-rw] .lrhead .lrmenu-phone{left:0;right:0;top:100%;width:auto;border-radius:0;border-left:0;border-right:0;max-height:calc(100vh - 140px);overflow-y:auto}
+  html[data-rw] .lrhead .lrh-main{position:relative}
+}
+@media (prefers-reduced-motion:reduce){html[data-rw] .lrhead :is(.lrkey,.lrchev){transition:none}}
+</style>
+<script>/* The "Rewind" look (Zack, 2026-11-29), on trial: build/assemble.mjs adds this and rewind.css to the PREVIEW pages
+   only. It marks each page (format, home or not), puts arrows on the header dropdowns, and adds the few things CSS
+   cannot: the hub's header keys and the rewind marks on lesson keys. */
+(function () {
+  var root = document.documentElement;
+  var seg = location.pathname.split('/')[1];
+  var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
+  root.setAttribute('data-rw', fmt);
+  function mark() {
+    var p = location.pathname, home = p === '/' || p === '/' + fmt + '/';
+    if (home) root.setAttribute('data-rw-home', ''); else root.removeAttribute('data-rw-home');
+  }
+  mark();
+  if (fmt === 'blog') root.setAttribute('data-rw-sec', seg);
+  ['pushState', 'replaceState'].forEach(function (m) {
+    var was = history[m];
+    history[m] = function () { var r = was.apply(this, arguments); mark(); return r; };
+  });
+  addEventListener('popstate', mark);
+
+  var chevron = '<svg class="rw-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function lessonKeys() {
+    document.querySelectorAll('.hero-btns a.btn').forEach(function (a) {
+      var h = a.textContent, m = h.replace(/\s*→$/, '');
+      if (m !== h) a.textContent = m;
+    });
+    document.querySelectorAll('.lesson-foot a.btn').forEach(function (a) {
+      var t = a.textContent, n = t.replace(/^←\s*/, '◀◀  ').replace(/\s*→$/, '  ▶▶');
+      if (n !== t) a.textContent = n;
+    });
+  }
+  function ready() {
+    document.querySelectorAll('.ndrop-btn').forEach(function (b) {
+      b.innerHTML = b.textContent.replace(/\s*▾\s*$/, '') + chevron;
+    });
+    var app = document.getElementById('app');
+    if (app) { lessonKeys(); new MutationObserver(lessonKeys).observe(app, { childList: true, subtree: true }); }
+    hubHeader(); // the shared header's menus (hub, blog, privacy, roadmap)
+    if (fmt !== 'hub') return;
+    var head = document.querySelector('header .wrap'), hero = document.querySelector('.hero h1');
+    if (head && hero) { // the older hub header (before 2026-11-30)
+      var nav = document.createElement('nav');
+      nav.className = 'rw-keys';
+      nav.setAttribute('aria-label', 'Sections');
+      nav.innerHTML = '<a class="on" href="/">Formats</a><a href="https://play.learnretro.com/" target="_blank" rel="noopener">Play</a><a href="/blog/">Blog</a>';
+      head.insertBefore(nav, head.querySelector('.hsoc'));
+    }
+    if (hero && !document.querySelector('.rw-eye')) {
+      var eye = document.createElement('div');
+      eye.className = 'rw-eye';
+      eye.textContent = '◀◀ Rewind to classic Yu-Gi-Oh!';
+      hero.parentNode.insertBefore(eye, hero);
+    }
+  }
+  // The hub header's menus (Formats, Community, and the phone menu): one open at a time; a second tap, a tap
+  // elsewhere or Esc closes it. Also fills "New on the blog" from the blog's feed.
+  function hubHeader() {
+    var h = document.querySelector('header.lrhead');
+    if (!h || h.dataset.lrReady) return;
+    h.dataset.lrReady = '1';
+    var btns = [].slice.call(h.querySelectorAll('.lrdd > button[aria-controls]'));
+    function shut(except) {
+      btns.forEach(function (b) {
+        if (b === except) return;
+        b.setAttribute('aria-expanded', 'false');
+        var m = document.getElementById(b.getAttribute('aria-controls')); if (m) m.hidden = true;
+      });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = b.getAttribute('aria-expanded') === 'true';
+        shut(b);
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+        var m = document.getElementById(b.getAttribute('aria-controls')); if (m) m.hidden = open;
+      });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.lrmenu')) shut(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var b = btns.filter(function (x) { return x.getAttribute('aria-expanded') === 'true'; })[0];
+      shut(); if (b) b.focus();
+    });
+    var nw = h.querySelector('.lrh-new');
+    if (nw && window.fetch && window.DOMParser) {
+      fetch('/blog/feed.xml').then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) {
+        if (!x) return;
+        var it = new DOMParser().parseFromString(x, 'application/xml').querySelector('item');
+        var t = it && it.querySelector('title'), l = it && it.querySelector('link');
+        if (!t) return;
+        nw.querySelector('b').textContent = t.textContent.replace(/\s+in Yu-Gi-Oh! (Edison|Goat) Format$/, '');
+        if (l) { try { nw.href = new URL(l.textContent).pathname; } catch (err) {} }
+        nw.hidden = false;
+      }).catch(function () {});
+    }
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
+<style>
+/* Learn Retro Play roadmap (Zack, 2026-11-30): layout B, one timeline from the future down to the first update, with a side column
+   (Suggest a feature, Play now, two numbers, Planned with upvotes). The Rewind look from DESIGN_LANGUAGE.md, one dark theme on purpose.
+   Built by play/tools/build_roadmap.mjs from js/notes.js and js/bugfixes.js; edit the template and PLANNED there, never the output. */
+:root{
+  --ground:#100c0a; --shell:#17120f; --panel:#221b16; --line:#4a3c31; --deep:#0b0807;
+  --cream:#f3ead9; --muted:#a89c8d; --orange:#ff5b1f; --key:#e8561c; --amber:#f59e0b; --blue:#6aa8e8; --green:#5fbf7a;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--shell);color:var(--cream);font:15px/1.5 var(--display);margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* layout */
+main{position:relative;z-index:1}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:'head side' 'tl side';grid-template-rows:auto 1fr;column-gap:32px;row-gap:0;padding-block:28px 56px;align-items:start}
+.head{grid-area:head}.timeline{grid-area:tl}.side{grid-area:side}
+.side{display:grid;gap:16px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.live{display:inline-block;margin-bottom:10px}
+.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px;white-space:nowrap}
+.t-live{background:rgba(95,191,122,.15);color:var(--green)}.t-plan{background:rgba(245,158,11,.14);color:var(--amber)}.t-idea{background:rgba(106,168,232,.15);color:var(--blue)}
+.sec{display:flex;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0}
+.sec .c{margin-left:auto;color:var(--muted);letter-spacing:.06em}
+/* keys */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.key{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 10px;border:0;border-radius:8px;font:700 15px var(--display);white-space:nowrap;text-decoration:none;cursor:pointer;background:var(--amber);color:#17120f;box-shadow:0 4px 0 #7a4b06;transition:transform .08s,box-shadow .08s}
+.key.or{background:var(--key);color:#fff;box-shadow:0 4px 0 #7c2a08}
+.key.dk{background:var(--panel);color:var(--cream);border:1px solid var(--line);box-shadow:0 4px 0 var(--deep)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.key svg{width:17px;height:17px;flex:none}
+.ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font:700 26px/1.1 var(--display);color:var(--orange);font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--muted)}
+/* timeline */
+.tl{position:relative;padding-left:28px;margin-top:22px;display:grid;gap:18px}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tli{position:relative}
+.tli::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--shell);border:2px solid var(--line)}
+.tli.now::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,91,31,.18)}
+.tli.fut::before{border-color:var(--amber);border-style:dashed}
+.v{font:700 13px var(--mono);letter-spacing:.08em;color:var(--orange)}.d{font:400 11.5px var(--mono);color:var(--muted);margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+.tli ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.tli li{position:relative;padding-left:15px;font-size:14px;line-height:1.45;max-width:72ch}
+.tli li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:1px;background:var(--amber)}
+.fut .v{color:var(--amber)}
+.soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 13px}
+.card b{display:block;font-size:15px}.card p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.fixbtn{margin-top:9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:0;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:rgba(95,191,122,.15);color:var(--green)}
+.fixbtn svg{width:12px;height:12px;transition:transform .15s}.fixbtn[aria-expanded=true] svg{transform:rotate(90deg)}
+.fixes{margin-top:8px;display:grid;gap:8px}
+.fix{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;max-width:72ch}
+.fix b{display:block;font-size:13.5px;margin-bottom:2px}.fix .ok{color:var(--muted)}.fix .ok i{font-style:normal;color:var(--green);font-weight:700}
+/* planned */
+.plist{display:grid;gap:10px}
+.vc{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.ib{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--shell);border:1px solid var(--line);color:var(--amber)}.ib svg{width:22px;height:22px}
+.ib.idea{color:var(--blue)}
+.vc b{font-size:15px;display:block}.vc p{font-size:12.5px;color:var(--muted);line-height:1.4;margin:3px 0 7px}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:54px;height:58px;border-radius:8px;border:1px solid var(--line);background:var(--shell);box-shadow:0 4px 0 var(--deep);cursor:pointer;transition:transform .08s}
+.up:active{transform:translateY(3px)}
+.up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.up span{font:700 13px var(--mono);font-variant-numeric:tabular-nums}
+.up[aria-pressed=true]{background:var(--key);border-color:var(--key);box-shadow:0 4px 0 #7c2a08;color:#fff}.up[aria-pressed=true] svg{fill:#fff}
+.grp{background:var(--panel);border:1px solid var(--amber);border-radius:8px;overflow:hidden}
+.grp>.vc{border:0;border-radius:0}
+.open{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.open svg{width:14px;height:14px;transition:transform .15s}.open[aria-expanded=true] svg{transform:rotate(90deg)}
+.tot{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;font:700 11px var(--mono);color:var(--muted);text-align:center;line-height:1.2}.tot b{font-size:18px;color:var(--cream);font-variant-numeric:tabular-nums}
+.pills{display:grid;gap:7px;padding:2px 12px 12px}
+.pill{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 13px;border-radius:999px;background:var(--shell);border:1px solid var(--line)}
+.pill .nm{font:700 14px var(--display)}.pill .yr{font:400 11px var(--mono);color:var(--muted)}
+.pill .up{flex-direction:row;width:auto;height:34px;padding:0 12px;gap:6px;border-radius:999px;margin-left:auto;box-shadow:none}
+.pill .up svg{width:15px;height:15px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0}
+.note a{color:var(--cream)}
+/* suggest sheet */
+.veil{position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20}
+.sheet{position:fixed;z-index:21;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);background:#1c1612;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.out{animation:down .2s ease forwards}
+@keyframes up{from{transform:translate(-50%,100%)}}@keyframes down{to{transform:translate(-50%,100%)}}
+.grab{height:22px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab}.grab::before{content:"";width:44px;height:5px;border-radius:3px;background:#5a4a3d}
+.sheet h2{font:700 24px var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.cats{display:flex;flex-wrap:wrap;gap:7px}
+.cat{font:700 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:0 11px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.cat[aria-pressed=true]{background:var(--cream);color:#17120f;border-color:var(--cream)}
+.sheet label{font-weight:700}
+.sheet textarea{width:100%;min-height:96px;resize:none;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#100c0a;color:var(--cream);font:16px/1.4 var(--display)}
+.sheet .err{color:#ff8a65;font-size:14px;margin:0}
+.sheet .btns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+/* desktop: a centered popup with a close button instead of the phone's bottom sheet (Zack, 2026-11-30) */
+.sheet .x{display:none}
+@media (min-width:700px) and (pointer:fine){
+  .sheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(600px,calc(100% - 48px));border:1px solid var(--line);border-radius:12px;padding:22px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .18s ease-out}
+  .sheet.out{animation:popout .14s ease-in forwards}
+  .sheet .grab{display:none}
+  .sheet .x{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--cream);cursor:pointer}
+  .sheet .x svg{width:16px;height:16px}
+  .sheet h2{font-size:22px;padding-right:44px}
+  .sheet .btns{grid-template-columns:auto auto;justify-content:end}
+  .sheet .btns .key{height:44px;padding:0 20px}
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}}@keyframes popout{to{opacity:0;transform:translate(-50%,-48%) scale(.97)}}
+@media (max-width:900px){
+  main .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'side' 'tl';row-gap:20px}
+}
+@media (max-width:560px){
+  .soon{grid-template-columns:minmax(0,1fr)}
+  .key{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons (ISC License, Copyright (c) Lucide Icons and Contributors) -->
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header class="lrhead">
+<div class="lrh-bar"><div class="lrw lrh-barin"><span class="lrh-t">Follow</span><a href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--lri-bg,#120d0b)"/></svg><span>YouTube</span></a><a href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@learnretro" target="_blank" rel="noopener" aria-label="Learn Retro on TikTok"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" stroke="none"/></svg><span>TikTok</span></a><a href="https://www.facebook.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on Facebook"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13.2 21.8v-7.2h2.3l.4-2.7h-2.7v-1.7c0-.8.3-1.3 1.4-1.3H16V6.5a17 17 0 0 0-2.1-.1c-2.1 0-3.4 1.2-3.4 3.5v2h-2.3v2.7h2.3v7.2z" fill="var(--lri-bg,#120d0b)"/></svg><span>Facebook</span></a><a href="https://x.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on X"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></svg><span>X</span></a><span class="lrdc" aria-disabled="true" title="Discord: coming soon"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" fill="currentColor" stroke="none"/></svg><span class="lrdc-name">Discord</span><span class="lrsoon">Coming soon</span></span><span class="lrh-sp"></span><a class="lrh-new" href="https://learnretro.com/blog/" hidden>New on the blog: <b></b></a></div></div>
+<div class="lrstripes"></div>
+<div class="lrh-main"><div class="lrw lrh-mainin"><a class="lrlogo" href="https://learnretro.com/" aria-label="Learn Retro home"><img src="data:image/png;base64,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" alt="" width="30" height="30"><span>LEARN<em>RETRO</em></span></a>
+<nav class="lrh-keys" aria-label="Main">
+  <div class="lrdd"><button type="button" class="lrkey" aria-expanded="false" aria-controls="lrm-formats">Formats<span class="lrchev" aria-hidden="true"></span></button><div class="lrmenu" id="lrm-formats" hidden><div class="lrm-hd">Formats</div><a href="https://learnretro.com/goat/"><span><b>Goat</b><small>April 2005 · Original Yu-Gi-Oh!</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://learnretro.com/edison/"><span><b>Edison</b><small>April 2010 · Synchro Origins</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a></div></div>
+  <div class="lrdd"><button type="button" class="lrkey" aria-expanded="false" aria-controls="lrm-community">Community<span class="lrchev" aria-hidden="true"></span></button><div class="lrmenu" id="lrm-community" hidden><a href="https://learnretro.com/roadmap/" class="lrm-roadmap"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></span><span><b>Roadmap</b><small>Vote on what's next</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><div class="lrm-hd">Follow Learn Retro</div><a href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--lri-bg,#120d0b)"/></svg></span><span><b>YouTube</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor" stroke="none"/></svg></span><span><b>Instagram</b><small>@LearnRetroYGO</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.tiktok.com/@learnretro" target="_blank" rel="noopener" aria-label="Learn Retro on TikTok"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" stroke="none"/></svg></span><span><b>TikTok</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.facebook.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on Facebook"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13.2 21.8v-7.2h2.3l.4-2.7h-2.7v-1.7c0-.8.3-1.3 1.4-1.3H16V6.5a17 17 0 0 0-2.1-.1c-2.1 0-3.4 1.2-3.4 3.5v2h-2.3v2.7h2.3v7.2z" fill="var(--lri-bg,#120d0b)"/></svg></span><span><b>Facebook</b><small>/LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://x.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on X"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></svg></span><span><b>X</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><span class="lrdc" aria-disabled="true" title="Discord: coming soon"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" fill="currentColor" stroke="none"/></svg></span><span><b>Discord</b><small>Coming soon</small></span></span></div></div>
+  <a class="lrkey lrkey-pri" href="https://play.learnretro.com/">Play</a>
+  <div class="lrdd lrdd-phone"><button type="button" class="lrkey lrkey-icon" aria-expanded="false" aria-controls="lrm-phone" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="lrmenu lrmenu-phone" id="lrm-phone" hidden><div class="lrm-hd">Formats</div><a href="https://learnretro.com/goat/"><span><b>Goat</b><small>April 2005 · Original Yu-Gi-Oh!</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://learnretro.com/edison/"><span><b>Edison</b><small>April 2010 · Synchro Origins</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://learnretro.com/blog/"><span><b>Blog</b><small>News and guides</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><div class="lrm-hd">Community</div><a href="https://learnretro.com/roadmap/" class="lrm-roadmap"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></span><span><b>Roadmap</b><small>Vote on what's next</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><div class="lrm-hd">Follow Learn Retro</div><a href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--lri-bg,#120d0b)"/></svg></span><span><b>YouTube</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor" stroke="none"/></svg></span><span><b>Instagram</b><small>@LearnRetroYGO</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.tiktok.com/@learnretro" target="_blank" rel="noopener" aria-label="Learn Retro on TikTok"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" stroke="none"/></svg></span><span><b>TikTok</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://www.facebook.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on Facebook"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13.2 21.8v-7.2h2.3l.4-2.7h-2.7v-1.7c0-.8.3-1.3 1.4-1.3H16V6.5a17 17 0 0 0-2.1-.1c-2.1 0-3.4 1.2-3.4 3.5v2h-2.3v2.7h2.3v7.2z" fill="var(--lri-bg,#120d0b)"/></svg></span><span><b>Facebook</b><small>/LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><a href="https://x.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on X"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></svg></span><span><b>X</b><small>@LearnRetro</small></span><span class="lrm-ar" aria-hidden="true">&rarr;</span></a><span class="lrdc" aria-disabled="true" title="Discord: coming soon"><span class="lrm-ic"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" fill="currentColor" stroke="none"/></svg></span><span><b>Discord</b><small>Coming soon</small></span></span></div></div>
+</nav></div></div>
+</header>
+
+<main><div class="wrap">
+  <div class="head">
+    <span class="tag t-live live" id="liveTag"></span>
+    <h1 id="rt">Play roadmap</h1>
+    <p class="lede">Where Learn Retro Play is going and every update so far. Vote for what you want next, or suggest something new.</p>
+  </div>
+  <section class="timeline" aria-labelledby="rt">
+    <div class="tl" id="tl"></div>
+  </section>
+  <aside class="side" aria-label="Planned features">
+    <div class="keys"><button class="key" id="suggest" type="button"><svg class="ico"><use href="#i-bulb"/></svg>Suggest a feature</button><a class="key or" href="https://play.learnretro.com/" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Play now</a></div>
+    <div class="stats" id="stats"></div>
+    <h2 class="sec">Planned<span class="c">Most votes first</span></h2>
+    <div class="plist" id="plist"></div>
+    <p class="note">Tap the arrow to vote for what you want next. One vote per item on each device; tap again to take it back. Format names from <a href="https://formatlibrary.com/" target="_blank" rel="noopener">Format Library</a>.</p>
+  </aside>
+</div></main>
+<footer class="lrfoot lrfoot-hub"><div class="lrstripes"></div>
+<div class="lrf-cols lrw">
+  <div class="lrf-brand"><div class="lrf-logo"><a class="lrlogo" href="https://learnretro.com/" aria-label="Learn Retro home"><img src="data:image/png;base64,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" alt="" width="30" height="30"><span>LEARN<em>RETRO</em></span></a></div><p>Free courses for retro Yu-Gi-Oh! formats, from your first duel to a tournament deck.</p></div>
+  <nav class="lrf-col" aria-label="Learn"><h2>Learn</h2><a href="https://learnretro.com/goat/">Goat course</a><a href="https://learnretro.com/edison/">Edison course</a><a href="https://learnretro.com/blog/">Blog</a></nav>
+  <nav class="lrf-col" aria-label="Play"><h2>Play</h2><a href="https://play.learnretro.com/">Duel the computer</a><a href="https://learnretro.com/edison/simulator/">Edison practice board</a><a href="https://learnretro.com/goat/simulator/">Goat practice board</a><a href="https://learnretro.com/roadmap/">Roadmap</a></nav>
+  <nav class="lrf-col lrf-follow" aria-label="Follow Learn Retro"><h2>Follow</h2><div class="lrf-soc"><a href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--lri-bg,#120d0b)"/></svg><span>YouTube</span></a><a href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@learnretro" target="_blank" rel="noopener" aria-label="Learn Retro on TikTok"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor" stroke="none"/></svg><span>TikTok</span></a><a href="https://www.facebook.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on Facebook"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13.2 21.8v-7.2h2.3l.4-2.7h-2.7v-1.7c0-.8.3-1.3 1.4-1.3H16V6.5a17 17 0 0 0-2.1-.1c-2.1 0-3.4 1.2-3.4 3.5v2h-2.3v2.7h2.3v7.2z" fill="var(--lri-bg,#120d0b)"/></svg><span>Facebook</span></a><a href="https://x.com/LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on X"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></svg><span>X</span></a><span class="lrdc" aria-disabled="true" title="Discord: coming soon"><svg class="lri" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" fill="currentColor" stroke="none"/></svg><span class="lrdc-name">Discord</span><span class="lrsoon">Coming soon</span></span></div></nav>
+</div>
+<div class="lrf-base"><div class="lrw">
+  <p class="lrf-links"><a href="https://learnretro.com/privacy/">Privacy</a><a class="lr-cookie-link" href="https://learnretro.com/privacy/#cookie-settings">Cookie settings</a><span>Free, fan-made, no ads.</span></p>
+  <p>The literal and graphical information presented on this site about Yu-Gi-Oh!, including Card images, Attribute, Level, Rank, Type Symbols, is copyright 4K Media Inc, a subsidiary of Konami Digital Entertainment (KDE), Inc.</p>
+  <p>This website is not produced by, endorsed by, supported by, or affiliated with 4k Media, Studio Dice, or KDE.</p>
+</div></div>
+</footer>
+
+<script>
+const DATA = {"notes":[{"v":183,"date":"Nov 30, 2026","items":["New: Suggest a feature on the home screen. Send us an idea, pick what it's about, and popular ideas go on the roadmap.","Report a problem now opens a form you can type into and sends it straight to us, from the home screen or during a duel.","A new home footer with our YouTube, Instagram, TikTok, Facebook and X, and a Bug fixes tab in What's new that lists every fix and the cards it touched.","The CPU plays smarter: it learns from how players play, always tries to stop a finishing blow and takes the win when it has it, uses Set cards before they are destroyed, keeps weak monsters in Defense Position and doesn't throw away cards it could use.","Hints now suggest exactly the play the Tournament CPU would make, and the review after a duel judges your plays the same way.","Card and rules fixes from your reports, including effect timing, Fusion and Synchro Summons, and looking at your opponent's hand.","The new Learn Retro logo and app icon, and the app is now called LearnRetro on your home screen.","Phones: smoother card views, card search by name, the installed app keeps its layout after you reopen it, and the Hint panel stays open until you close it."]},{"v":182,"date":"Nov 29, 2026","items":["Phones: a new home screen with a big Duel button on the day's monster art, and Continue to rematch your last setup in one tap.","Phones: the new app icon when you add Learn Retro Play to your home screen, and a slimmer work in progress note.","Picking a deck now shows a check with the deck and whose it is, and tapping a picked deck again unselects it.","On phones, the Back button no longer covers the screen title, and Duel sits across the bottom.","You can now activate cards in the Draw Phase, like Trap Dustshoot.","Phones: the home screen art shows right away, and the deck tabs no longer sit under the Back button in the installed app.","Quick edit: tap a card in your deck list to swap or remove it (saved as your own copy), and Add to home screen is now marked as recommended on phones. The Deck Builder's card list now comes in pages and scrolls smoothly on phones.","Card and rules fixes from your reports: effect timing, looking at your opponent's hand, and monsters coming back from the Graveyard.","The computer plays a little smarter: it Sets Flip monsters the way players do, and attacks for the win when it can, and uses a card to stop a finishing blow when it has one.","Tokens without their own art now show as a token card with their stats, and the computer uses a Set card that is about to be destroyed."]},{"v":181,"date":"Nov 29, 2026","items":["The new Learn Retro logo on booster boxes and packs.","Duels where you use Undo no longer count toward your stats."]},{"v":180,"date":"Nov 29, 2026","items":["New: Undo. Turn it on in Settings to take back your last play against the computer and try a different line, with or without an \"are you sure?\" check.","The rest of the game now matches the Learn Retro website: the same type and straight buttons everywhere, including in duels.","New cards on the home screen every day, from Goat and Edison favorites.","Fixed choosing which monster to attack when the computer has more than one. You can also click the monster you want to attack."]},{"v":179,"date":"Nov 29, 2026","items":["Finished duels are sent to Learn Retro, without your name, only to help make the computer smarter. Settings: Link my duels adds a random ID, and you can turn it off.","You can now activate cards in the Standby Phase, like Trap Dustshoot."]},{"v":178,"date":"Nov 29, 2026","items":["A new look to match the Learn Retro website: new type, buttons and monster backgrounds."]},{"v":177,"date":"Nov 29, 2026","items":["New: Report a problem, in the duel menu and on the results screen.","Card combinations fixed, like Skill Drain, Summon Limit, banishing cards and battle locks."]},{"v":176,"date":"Nov 29, 2026","items":["Card and rules fixes for hundreds more cards, including attack responses, Toons, Rituals and Tributes.","Hidden information stays hidden when cards look at your hand or Deck."]},{"v":175,"date":"Nov 28, 2026","items":["Card and rules fixes for hundreds more cards, including ones outside the prebuilt decks.","Changed names, Types, Attributes and Levels now count for cards that check them.","Computer difficulty levels retuned."]},{"v":174,"date":"Nov 28, 2026","items":["More card and rules fixes: attack and defense changes, battle effects and copied cards.","The computer understands what its cards are for and plays them better."]},{"v":173,"date":"Nov 28, 2026","items":["A big rules accuracy pass: hundreds of cards checked against their rulings, with fixes to chains, summons, negation, face-down cards and battle timing."]},{"v":172,"date":"Nov 27, 2026","items":["Card fixes: X-Saber and Ancient Gear cards."]},{"v":171,"date":"Nov 27, 2026","items":["Card and rules fixes: Tribute costs and Special Summon positions."]},{"v":170,"date":"Nov 27, 2026","items":["Card and rules fixes: Level changes, Special Summon positions and trap timing.","A banner lets you know when a new version is ready."]},{"v":169,"date":"Nov 27, 2026","items":["A smarter computer on Advanced and Tournament.","Choose Attack or Defense Position when you Special Summon.","Card and rules fixes.","Phones: your Extra Deck and Graveyard are easier to open."]},{"v":168,"date":"Nov 26, 2026","items":["Your hand fans out again, in a clean arc: the cards overlap evenly and tilt to follow the curve. The computer's hand fans the same way.","A new table picker in Settings: see every table at once, look at one big, and pick it with one tap.","Lighter on phones and laptops: the duel table now rests while it waits for you instead of redrawing all the time, and the table pictures load smaller."]},{"v":167,"date":"Nov 26, 2026","items":["Every Edison and Goat legal card is now in the Deck Builder: 3,673 cards for Edison and 1,691 for Goat.","Every card was checked a second time against its own text, and over 30 cards that didn't work as written were fixed.","Cards play the way they did in their format, without limits added years later: Witch of the Black Forest, Sinister Serpent, Dark Magician of Chaos, Makyura the Destructor, Exchange of the Spirit, D.D. Survivor and Destiny HERO - Disk Commander. Crush Card Virus works like the original card.","New duel boards. Pick one in Settings > Table, with a preview: Rewind, Runestone, Dragon, Spellcaster, Fiend, Light and Dark. Each one reacts to the plays in your duel.","Card Shop is retired. If you had it picked, you'll now see Rewind.","The cards in each hand now lie level instead of fanned.","Phones: buttons near the bottom of short screens work again (some players couldn't pick Gladiator Beast Darius in a draft).","The version number and these notes now sit in the corner of the home screen."]},{"v":160,"date":"Nov 26, 2026","items":["The Extra Deck works: Synchro Summons and contact Fusions can now be picked.","Graveyard and banished effects can be used, like Vayu, Plaguespreader Zombie and Necro Gardna. A pile that has a play lights up, and opening it shows the play.","Phantom of Chaos now copies the effect of the monster it copies, like Norleras.","The Edison deck list no longer comes up empty after you pick a filter in Goat."]}],"fixes":[{"v":183,"date":"Nov 30, 2026","items":[{"cards":["Treeborn Frog","Battle Fader"],"bug":"The CPU Special Summoned weak monsters like Treeborn Frog in Attack Position when it could pick Defense.","fix":"A monster under 1000 ATK the CPU Special Summons now goes to Defense Position when it has the choice."},{"cards":["Tribute to the Doomed","Pot of Greed"],"bug":"The CPU discarded Pot of Greed to pay for Tribute to the Doomed.","fix":"The CPU no longer discards a card it could use this turn while another card can pay the cost."},{"cards":["Hint"],"bug":"The Hint panel closed a split second after it opened.","fix":"It now stays open until you close it."},{"cards":["Dupe Frog","Junk Synchron"],"bug":"Dupe Frog still added a Frog when it was used for a Synchro Summon.","fix":"Used as Synchro or Fusion Material, it now misses the timing, as its ruling says."}]},{"v":182,"date":"Nov 30, 2026","items":[{"cards":["Insect Queen"],"bug":"Its Insect Monster Token showed as a black card.","fix":"Tokens without their own picture now show as a token card with their name and stats."},{"cards":["Bottomless Trap Hole","Gladiator Beast Gyzarus"],"bug":"The CPU let Gyzarus destroy its Set Bottomless Trap Hole instead of using it on Gyzarus.","fix":"The CPU now uses a Set card that is about to be destroyed, when it can."},{"cards":["Dupe Frog","Ryko, Lightsworn Hunter"],"bug":"Dupe Frog still added a Frog when Ryko destroyed it.","fix":"It now misses the timing, since Ryko sends cards from the Deck after destroying it."},{"cards":["Trap Dustshoot"],"bug":"Only the monsters in your opponent's hand were shown, so a hand with no monsters showed nothing.","fix":"You now see their whole hand first, then pick a monster."},{"cards":["Stardust Dragon","Starlight Road"],"bug":"A Stardust Dragon summoned by Starlight Road could come back from the Graveyard with its own effect.","fix":"It can't, as the Starlight Road ruling says. A Stardust that was Synchro Summoned still can."},{"cards":["Future Fusion","Chimeratech Overdragon"],"bug":"Future Fusion only sent one extra Machine for Chimeratech Overdragon.","fix":"You now choose how many Machines to send."},{"cards":["Manju of the Ten Thousand Hands"],"bug":"You couldn't see which card the CPU added from its Deck.","fix":"Cards the CPU adds from its Deck or Graveyard now show on screen."},{"cards":["Blade Knight","Magician of Faith"],"bug":"A Flip effect stopped by Blade Knight did nothing and didn't say why.","fix":"The log now says the effect was negated, and by which card."},{"cards":["Thousand-Eyes Restrict"],"bug":"It had 0 ATK after equipping a face-down monster, with no reason given.","fix":"The log now explains that a face-down monster gives 0 ATK and DEF, as the card's ruling says."}]},{"v":182,"date":"Nov 29, 2026","items":[{"cards":["Trap Dustshoot"],"bug":"It couldn't be activated in your opponent's Draw Phase.","fix":"You get a chance to activate cards in the Draw Phase."}]},{"v":180,"date":"Nov 29, 2026","items":[{"cards":["Honest"],"bug":"With an Attack and a Defense Position monster on the CPU's side, the attack seemed to go straight to battle with no chance to use Damage Step cards.","fix":"You pick which monster to attack, and Damage Step cards are offered."}]},{"v":179,"date":"Nov 29, 2026","items":[{"cards":["Trap Dustshoot"],"bug":"It couldn't be activated in your opponent's Standby Phase.","fix":"You get a chance to activate cards in the Standby Phase."}]},{"v":175,"date":"Nov 28, 2026","items":[{"cards":["Elemental HERO Prisma","Gladiator Beast Bestiari"],"bug":"After Prisma took Bestiari's name, it couldn't be used for a Gladiator Beast contact fusion.","fix":"A card's changed name now counts for fusion materials."},{"cards":["Magician of Faith","Man-Eater Bug"],"bug":"The CPU put low-ATK Flip monsters face-up every time.","fix":"It now Sets them face-down, like players do."}]},{"v":172,"date":"Nov 27, 2026","items":[{"cards":["Gottoms' Emergency Call"],"bug":"It didn't work with XX-Saber monsters.","fix":"Every \"X-Saber\" card counts, XX-Sabers included."}]},{"v":171,"date":"Nov 27, 2026","items":[{"cards":["Icarus Attack"],"bug":"It couldn't Tribute a face-down Winged Beast.","fix":"Any Winged Beast you control can be Tributed."}]},{"v":170,"date":"Nov 27, 2026","items":[{"cards":["A Legendary Ocean"],"bug":"Level 5 WATER monsters still needed a Tribute to Normal Summon.","fix":"Their Levels go down by 1 in the hand, so they need none."}]},{"v":169,"date":"Nov 27, 2026","items":[{"cards":["Monster Reborn","Call of the Haunted"],"bug":"You couldn't choose the position of a monster you Special Summoned.","fix":"You choose Attack or Defense when the card lets you."},{"cards":["Geartown"],"bug":"Setting another Field Spell over it didn't trigger its \"destroyed\" effect.","fix":"A replaced Field Spell counts as destroyed."}]}],"soon":[{"t":"Smarter CPU","d":"The CPU keeps learning from how players play, with smarter plays on every level."},{"t":"Tournament mode","d":"A 16-player bracket against CPU opponents. Win 4 in a row."},{"t":"Music","d":"Menu and duel tracks, with a volume setting."}],"planned":[{"id":"formats","icon":"layers","t":"More formats","d":"Vote for the formats you want to play next.","tag":"plan","unit":"formats","items":[{"id":"fmt-perfect-circle","t":"Perfect Circle","y":"2008","order":0},{"id":"fmt-hat","t":"HAT","y":"2014","order":1},{"id":"fmt-tengu-plant","t":"Tengu Plant","y":"2011","order":2},{"id":"fmt-wind-up","t":"Wind-Up","y":"2012","order":3}],"order":0},{"id":"online","icon":"globe","t":"Online play","d":"Duel other players, not only the CPU.","tag":"plan","unit":"parts","items":[{"id":"online-rooms","t":"Duel rooms with a friend","order":0},{"id":"online-matchmaking","t":"Matchmaking at your level","order":1}],"order":1},{"id":"practice","icon":"target","t":"Practice mode","d":"Set up any board, hand and Graveyard, or pick a scenario, then duel the CPU from there.","tag":"plan","order":2},{"id":"accounts","icon":"cloud","t":"Accounts and cloud saves","d":"Sign in so your decks and stats follow you to every device.","tag":"plan","order":3},{"id":"boosters","icon":"package","t":"Classic boosters for Sealed","d":"Real set lists for Sealed, with published pull rates.","tag":"idea","order":4},{"id":"summon-effects","icon":"sparkles","t":"Card effects on summon","d":"Effects that rise off the cards when they hit the field.","tag":"idea","order":5},{"id":"save-export","icon":"save","t":"Save file export","d":"Back up your decks and stats to a file.","tag":"idea","order":6}],"seed":{"fmt-perfect-circle":5,"fmt-hat":4,"fmt-tengu-plant":1,"online-rooms":5,"practice":1,"summon-effects":1},"stats":{"updates":59,"fixedReports":38}};
+const API = 'https://learn-retro-report.brawlzerygo.workers.dev';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const ver = v => 'v' + (v / 100).toFixed(2);
+// one random id per browser for voting (no name or account), and this browser's own votes
+let voter = store.get('lr:voter', null); if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('lr:voter', voter); }
+let mine = store.get('lr:votes', {}), counts = { ...DATA.seed }, online = false; // starting counts until the live ones load
+
+/* timeline: coming up, then every What's new entry with its bug fixes */
+function timeline() {
+  const fixesBy = {}; for (const g of DATA.fixes) (fixesBy[g.v] = fixesBy[g.v] || []).push(...g.items);
+  const soon = `<div class="tli fut"><span class="v">COMING UP</span><div class="soon">${DATA.soon.map(x => `<div class="card"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div>`).join('')}</div></div>`;
+  const rel = DATA.notes.map((n, i) => { const f = fixesBy[n.v] || [];
+    return `<div class="tli${i === 0 ? ' now' : ''}"><span class="v">${ver(n.v)}</span><span class="d">${esc(n.date)}${i === 0 ? ' · live now' : ''}</span><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${f.length ? `<button class="fixbtn" type="button" aria-expanded="false" data-fx="${n.v}"><svg class="ico"><use href="#i-chev"/></svg>${f.length} bug fix${f.length > 1 ? 'es' : ''}</button><div class="fixes" id="fx${n.v}" hidden>${f.map(x => `<div class="fix"><b>${esc(x.cards.join(' + '))}</b>${esc(x.bug)}<div class="ok"><i>Fixed:</i> ${esc(x.fix)}</div></div>`).join('')}</div>` : ''}</div>`; }).join('');
+  $('#tl').innerHTML = soon + rel;
+  $('#liveTag').textContent = ver(DATA.notes[0].v) + ' live now';
+  $('#stats').innerHTML = `<div class="stat"><b>${DATA.stats.updates}</b><span>updates since launch</span></div><div class="stat"><b>${DATA.stats.fixedReports}</b><span>reported bugs fixed</span></div>`;
+}
+$('#tl').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; const box = $('#fx' + b.dataset.fx), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); box.hidden = !open; });
+
+/* planned: icon cards with upvotes, groups open into a pill per choice; sorted by votes */
+const n = id => (counts[id] || 0);
+const total = it => it.items ? it.items.reduce((a, s) => a + n(s.id), 0) : n(it.id);
+const upBtn = id => `<button class="up" type="button" data-vote="${id}" aria-pressed="${!!mine[id]}" aria-label="Vote"><svg><use href="#i-up"/></svg><span>${n(id)}</span></button>`;
+let opened = store.get('lr:open', {}), rank = null;
+// sorted by votes when the page loads (and when the live counts arrive), not on every tap, so nothing jumps under your finger
+const resort = () => { rank = {}; DATA.planned.slice().sort((a, b) => total(b) - total(a) || a.order - b.order).forEach((x, i) => { rank[x.id] = i; (x.items || []).slice().sort((a, b) => n(b.id) - n(a.id) || a.order - b.order).forEach((y, j) => { rank[y.id] = j; }); }); };
+function planned() {
+  if (!rank) resort();
+  const list = DATA.planned.slice().sort((a, b) => rank[a.id] - rank[b.id]);
+  $('#plist').innerHTML = list.map(it => {
+    const head = (right, extra = '') => `<div class="vc"><div class="ib${it.tag === 'idea' ? ' idea' : ''}"><svg class="ico"><use href="#i-${it.icon}"/></svg></div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p>${extra || `<span class="tag t-${it.tag === 'idea' ? 'idea' : 'plan'}">${it.tag === 'idea' ? 'Idea' : 'Planned'}</span>`}</div>${right}</div>`;
+    if (!it.items) return head(upBtn(it.id));
+    const op = !!opened[it.id], subs = it.items.slice().sort((a, b) => rank[a.id] - rank[b.id]);
+    const btn = `<button class="open" type="button" aria-expanded="${op}" data-open="${it.id}"><svg class="ico"><use href="#i-chev"/></svg>${op ? 'Hide' : it.items.length + ' ' + it.unit + ' · tap to vote'}</button>`;
+    return `<div class="grp">${head(`<div class="tot"><b>${total(it)}</b>${total(it) === 1 ? 'vote' : 'votes'}</div>`, btn)}<div class="pills" ${op ? '' : 'hidden'}>${subs.map(s => `<div class="pill"><span class="nm">${esc(s.t)}</span>${s.y ? `<span class="yr">${esc(s.y)}</span>` : ''}${upBtn(s.id)}</div>`).join('')}</div></div>`;
+  }).join('');
+}
+$('#plist').addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'); if (o) { opened[o.dataset.open] = !opened[o.dataset.open]; store.set('lr:open', opened); return planned(); }
+  const b = e.target.closest('[data-vote]'); if (!b) return; const id = b.dataset.vote, on = !mine[id];
+  mine[id] = on; if (!on) delete mine[id]; store.set('lr:votes', mine); counts[id] = Math.max(0, n(id) + (on ? 1 : -1)); planned();
+  if (online) try { const r = await fetch(API + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: id, voter, on }) }); const j = await r.json(); if (j.counts) { counts = j.counts; planned(); } } catch (x) {}
+});
+async function loadVotes() {
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 4000); const r = await fetch(API + '/votes?voter=' + encodeURIComponent(voter), { signal: c.signal }); const j = await r.json();
+    if (j.counts) { counts = j.counts; online = true; rank = null; if (j.mine) { mine = {}; for (const id of j.mine) mine[id] = true; store.set('lr:votes', mine); } planned(); } }
+  catch (x) { /* offline or a preview: votes stay in this browser */ for (const id in mine) counts[id] = n(id) + 1; rank = null; planned(); }
+}
+
+/* Suggest a feature: the same form as the game's, sent to the same place */
+const CATS = ['Cards & decks', 'Duels', 'Game modes', 'Look & feel', 'Other'];
+$('#suggest').addEventListener('click', () => {
+  if ($('.sheet')) return; let cat = '';
+  const v = document.createElement('div'); v.className = 'veil'; const p = document.createElement('div'); p.className = 'sheet'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Suggest a feature');
+  p.innerHTML = `<button class="x" type="button" data-x aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button><div class="grab"></div><h2>Suggest a feature</h2><div class="cats">${CATS.map(c => `<button class="cat" type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label for="ideaText">What would you like to see?</label><textarea id="ideaText" maxlength="600" placeholder="Example: make me draw all five pieces of Exodia on turn one"></textarea>
+    <p class="note">Describe the idea and why it would help. We read every one, and popular ideas go on the roadmap.</p><p class="err" hidden></p>
+    <div class="btns"><button class="key dk" type="button" data-x>Cancel</button><button class="key" type="button" data-send>Send idea</button></div>`;
+  document.body.append(v, p); const ta = p.querySelector('textarea'); if (matchMedia('(pointer: fine)').matches) setTimeout(() => ta.focus(), 60);
+  const close = () => { p.classList.add('out'); v.remove(); setTimeout(() => p.remove(), 190); };
+  v.onclick = close; document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  let y0 = null; p.querySelector('.grab').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  p.addEventListener('touchmove', e => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); p.style.transform = `translate(-50%,${dy}px)`; }, { passive: true });
+  p.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 90) close(); else p.style.transform = ''; });
+  p.addEventListener('click', async e => {
+    const c = e.target.closest('[data-cat]'); if (c) { cat = cat === c.dataset.cat ? '' : c.dataset.cat; p.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cat === cat)); return; }
+    if (e.target.closest('[data-x]')) return close();
+    const s = e.target.closest('[data-send]'); if (!s) return; const text = ta.value.trim(), err = p.querySelector('.err');
+    if (!text) { err.hidden = false; err.textContent = 'Write a few words first.'; return; }
+    s.disabled = true; s.textContent = 'Sending…'; err.hidden = true;
+    try { const r = await fetch(API + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'idea', v: DATA.notes[0].v, text, card: cat, device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'web', screen: 'roadmap' }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || 'no answer');
+      p.innerHTML = `<button class="x" type="button" data-x aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button><div class="grab"></div><h2>Idea sent</h2><p>Thanks! We read every idea, and the popular ones go on the roadmap.</p><p class="note">Idea ${esc(j.id)}. Mention it if you message us.</p><div class="btns" style="grid-template-columns:1fr"><button class="key" type="button" data-x>Done</button></div>`;
+    } catch (x) { s.disabled = false; s.textContent = 'Send idea'; err.hidden = false; err.textContent = `Couldn't send (${x.message}). Try again, or send it from the game's home screen.`; }
+  });
+});
+
+timeline(); planned(); loadVotes();
+</script>

@@ -1,0 +1,28 @@
+.DS_Store
+Icon?
+Icon
+*.raw.mp3
+
+# Planning notes stay local, like learn-edison (Zack, 2026-11-24)
+CLAUDE.md
+PLAN.md
+MODES_PLAN.md
+tools/cache/
+clips/
+mockups/renders/premium/
+
+# Instagram feedback log: names the people who wrote in, stays local
+FEEDBACK.md
+ONLINE_PLAN.md
+# rulings copied from edisonformat.com and goatformat.com for the card audit (reference only, never published)
+.audit/
+PRACTICE_PLAN.md
+AI_PLAN.md
+# notes from learning sources (Zack 2026-11-29: learning only, never in builds or site content)
+.ai-learn/
+
+# saved duels downloaded for replay (tools/duels.mjs): players data, never published
+.duels/
+
+# YGOPro sources, pinned by engine-ygo/VERSIONS.json and re-created with node engine-ygo/vendor.mjs fetch (not committed: 130 MB)
+engine-ygo/vendor/

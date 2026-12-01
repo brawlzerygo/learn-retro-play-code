@@ -1,0 +1,328 @@
+/* Learn Retro Play: the duel host (a Web Worker). Runs the shared rules engine and the computer, and tells the game
+ only what player 0 (you) may see. The same messages will later come from an online server running the same engine.
+
+ in : {type:'init'}                                            -> {type:'ready', formats:{edison:{decks:[{name,tier,ready,missing}]}, goat:{...}}}
+      {type:'start', format, you, cpu, level, seed, first}       -> updates until it is your decision
+      {type:'act', keys, pz}                                     -> updates
+      {type:'hint'}                                              -> {type:'hint', key, label}
+      {type:'report', for}                                       -> {type:'report', for, data} (enough to replay: the bug report, or for:'save' a finished duel)
+ out: {type:'update', events:[...], view, prompt|null, over|null, log:[lines]}
+*/
+self.window = self;
+// every engine, card and data file carries the game's version (the worker's own ?v=), so a phone never keeps an old card list after an
+// update (Zack, 2026-11-25: decks still looked grayed out on a phone that had saved the old files)
+const V = (self.location.search.match(/[?&]v=(\d+)/) || [])[1] || String(Date.now());
+// The YGOPro stand-in engine (2026-11-30, Zack approved the move to YGOPro; plan notes/sessions/game-engine/YGOPRO_PLAN.md): with
+// the rules come from YGOPro (engine-ygo/), everything else here and in the game stays the same. The default since v392 (game-engine,
+// 2026-11-30); ?engine=old loads the old engine for one release and for replaying duels saved before the switch.
+const YGO = !/[?&]engine=old\b/.test(self.location.search);
+importScripts('../engine/manifest.js?v=' + V);
+if (YGO) {
+  importScripts('../data/edison.js?v=' + V, '../data/goat.js?v=' + V, '../data/tokens.js?v=' + V);
+  importScripts('../engine-ygo/data.js?v=' + V, '../engine-ygo/scripts-edison.js?v=' + V, '../engine-ygo/scripts-goat.js?v=' + V, '../engine-ygo/engine-ygo.js?v=' + V);
+  self.EdisonEngine = self.EdisonEngineYGO;
+  importScripts('../engine/ai.js?v=' + V);
+} else {
+  importScripts(...self.ENGINE_FILES.map(f => '../engine/' + f + '?v=' + V));
+  importScripts('../data/edison.js?v=' + V, '../data/goat.js?v=' + V, '../data/tokens.js?v=' + V);
+}
+const E = self.EdisonEngine, AI = self.EdisonAI;
+// YGOPro's core is WebAssembly: loaded once before the first message is handled
+// (tests in node pass their own loader as self.ygoBoot). Without the switch nothing waits: messages are handled at once, as before.
+let BOOTED = !YGO;
+const BOOT = !YGO ? null : (self.ygoBoot ? self.ygoBoot(E) : import('../engine-ygo/ocgcore/dist/index.js').then(mod => mod.default({ sync: true }).then(lib => E.boot(lib, mod)))).then(() => { BOOTED = true; });
+
+let g = null, fmt = null, level = 'intermediate', buf = [], logAt = 0, setup = null;
+let rp = null;
+// undo (Zack, 2026-11-29, from a player's request; Settings > Undo): the history length before each of your plays (a free action, or a card
+// you chained; passing a response window isn't a play), so a duel can be rebuilt from its recorded moves up to the start of your last
+// play. undos counts them (saved with the duel, so learning can tell)
+let marks = [], undos = 0;
+const canUndo = () => !rp && g && g.winner == null && marks.length > 0; // replay mode (tools/duels.mjs, localhost only): a saved duel's moves played back one by one, both players from the record
+const CARDS = f => self.FORMATS[f].cards;
+
+function readiness(f) {
+  E.init(CARDS(f), { format: f });
+  const byId = new Map(CARDS(f).map(c => [String(c.id), c]));
+  return self.FORMATS[f].decks.map(d => {
+    // a card the engine can't play yet: an effect card with no script (Normal monsters and tokens need none)
+    const missing = [...new Set([...d.main, ...d.extra].map(id => byId.get(id)).filter(c => c && !E.scripted(c.n)).map(c => c.n))];
+    return { name: d.name, tier: d.tier, ready: missing.length === 0, missing };
+  });
+}
+
+/* ---------- what you may see ---------- */
+const pub = c => c && (c.zone === 'gy' || c.zone === 'ban' || ((c.zone === 'm' || c.zone === 'st' || c.zone === 'fz') && c.pos !== 'set'));
+const mine = c => c && (c.zone === 'hand' || c.zone === 'extra' || ((c.zone === 'm' || c.zone === 'st' || c.zone === 'fz'))) && (c.zone === 'hand' || c.zone === 'extra' ? c.owner === 0 : c.ctrl === 0);
+const seen = c => pub(c) || mine(c);
+const cid = c => (typeof c.id === 'string' ? c.id : c.id);   // tokens have string ids like 'tok-sheep'
+function fieldCard(c) {
+  if (!c) return null;
+  const up = c.pos !== 'set', o = { u: c.u, pos: c.pos, up, ctrl: c.ctrl, owner: c.owner };
+  if (up || c.ctrl === 0) o.id = cid(c);
+  if (up && E.data(c) && !['spell', 'trap'].includes(E.data(c).k)) { o.atk = E.atk(g, c); o.def = E.def(g, c); o.name = E.name(c); }
+  if (c.ctr) { const n = Object.values(c.ctr).reduce((a, b) => a + b, 0); if (n) o.ctr = n; }
+  return o;
+}
+function view() {
+  return {
+    turn: g.turnNo, tp: g.tp, phase: g.phase,
+    p: g.p.map((P, i) => ({
+      lp: P.lp, name: P.name, deckName: P.deckName,
+      hand: P.hand.map(c => i === 0 ? { u: c.u, id: cid(c) } : { u: c.u }),
+      deck: P.deck.length,
+      extra: i === 0 ? P.extra.map(c => ({ u: c.u, id: cid(c) })) : P.extra.map(c => ({ u: c.u })),
+      gy: P.gy.map(c => ({ u: c.u, id: cid(c) })), ban: P.ban.map(c => ({ u: c.u, id: cid(c) })),
+      m: P.m.map(fieldCard), st: P.st.map(fieldCard), fz: fieldCard(P.fz),
+    })),
+    chain: g.chain.map((L, i) => ({ link: i + 1, u: L.c.u, id: cid(L.c), p: L.p, name: E.name(L.c) })),
+  };
+}
+function zoneIndex(c) { const P = g.p[c.ctrl]; if (c.zone === 'm') return P.m.indexOf(c); if (c.zone === 'st') return P.st.indexOf(c); return -1; }
+
+/* ---------- live events from the engine hooks, snapshotted at the moment they happen ---------- */
+const hooks = {
+  ev(gg, ev) {
+    const t = ev.type, base = { type: t, turn: ev.turn, phase: ev.phase };
+    if (t === 'move') {
+      // a card added from the Deck or Extra Deck to the hand by an effect (a search) is shown to both players; draws stay hidden
+      // (a player's report, 2026-11-30: the computer's Manju of the Ten Thousand Hands added a card and nothing showed on screen)
+      const searched = ['deck', 'extra'].includes(ev.from) && ev.to === 'hand' && ev.reason !== 'draw';
+      const c = ev.c, show = seen(c) || (ev.wasField && ev.snap && ev.snap.faceUp) || ev.from === 'gy' || ev.from === 'ban' || searched;
+      buf.push({ ...base, u: c.u, id: show ? cid(c) : null, from: ev.from, to: ev.to, owner: c.owner, ctrl: c.ctrl, prevCtrl: ev.prevCtrl,
+        pos: c.pos, zi: zoneIndex(c), reason: ev.reason || null, shown: searched, destroyed: !!ev.destroyed, battle: !!ev.battle });
+    } else if (t === 'summon') buf.push({ ...base, us: ev.cs.map(c => c.u), how: ev.how, p: ev.p });
+    else if (t === 'flip') buf.push({ ...base, u: ev.c.u, id: cid(ev.c), p: ev.p });
+    else if (t === 'pos') buf.push({ ...base, u: ev.c.u, pos: ev.c.pos, id: ev.c.pos !== 'set' ? cid(ev.c) : null });
+    else if (t === 'attack') buf.push({ ...base, a: ev.a.u, t: ev.t ? ev.t.u : null, p: ev.p });
+    else if (t === 'damage') buf.push({ ...base, p: ev.p, n: ev.n, battle: !!ev.battle, lp: g.p[ev.p].lp });
+    else if (t === 'phase') buf.push({ ...base, ph: ev.ph, tp: ev.tp });
+    else if (t === 'set') buf.push({ ...base, u: ev.c && ev.c.u });
+  },
+  note(gg, n) {
+    const L = n.L;
+    if (n.type === 'chain') buf.push({ type: 'chain', turn: g.turnNo, link: g.chain.length, u: L.c.u, id: cid(L.c), p: L.p, name: E.name(L.c), targets: (L.t || []).filter(Boolean).map(x => x.u) });
+    if (n.type === 'resolve') buf.push({ type: 'resolve', link: g.chain.length + 1, u: L.c.u, negated: !!L.negated });
+  },
+};
+
+function promptFor0() {
+  const pr = g.prompt; if (!pr || pr.p !== 0) return null;
+  const all = [...g.p[0].hand, ...g.p[1].hand, ...g.p[0].deck, ...g.p[0].extra, ...g.p[0].gy, ...g.p[0].ban, ...g.p[1].gy, ...g.p[1].ban,
+    ...g.p[0].m, ...g.p[0].st, g.p[0].fz, ...g.p[1].m, ...g.p[1].st, g.p[1].fz].filter(Boolean);
+  const byU = new Map(all.map(c => [c.u, c]));
+  return { type: pr.type, text: pr.text, min: pr.min, max: pr.max, hint: pr.hint || null,
+    opts: pr.opts.map(o => { const c = o.u != null ? byU.get(o.u) : null; const r = { key: o.key, label: o.label, kind: o.kind || null, u: o.u != null ? o.u : null, t: o.t != null ? o.t : null };
+      // an effect that lets you look at the opponent's hand names those cards (the engine's label): show their art too
+      const revealed = c && pr.type === 'pick' && c.zone === 'hand' && c.owner === 1 && o.label === E.name(c);
+      if (c && (seen(c) || revealed || c.zone === 'deck' && c.owner === 0)) { r.id = cid(c); r.zone = c.zone; r.owner = c.owner; } else if (c) { r.zone = c.zone; r.owner = c.owner; }
+      return r; }),
+    // a declared name (Mind Crush, Prohibition): every name in the pool, the client shows a search box; a private reveal (Celfon): the cards' art
+    declare: !!pr.declare, suggested: pr.suggested || 0,
+    reveal: pr.reveal ? pr.reveal.map(u => byU.get(u)).filter(Boolean).map(cid) : null };
+}
+// tokens the game has no record of (anything but Sheep, Gorz's and Fluff): send each token's facts once, so the game can draw a plain
+// token card and show its stats (a player's report, 2026-11-30: Insect Queen's token showed as a black card)
+let tokSent = new Set();
+function tokenDefs(vw, evs) {
+  const ids = new Set((JSON.stringify(vw) + JSON.stringify(evs)).match(/tok-[a-z0-9-]+/g) || []), out = {};
+  for (const id of ids) { if (tokSent.has(id)) continue; const d = E.data({ id }); if (!d) continue; tokSent.add(id);
+    out[id] = { n: d.n, k: 'token', a: d.a, r: d.r, lv: d.lv, atk: String(d.atk), def: String(d.def), tx: 'A token made by a card effect.' }; }
+  return Object.keys(out).length ? out : null;
+}
+function newLog() { const out = g.log.slice(logAt); logAt = g.log.length; return out; }
+function post() {
+  const over = g.winner != null || !g.prompt ? { winner: g.winner, why: g.why } : null;
+  for (const ev of buf) logTurn(ev);
+  if (!curve.length || curve[curve.length - 1].turn !== g.turnNo || over) { try { curve.push({ turn: g.turnNo, v: AI.evaluate(g, 0) }); } catch (e) { /* skip */ } }
+  const vw = view(), toks = tokenDefs(vw, buf);
+  self.postMessage({ type: 'update', events: buf, view: vw, prompt: over || rp ? null : promptFor0(), over, log: newLog(), undo: !over && canUndo(), toks });
+  buf = [];
+  if (rp) { const nm = c => c ? E.name(c) + (c.pos === 'set' ? ' (set)' : '') : null; const pr = g.prompt;
+    self.postMessage({ type: 'rpl', i: rp.i, total: rp.h.length, turn: g.turnNo, phase: g.phase, cpuHand: g.p[1].hand.map(nm), cpuSet: g.p[1].st.concat(g.p[1].m).filter(c => c && c.pos === 'set').map(nm),
+      next: rp.i < rp.h.length && pr ? { p: pr.p, text: pr.text || pr.type, pick: rp.h[rp.i].map(k => { const o = pr.opts.find(x => x.key === k) || { label: k }; const c = o.u != null ? g.p.flatMap(P => [...P.hand, ...P.m, ...P.st, P.fz, ...P.gy, ...P.extra, ...P.ban]).find(x => x && x.u === o.u) : null; return o.label + (c && !o.label.includes(E.name(c)) ? ' ' + E.name(c) : ''); }).join(', ') } : null, over: !!over });
+    return; }
+  if (noReview) return;   // quick tests skip the post-match review
+  if (over) finishReview(); else if (g.prompt && g.prompt.p === 0) reviewSoon();
+}
+// the computer answers its own prompts, one update per answer so the game can animate each
+function runComputer() {
+  if (rp) return;
+  let guard = 0;
+  while (g.prompt && g.prompt.p === 1 && g.winner == null && guard++ < 400) {
+    let k;
+    try { k = AI.decide(g, 1, level); }
+    catch (e) { console.error(e); const o = g.prompt.opts.find(o => ['pass', 'end', 'endbp', 'n'].includes(o.key)) || g.prompt.opts[0]; k = [o.key]; }
+    // an answer the rules turn down (a pick of the wrong number of cards, on the YGOPro engine): try the other sizes it allows, then give up
+    try { E.act(g, k); }
+    catch (e) { const pr = g.prompt; if (!pr || pr.type !== 'pick') throw e; let done = false;
+      for (const n of [pr.max, pr.min, ...Array.from({ length: pr.max }, (_, i) => i + 1)]) { if (done || n < pr.min) continue; try { E.act(g, pr.opts.slice(0, n).map(o => o.key)); done = true; } catch (e2) { /* next size */ } }
+      if (!done) throw e; }
+    post();
+  }
+}
+
+/* ---------- the review: your choices checked in the background, turns summarised, for hints and the post-match summary ---------- */
+const MISTAKE = 900;          // a clear mistake costs at least about one card's worth on the computer's scale (Zack: clear mistakes only)
+let lite = false, noReview = false;            // phones: the review runs in slower, smaller steps so it never keeps the processor busy (Zack, 2026-11-25: the phone ran hot)
+let pending = [], reviewed = [], turnLog = new Map(), curve = [], acts0 = 0, reviewBusy = false;
+const keyEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function optWords(h, keys) { // a plain description of an answer: "Normal Summon Sangan", "Breaker the Magical Warrior attacks Dupe Frog"
+  const pr = h.prompt; const k = keys[0]; const o = pr.opts.find(x => x.key === k); if (!o) return keys.join(', ');
+  const all = [...h.p[0].hand, ...h.p[0].extra, ...h.p[0].m, ...h.p[0].st, h.p[0].fz, ...h.p[0].gy, ...h.p[1].m, ...h.p[1].st].filter(Boolean);
+  const c = o.u != null ? all.find(x => x.u === o.u) : null; const nm = c ? E.name(c) : '';
+  if (k === 'pass') return pr.type === 'respond' ? 'not responding' : 'passing';
+  if (k === 'end') return 'ending your turn'; if (k === 'endbp') return 'ending the Battle Phase'; if (k === 'bp') return 'going to the Battle Phase';
+  if (o.kind === 'atk') return `attacking with ${nm}${o.label.replace(/^Attack/, ':').replace(/^: directly/, ' directly').replace(/^: /, ' into ')}`;
+  if (pr.type === 'pick') return keys.map(x => (pr.opts.find(y => y.key === x) || {}).label).filter(Boolean).join(', ');
+  return nm && !o.label.includes(nm) ? `${o.label.replace(/: .*$/, '')} ${nm}`.replace(/^Activate /, 'activating ').replace(/^Normal Summon /, 'Normal Summoning ').replace(/^Set face-down /, 'Setting ').replace(/^Set /, 'Setting ') : o.label;
+}
+function optId(h, keys) { // the card a play is about (its art shows beside the tip on the end-of-duel screen)
+  const o = h.prompt.opts.find(x => x.key === keys[0]); if (!o || o.u == null) return null;
+  const all = [...h.p[0].hand, ...h.p[0].extra, ...h.p[0].m, ...h.p[0].st, h.p[0].fz, ...h.p[0].gy, ...h.p[0].ban].filter(Boolean); const c = all.find(x => x.u === o.u); return c ? c.id : null; }
+function side(h, p) { const P = h.p[p]; return { lp: P.lp, mons: P.m.filter(Boolean).length, sets: P.st.filter(c => c && c.pos === 'set').length + P.m.filter(c => c && c.pos === 'set').length, st: P.st.filter(Boolean).length, hand: P.hand.length,
+  atk: P.m.filter(c => c && c.pos !== 'set').reduce((a, c) => a + (E.atk(h, c) || 0), 0) }; }
+// why one line beats another, in plain words, from the positions they lead to
+function whyBetter(h0, kBest, kOther) {
+  const hb = AI.lineState(h0, 0, kBest), ho = AI.lineState(h0, 0, kOther); if (!hb || !ho) return [];
+  if (hb.winner === 0 && ho.winner !== 0) return ['it wins the duel right now'];
+  const b0 = side(hb, 0), b1 = side(hb, 1), o0 = side(ho, 0), o1 = side(ho, 1), out = [];
+  const add = (v, txt) => { if (v > 0) out.push([v, txt]); };
+  add((o1.lp - b1.lp) / 1000 * 900, `it deals ${o1.lp - b1.lp} more damage`);
+  add((b0.lp - o0.lp) / 1000 * 900, `it saves you ${b0.lp - o0.lp} Life Points`);
+  add((o1.mons - b1.mons) * 900, `it removes ${o1.mons - b1.mons === 1 ? 'one more of their monsters' : `${o1.mons - b1.mons} more of their monsters`}`);
+  add((o1.sets - b1.sets) * 800, `it clears ${o1.sets - b1.sets === 1 ? 'one of their face-down cards' : `${o1.sets - b1.sets} of their face-down cards`}`);
+  add((b0.mons - o0.mons) * 850, `it keeps ${b0.mons - o0.mons === 1 ? 'one more monster' : `${b0.mons - o0.mons} more monsters`} on your field`);
+  // a hand card counts only when it isn't paid for from the field (Zack, 2026-12-01: a Tribute Set of Jinzo off Sangan was "keeps one
+  // more card in your hand"): the gain is the smaller of the hand gain and the gain in hand and field together
+  const kept = Math.min(b0.hand - o0.hand, b0.hand + b0.mons + b0.st - (o0.hand + o0.mons + o0.st));
+  add(kept * 700, `it keeps ${kept === 1 ? 'one more card' : `${kept} more cards`} in your hand`);
+  add((b0.atk - o0.atk) * 0.4, 'it leaves you a stronger board');
+  add((o1.hand - b1.hand) * 600, `it takes ${o1.hand - b1.hand === 1 ? 'a card' : `${o1.hand - b1.hand} cards`} from their hand`);
+  // what the cards themselves do (Zack, 2026-12-01: "this description doesnt say why"): a face-up effect only one line has,
+  // a strong card one line saves for later, a card one line adds to your hand
+  const R = c => new Set(AI.roles(E.name(c))), nm = c => E.name(c);
+  const live = h => h.p[0].m.filter(c => c && c.pos !== 'set');
+  const effOf = c => { const d = E.data(c) || {}; const t = String(d.ps || d.tx || '').split(/(?<=\.)\s/)[0]; return t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, '') + '...' : t; };
+  const oLive = new Set(live(ho).map(nm));
+  for (const c of live(hb)) { const r = R(c); if (oLive.has(nm(c)) || !(r.has('floodgate') || r.has('negation'))) continue;
+    add(1500, `${nm(c)}'s effect only works face-up, and it ${r.has('floodgate') ? 'locks your opponent out' : 'stops their plays'}: "${effOf(c)}"`); break; }
+  const handB = new Set(hb.p[0].hand.map(c => c.u)), handO = new Set(ho.p[0].hand.map(c => c.u)), deck0 = new Set(h0.p[0].deck.map(c => c.u));
+  for (const c of hb.p[0].hand) { if (handO.has(c.u)) continue; const r = R(c);
+    if (deck0.has(c.u)) add(1000, `it gains you a card: ${nm(c)} comes from your Deck to your hand`);
+    else if (r.has('boss')) add(950, `it saves ${nm(c)} for a later turn`); }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1]);
+}
+function replayTo(n) { const h = E.newDuel({ ...g.cfg, quiet: true }); for (let i = 0; i < n; i++) E.act(h, g.history[i], g.pzs && g.pzs[i]); return h; }
+function reviewOne(d) {
+  const h = replayTo(d.at); if (!h.prompt || h.prompt.p !== 0) return;
+  const scores = AI.scoreMoves(h, 0, 'tournament'); if (scores.length < 2) return;
+  scores.sort((a, b) => b.v - a.v); const best = scores[0], mine = scores.find(s => keyEq(s.k, d.keys)); if (!mine) return;
+  const r = { turn: d.turn, phase: d.phase, type: d.type, did: optWords(h, d.keys) };
+  if (!keyEq(best.k, d.keys) && best.v - mine.v >= MISTAKE && best.v < 1e6) { r.mistake = true; r.loss = Math.round(best.v - mine.v); r.better = optWords(h, best.k); r.why = whyBetter(h, best.k, d.keys); r.didId = optId(h, d.keys); r.betterId = optId(h, best.k); }
+  else if (keyEq(best.k, d.keys) && !['pass', 'end', 'endbp', 'bp'].includes(d.keys[0]) && scores[1] && best.v - scores[1].v >= MISTAKE && best.v < 1e6) { r.good = true; r.gain = Math.round(best.v - scores[1].v); r.why = whyBetter(h, best.k, scores[1].k); }
+  reviewed.push(r);
+}
+// review in small steps while you think, so the duel never waits on it
+function reviewSoon() {
+  if (reviewBusy || !pending.length) return; reviewBusy = true;
+  setTimeout(() => { try { const d = pending.shift(); if (d) reviewOne(d); } catch (e) { console.error('review', e); } reviewBusy = false; if (pending.length && g && g.prompt && g.prompt.p === 0) reviewSoon(); }, lite ? 600 : 40);
+}
+function logTurn(ev) { // per-turn tallies for the summary's turning points
+  const t = ev.turn; if (!t) return; let L = turnLog.get(t); if (!L) { L = { turn: t, tp: g.tp, dmg: [0, 0], lost: [0, 0], acts: [[], []], summons: [[], []] }; turnLog.set(t, L); }
+  if (ev.type === 'damage') L.dmg[ev.p] += ev.n;
+  if (ev.type === 'move' && ev.destroyed && ['m', 'st', 'fz'].includes(ev.from)) L.lost[ev.prevCtrl != null ? ev.prevCtrl : ev.owner]++;
+  if (ev.type === 'chain') L.acts[ev.p].push(ev.name);
+  if (ev.type === 'summon') for (const u of ev.us) { const c = [...g.p[ev.p].m].find(x => x && x.u === u); if (c) L.summons[ev.p].push(E.name(c)); }
+}
+function summary() {
+  const turns = [...turnLog.values()]; const winner = g.winner;
+  const mistakes = reviewed.filter(r => r.mistake).sort((a, b) => b.loss - a.loss).slice(0, 5).sort((a, b) => a.turn - b.turn);
+  const good = reviewed.filter(r => r.good).sort((a, b) => b.gain - a.gain).slice(0, 3).sort((a, b) => a.turn - b.turn);
+  // the turning point: the biggest swing toward the winner in the computer's view of the position
+  let turning = null; for (let i = 1; i < curve.length; i++) { const d = curve[i].v - curve[i - 1].v; const toward = winner === 1 ? -d : d; if (!turning || toward > turning.d) turning = { turn: curve[i].turn, d: toward }; }
+  const tl = turning && turnLog.get(turning.turn);
+  return { winner, why: g.why, turns: g.turnNo, acts: acts0, mistakes, good, reviewedCount: reviewed.length,
+    turning: tl ? { turn: tl.turn, tp: tl.tp, dmg: tl.dmg, lost: tl.lost, acts: tl.acts, summons: tl.summons } : null,
+    curve: curve.map(c => ({ turn: c.turn, v: Math.round(Math.max(-12000, Math.min(12000, c.v))) })),
+    totals: { dealt: turns.reduce((a, t) => a + t.dmg[1], 0), taken: turns.reduce((a, t) => a + t.dmg[0], 0), lostMine: turns.reduce((a, t) => a + t.lost[0], 0), lostTheirs: turns.reduce((a, t) => a + t.lost[1], 0) } };
+}
+function finishReview() {
+  // check anything still waiting, a few at a time, then send the summary
+  const step = () => { for (let i = 0; i < 3 && pending.length; i++) { try { reviewOne(pending.shift()); } catch (e) { console.error(e); } }
+    if (pending.length) { self.postMessage({ type: 'reviewing', left: pending.length }); setTimeout(step, 0); } else self.postMessage({ type: 'summary', summary: summary() }); };
+  step();
+}
+
+self.onmessage = ({ data: m }) => { if (BOOTED) handle(m); else BOOT.then(() => handle(m), e => self.postMessage({ type: 'error', message: 'YGOPro failed to load: ' + (e && e.message || e) })); };
+function handle(m) {
+  try {
+    if (m.type === 'init') {
+      const fmtInfo = f => { const decks = readiness(f); return { decks, scripted: CARDS(f).filter(c => E.scripted(c.n)).map(c => String(c.id)) }; };
+      self.postMessage({ type: 'ready', formats: { edison: fmtInfo('edison'), goat: fmtInfo('goat') }, tokens: self.TOKEN_ART });
+    } else if (m.type === 'start') {
+      fmt = m.format; level = m.level || 'intermediate'; lite = !!m.lite; noReview = !!m.noReview;
+      E.init(CARDS(fmt), { format: fmt });
+      // a deck is a prebuilt deck's name, or a custom deck {name, main, extra} from the deck builder
+      const D = self.FORMATS[fmt].decks; const deck = n => { const d = typeof n === 'string' ? D.find(x => x.name === n) : n; return { name: d.name, main: d.main.map(Number), extra: d.extra.map(Number) }; };
+      buf = []; logAt = 0; pending = []; reviewed = []; turnLog = new Map(); curve = []; acts0 = 0; tokSent = new Set();
+      rp = m.replay ? { h: m.replay.history, pz: m.replay.pzs || [], i: 0 } : null; marks = []; undos = 0;
+      // the Standby Phase response window (2026-11-29); a saved duel replays with the setting it was played under (older duels had none)
+      const standbyWin = m.replay ? !!m.replay.standbyWin : true, drawWin = m.replay ? !!m.replay.drawWin : true;
+      g = E.newDuel({ decks: [deck(m.you), deck(m.cpu)], seed: m.seed, first: m.first || 0, names: ['You', 'Computer'], askPos: true, standbyWin, drawWin, board: m.board || undefined });   // board: a preset position (the ?demo recordings)
+      setup = { format: fmt, level, decks: [deck(m.you), deck(m.cpu)], seed: m.seed, first: m.first || 0, board: m.board || null, standbyWin, drawWin, ...(YGO ? { engine: 'ygo' } : {}) };   // engine: which rules played it (a YGOPro duel replays only on YGOPro)
+      g.hooks = hooks;
+      // the opening hands were dealt before the hooks were attached: send them as draws
+      for (const p of [0, 1]) for (const c of g.p[p].hand) buf.unshift({ type: 'move', u: c.u, id: p === 0 ? cid(c) : null, from: 'deck', to: 'hand', owner: p, ctrl: p, reason: 'deal', zi: -1 });
+      post(); runComputer();
+    } else if (m.type === 'undo') {
+      if (!canUndo() || !g.prompt || g.prompt.p !== 0) return;
+      const target = marks.pop();
+      const hist = g.history.slice(0, target), pz = (g.pzs || []).slice(0, target);
+      const g2 = E.newDuel({ decks: setup.decks, seed: setup.seed, first: setup.first, names: ['You', 'Computer'], askPos: true, standbyWin: setup.standbyWin, drawWin: setup.drawWin, board: setup.board || undefined });
+      for (let i = 0; i < hist.length; i++) E.act(g2, hist[i], pz[i] || undefined);
+      g = g2; g.hooks = hooks; buf = []; logAt = g.log.length;
+      pending = pending.filter(x => x.at < target); reviewed = reviewed.filter(x => x.at < target);
+      undos++; setup.undos = undos;
+      self.postMessage({ type: 'update', events: [], view: view(), prompt: promptFor0(), over: null, log: ['You took back your last play.'], reset: true, undo: canUndo() });
+    } else if (m.type === 'step') {
+      if (!rp || !g) return;
+      for (let n = 0; n < (m.n || 1) && rp.i < rp.h.length && g.prompt; n++) { try { E.act(g, rp.h[rp.i], rp.pz[rp.i] || undefined); } catch (e) { self.postMessage({ type: 'error', message: 'replay stopped at move ' + rp.i + ': ' + e.message }); rp.i = rp.h.length; break; } rp.i++; if (!m.quiet) post(); }
+      if (m.quiet) post();
+    } else if (m.type === 'act') {
+      if (!g || !g.prompt || g.prompt.p !== 0) return;
+      // remember your choice for the review (free actions and responses with more than one option)
+      acts0++; if ((g.prompt.type === 'idle' || g.prompt.type === 'respond') && g.prompt.opts.length > 1) pending.push({ at: g.history.length, keys: m.keys, turn: g.turnNo, phase: g.phase, type: g.prompt.type });
+      if (!rp && (g.prompt.type === 'idle' || (g.prompt.type === 'respond' && m.keys[0] !== 'pass'))) marks.push(g.history.length);   // the start of a play, for undo
+      E.act(g, m.keys, m.pz || undefined); post(); runComputer();
+    } else if (m.type === 'hint') {
+      // the play Tournament would make here, and why it beats the next best. AI.best is the same decision path as the computer's own
+      // (must-do plays, the lookahead, the last checks; only slips and noise left out), so every rule the computer learns reaches the
+      // Hint too (Zack, 2026-11-30: "make sure the hint engine is being updated as the cpu gets smarter"; guard AI11)
+      if (!g || !g.prompt || g.prompt.p !== 0) return;
+      // tests can ask for a cheaper level (tools/test_worker.js quick mode); the game always uses Tournament
+      const b = AI.best(g, 0, m.level || 'tournament'), keys = b.keys, alt = b.scores && b.scores[1] ? b.scores[1].k : null;
+      const o = g.prompt.opts.find(x => x.key === keys[0]);
+      let why = []; try { if (alt) why = whyBetter(g, keys, alt); } catch (e) { /* no reason */ }
+      // the plan, not a menu (Zack, 2026-12-01: Tribute Summon Jinzo, "next best" Special Summon BLS, when you should do both): the
+      // play the computer would make right after this one, while it's still your move, shows as "Then"
+      let then = null; try { const hb = AI.lineState(g, 0, keys);
+        if (hb && hb.prompt && hb.prompt.p === 0 && hb.prompt.type === 'idle' && hb.tp === 0 && hb.winner == null) { const nk = AI.best(hb, 0, m.level || 'tournament').keys;
+          if (nk && !['pass', 'end', 'endbp'].includes(nk[0])) then = optWords(hb, nk);
+          // a Trap lock goes first so the next summons are safe from their Set Traps
+          const c0 = o && o.u != null && [...g.p[0].hand, ...g.p[0].m].find(c => c && c.u === o.u), tx = c0 ? String((E.data(c0) || {}).ps || (E.data(c0) || {}).tx || '') : '';
+          if (then && (o.kind === 'ns' || o.kind === 'sp') && /Trap Cards?,? (and their effects on the field,? )?cannot be activated/i.test(tx) && g.p[1].st.some(c => c && c.pos === 'set'))
+            why = [`do it first, so their Set Traps can't be used against your next plays`, ...why].slice(0, 3); } } catch (e) { /* no plan */ }
+      self.postMessage({ type: 'hint', keys, label: o ? o.label : '', words: optWords(g, keys), why, next: alt && !then ? optWords(g, alt) : null, then, u: o && o.u != null ? o.u : null });
+    } else if (m.type === 'report') {
+      if (!g || !setup) return;
+      const pr = g.prompt;
+      self.postMessage({ type: 'report', for: m.for || 'report', data: { ...setup, v: +V || 0, history: g.history, pzs: g.pzs || [], turn: g.turnNo, phase: g.phase, waiting: pr ? { p: pr.p, type: pr.type, text: pr.text || '' } : null, winner: g.winner, log: g.log.slice(-30) } });
+    } else if (m.type === 'giveup') {
+      if (g && g.winner == null) { g.winner = 1; g.why = 'You gave up.'; finishReview(); }
+    }
+  } catch (e) {
+    console.error(e);
+    self.postMessage({ type: 'error', message: String(e && e.message || e), stack: String(e && e.stack || '') });
+  }
+}

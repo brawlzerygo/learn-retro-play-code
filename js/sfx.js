@@ -1,0 +1,63 @@
+/* Learn Retro Play: sound effects. Original sounds in assets/sfx/<name>.mp3 (made for this game); until a file exists,
+ a short synthesized stand-in plays so every action still has a sound. */
+const NAMES = ['click', 'nav', 'hover', 'deal', 'draw', 'place', 'set', 'flip', 'summon', 'synchro', 'activate', 'chain', 'resolve', 'attack', 'hit', 'destroy', 'lp', 'heal', 'turn', 'phase', 'win', 'lose', 'shuffle', 'error', 'coin', 'clash', 'direct', 'trap', 'dice', 'wheel', 'pack'];
+let ctx = null, vol = 0.7, muted = false; const buf = {}, last = {};
+let out = null;   // every sound goes through one limiter, so sounds that land together (attack, clash, shatter, LP) never clip (Zack, 2026-11-30: "the battle sounds peaked")
+function ac() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 6; c.ratio.value = 12; c.attack.value = 0.002; c.release.value = 0.2; const m = ctx.createGain(); m.gain.value = 0.85; c.connect(m); m.connect(ctx.destination); out = c; } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+export function setVolume(v) { vol = v; }
+export function setMuted(m) { muted = m; }
+export function isMuted() { return muted; }
+// Tabletop set for the duel (Zack, 2026-11-24, picked from four styles: real card sounds with a light touch of magic; tools/make_sfx_samples.mjs, the t_ files);
+// the menu click, screen change and hover are Tabletop too (Zack picked the A options, 2026-11-24: t_click, t_nav, t_hover);
+// LP, phase, hits and the win/lose stingers keep the Broadcast b_ sounds. [file, playback rate, gain]
+const MAP = { click: ['t_click', 1, .8], nav: ['t_nav', 1, .7], hover: ['t_tick1', 1, .45], deal: ['t_draw', 1.1, .55], draw: ['t_draw', 1, .8], place: ['t_place', 1, .9], set: ['t_place', .92, .85], flip: ['b_flip', 1, .8],
+  summon: ['t_summon', 1, .9], synchro: ['t_summon', .88, 1], activate: ['t_activate', 1, .85], chain: ['t_activate', 1.08, .75], resolve: ['b_flip', 1.15, .5],
+  attack: ['t_attack', 1, .9], hit: ['b_hit', 1, .8], destroy: ['t_destroy', 1, .9], lp: ['b_lp', 1, .55], turn: ['t_turn', 1, .8], phase: ['b_phase', 1, .55], win: ['b_win', 1, .8], lose: ['b_lose', 1, .7], shuffle: ['t_draw', .85, .5], error: ['t_tick1', .6, .6] };
+// Sounds that match the moment (Zack, 2026-11-30: "the coin flip needs to sound like a coin, battling needs to sound like swords clanking...
+// the sfx need to be relevant to whats happening"; the knocking turn sound is gone): the v_ files from tools/make_sfx_v3.mjs
+Object.assign(MAP, { coin: ['v_coin', 1, .9], attack: ['v_attack', 1, .85], clash: ['v_clash', 1, .9], direct: ['v_direct', 1, .9], hit: ['v_direct', 1, .8], destroy: ['v_destroy', 1, .85],
+  activate: ['v_spell', 1, .8], trap: ['v_trap', 1, .9], chain: ['v_chain', 1, .85], synchro: ['v_synchro', 1, .9], lp: ['v_lp', 1, .5], heal: ['v_heal', 1, .7], shuffle: ['v_shuffle', 1, .7],
+  dice: ['v_dice', 1, .9], wheel: ['v_wheel', 1, .5], pack: ['v_pack', 1, .85], turn: ['v_turn', 1, .75], draw: ['v_draw', 1, .8], deal: ['v_draw', 1.1, .55], phase: ['v_phase', 1, .55] });   // draw B and phase A (Zack's picks, 2026-11-30)
+// The epic set (Zack, 2026-11-30: "this is a tcg with attacking, battle, monsters, warriors, dragons... we need more epic sounding sfx across
+// the board"): the e_ files from tools/make_sfx_v4.mjs, for every duel moment; the menus keep their clicks
+Object.assign(MAP, { draw: ['e_draw', 1, .7], deal: ['e_draw', 1.1, .5], place: ['e_place', 1, .6], set: ['e_set', 1, .75], flip: ['e_flip', 1, .7], summon: ['e_summon', 1, .9],
+  synchro: ['e_synchro', 1, 1], activate: ['e_spell', 1, .8], trap: ['e_trap', 1, .85], chain: ['e_chain', 1, .8], resolve: ['e_resolve', 1, .5], attack: ['e_attack', 1, .6],
+  clash: ['e_clash', 1, .7], direct: ['e_direct', 1, .7], hit: ['e_direct', 1, .6], destroy: ['e_destroy', 1, .75], lp: ['e_lp', 1, .5], heal: ['e_heal', 1, .7], turn: ['e_turn', 1, .8],
+  phase: ['e_phase', 1, .5], coin: ['e_coin', 1, .9], win: ['e_win', 1, .85], lose: ['e_lose', 1, .8], shuffle: ['e_shuffle', 1, .7], dice: ['e_dice', 1, .9], pack: ['e_pack', 1, .85] });
+// The clean set replaces the epic one (Zack, 2026-11-30: "stop with the 'epic' sounds they sound out of place. we need mechanical sensible
+// sfx, that represent what is happening on the field, not too overdone, not too flashy, but clean and sensible"): real card sounds for card
+// moves, a card snap with a short shimmer for summons, a whoosh then one clean hit for attacks (c_ files, tools/make_sfx_v5.mjs). Draw and
+// phase go back to his earlier picks (v_draw, v_phase). Attack is option A, blade slash (Zack, 2026-11-30: "I like A"; tools/make_sfx_attack.mjs).
+Object.assign(MAP, { draw: ['v_draw', 1, .8], deal: ['v_draw', 1.1, .55], phase: ['v_phase', 1, .55], place: ['c_place', 1, .7], set: ['c_set', 1, .7],
+  flip: ['c_flip', 1, .7], summon: ['c_summon', 1, .75], synchro: ['c_synchro', 1, .8], activate: ['c_spell', 1, .65], trap: ['c_trap', 1, .75],
+  chain: ['c_chain', 1, .7], resolve: ['c_resolve', 1, .4], attack: ['c_atk', 1, .6], clash: ['c_clash', 1, .75], direct: ['c_direct', 1, .8],
+  hit: ['c_direct', 1, .6], destroy: ['c_destroy', 1, .65], lp: ['c_lp', 1, .35], heal: ['c_heal', 1, .55], turn: ['c_turn', 1, .65],
+  coin: ['c_coin', 1, .85], win: ['c_win', 1, .75], lose: ['c_lose', 1, .7], shuffle: ['c_shuffle', 1, .65], dice: ['c_dice', 1, .8], pack: ['c_pack', 1, .75] });
+// bump when a sound file changes, so browsers don't keep playing a saved copy of the old one
+const SFX_V = 7;
+export async function load() {
+  const files = [...new Set(Object.values(MAP).map(m => m[0]))];
+  await Promise.all(files.map(async f => {
+    try { const r = await fetch(`assets/sfx/${f}.mp3?v=${SFX_V}`); if (!r.ok) return; buf[f] = await ac().decodeAudioData(await r.arrayBuffer()); } catch (e) { /* the synthesized stand-in plays */ }
+  }));
+}
+// synthesized stand-ins: [type, start freq, end freq, length, gain]
+const SYN = { click: ['square', 1900, 1500, .028, .12], nav: ['square', 1250, 950, .035, .14], hover: ['square', 2400, 2400, .012, .035], deal: ['noise', 0, 0, .06, .25], draw: ['noise', 0, 0, .09, .3],
+  place: ['noise', 0, 0, .12, .45], set: ['noise', 0, 0, .1, .35], flip: ['triangle', 500, 900, .1, .25], summon: ['sawtooth', 220, 660, .35, .22], synchro: ['sawtooth', 160, 990, .7, .26],
+  activate: ['square', 520, 880, .18, .14], chain: ['square', 660, 990, .2, .14], resolve: ['triangle', 880, 440, .18, .18], attack: ['sawtooth', 300, 90, .25, .25], hit: ['noise', 0, 0, .25, .55],
+  destroy: ['noise', 0, 0, .4, .5], lp: ['triangle', 600, 300, .25, .2], heal: ['sine', 500, 900, .3, .2], turn: ['sine', 440, 660, .35, .2], phase: ['sine', 660, 660, .12, .12],
+  win: ['triangle', 440, 1320, 1.0, .25], lose: ['sawtooth', 330, 110, 1.0, .2], shuffle: ['noise', 0, 0, .5, .2], error: ['square', 200, 160, .15, .12] };
+export function play(name, o = {}) {
+  if (self.__sfxLog) self.__sfxLog.push([name, Date.now(), o.gain || 1]);   // testing only: tools that lay the sounds onto a recorded clip
+  if (muted || vol <= 0) return;
+  const now = performance.now(); if (last[name] && now - last[name] < (o.gap || 45)) return; last[name] = now;
+  const c = ac(), g = c.createGain(); g.connect(out);
+  const mp = MAP[name]; if (mp && buf[mp[0]]) { const s = c.createBufferSource(); s.buffer = buf[mp[0]]; s.playbackRate.value = (o.rate || 1) * mp[1]; g.gain.value = vol * (o.gain || 1) * mp[2]; s.connect(g); s.start(); return; }
+  const [type, f0, f1, len, gain] = SYN[name] || SYN.click; const t = c.currentTime;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * vol * (o.gain || 1)), t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  if (type === 'noise') {
+    const n = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const s = c.createBufferSource(); s.buffer = n; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = name === 'hit' || name === 'destroy' ? 900 : 2600; s.connect(f); f.connect(g); s.start(t);
+  } else { const o2 = c.createOscillator(); o2.type = type; o2.frequency.setValueAtTime(f0, t); o2.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len); o2.connect(g); o2.start(t); o2.stop(t + len + .02); }
+}
+export function unlock() { ac(); }

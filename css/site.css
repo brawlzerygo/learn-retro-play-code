@@ -1,0 +1,738 @@
+/* The website's Rewind look in the game (Zack, 2026-11-29: "really like it"; mock-ups in mockups/rewind-ui/). Loaded last,
+   over game.css and mobile.css: same layout, the site's type (Space Grotesk, Space Mono), tape-player keys, panels with the
+   orange and amber lines, the stripes along the top and the site's daily monster backgrounds (js/bg-monsters.js). */
+#stage{--bg:#17120f;--acc:#ff5b1f;--acc-hi:#ff8a4f;--acc-lo:#c2410c;--ink:#f3ead9;--mute:#bcb0a0;--you:#ff5b1f;--opp:#6aa8e8;
+  --pnl:#221b16;--pnl-edge:#45372d;--disp:'Space Grotesk',sans-serif;--ui:'Space Mono',monospace;font-family:'Space Grotesk',sans-serif}
+#stage, #stage *{font-style:normal!important}
+#stage :is(.disp,.htitle,.ttl-word,.bmenu .mi,.vrow,.res-hero .disp,.banner .disp,.board .cell .v,.board .name input,.roster .lbl,.lp .n,.lp b,.water,.bug,.board .savebtn){font-family:'Space Grotesk',sans-serif!important;font-weight:700!important;letter-spacing:-.02em!important}
+#stage:not(.m) :is(.tg){letter-spacing:.1em}
+#stage :is(.cap,.ph,.key,.crumbs,.keybar,.board .cell .k,.ticker,.ttl-sub,.mi .soon,.tile .k,.sub,.chip){font-family:'Space Mono',monospace!important;text-transform:uppercase;letter-spacing:.1em!important}
+#stage :is(p,li,.legal,.vdesc,.desc,.inspect p,.dlg .sub,label,input,textarea){font-family:'Space Grotesk',sans-serif!important}
+/* the stripes from the site's header, across the top of every screen */
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:60;pointer-events:none;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+/* backgrounds: the dark deck, warm glows and the day's monsters (bg-monsters.js) */
+#stage .menubg{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.20),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.13),transparent 70%),#17120f!important;filter:none!important;transform:none!important;overflow:hidden}
+.rwm{position:absolute;top:110px;width:640px;aspect-ratio:1;overflow:hidden;transform:translateX(-50%);opacity:.22;mix-blend-mode:screen;filter:sepia(.4);
+  -webkit-mask-image:radial-gradient(circle closest-side,#000 28%,rgba(0,0,0,.75) 71%,transparent);mask-image:radial-gradient(circle closest-side,#000 28%,rgba(0,0,0,.75) 71%,transparent)}
+.rwm img{position:absolute;width:131.56%;left:-15.94%;top:-35%}
+.rwm0{left:17%}.rwm1{left:50%}.rwm2{left:83%}
+#stage.m .rwm{width:min(112%,52vh);left:50%}#stage.m .rwm0{top:7%}#stage.m .rwm1{top:auto;bottom:0}#stage.m .rwm2{display:none}
+#stage :is(.rays,.water,.dust,.lamp){display:none!important}
+/* home: no slanted slabs, a straight dark sheet with the tape stripe down its edge */
+#s-title .slab{clip-path:none!important;width:960px!important;left:0!important;background:linear-gradient(180deg,rgba(23,18,15,.92),rgba(23,18,15,.82))!important}
+#s-title .slab2{clip-path:none!important;left:960px!important;width:14px!important;background:linear-gradient(90deg,#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)!important}
+.bmenu .mi{color:rgba(243,234,217,.32)!important;text-transform:none!important}
+#stage:not(.m) .bmenu .mi{font-size:78px!important}
+#stage:not(.m) .bmenu .mi.on{font-size:78px!important;transform:none!important}   /* the selected item keeps its size and place; only the color and bar change (Zack, 2026-11-30) */
+.bmenu .mi.on{color:#f3ead9!important}
+.bmenu .mi.on::after{transform:none!important;width:18px!important;height:66px!important;border-radius:3px;background:linear-gradient(#ff5b1f 0 45%,#f59e0b 45% 75%,#f3ead9 75%)!important;box-shadow:none!important}
+.heroes .card{box-shadow:0 0 0 4px #f3ead9,0 40px 90px rgba(0,0,0,.85)!important}
+/* buttons: tape-player keys */
+#stage .gb{font-family:'Space Mono',monospace!important;font-weight:400!important;letter-spacing:.06em!important;color:#f3ead9}
+#stage:not(.m) .gb{font-size:19px!important}
+#stage .gb::before{transform:none!important;clip-path:none!important;border-radius:6px!important;background:#221b16!important;border:1px solid #4a3c31;box-shadow:0 5px 0 #0b0807!important}
+#stage .gb:hover::before{background:#2b221c!important;border-color:#8a7560;box-shadow:0 5px 0 #0b0807!important}
+#stage .gb:active{transform:translateY(3px)}
+#stage .gb.pri{color:#fff!important}
+#stage .gb.pri::before{background:#e8561c!important;border-color:#e8561c;box-shadow:0 5px 0 #7c2a08!important}
+#stage .gb.pri:hover::before{background:#f0642a!important}
+#stage .gb.on::before{background:#f3ead9!important;border-color:#f3ead9}
+#stage .gb.on{color:#17120f!important}
+#stage .gb .shine{display:none}
+#stage .key{border-radius:3px;background:rgba(0,0,0,.3);color:#f3ead9;box-shadow:none;font:700 13px 'Space Mono'}
+#stage .tg{transform:none!important;border-radius:3px!important;border:1px solid rgba(243,234,217,.25);background:transparent!important;color:#f3ead9}
+#stage .tg.hot{background:#e8561c!important;border-color:#e8561c;color:#fff!important}
+/* panels: the site's cards, a dark sheet with the orange and amber lines on top */
+#stage .pn::before{border-radius:6px!important;background:#221b16!important;box-shadow:inset 0 0 0 1px #45372d,0 24px 50px rgba(0,0,0,.5)!important;backdrop-filter:none!important}
+#stage .pn::after{inset:0 0 auto 0!important;width:auto!important;height:7px!important;border-radius:6px 6px 0 0;opacity:1!important;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 4px,#f59e0b 4px 7px)!important}
+#stage .ph{color:#f59e0b!important;border-bottom-color:#45372d!important}
+#stage .ph::before{transform:none!important;border-radius:2px;background:linear-gradient(#ff5b1f 0 50%,#f59e0b 50%)!important}
+#stage .vrow{text-transform:none!important}
+#stage:not(.m) .vrow{font-size:36px!important}
+#stage .vrow.on{background:#f3ead9!important;color:#17120f!important}
+#stage .vrow .blocks i{transform:none!important;border-radius:2px}
+#stage .vdesc{border-left:0!important;border-radius:6px;background:#221b16!important;box-shadow:inset 0 0 0 1px #45372d}
+/* phone home: the menu as tape keys */
+#stage.m #mainMenu .mi{font-family:'Space Mono',monospace!important;font-weight:700!important;font-size:18px!important;letter-spacing:.06em!important;color:#f3ead9!important}
+#stage.m #mainMenu .mi::before{transform:none!important;border-radius:6px!important;background:#221b16!important;border:1px solid #4a3c31;box-shadow:0 5px 0 #0b0807!important}
+#stage.m #mainMenu .mi[data-go=mode]{font-size:24px!important;color:#fff!important}
+#stage.m #mainMenu .mi[data-go=mode]::before{background:#e8561c!important;border-color:#e8561c;box-shadow:0 5px 0 #7c2a08!important}
+#stage.m #mainMenu .mi.lock{color:rgba(243,234,217,.45)!important}
+#stage.m #mainMenu .mi .soon{position:absolute;top:5px;right:7px;font-family:'Space Mono',monospace!important;font-weight:700;font-size:7.5px!important;letter-spacing:.08em!important;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(245,158,11,.16);color:#f59e0b!important;white-space:nowrap}   /* a small corner badge, so the label stays centred (Zack, 2026-11-29) */
+#stage.m .heroes .card,#stage.m .mhero .card{box-shadow:0 0 0 3px #f3ead9,0 20px 40px rgba(0,0,0,.8)!important}
+/* deck builder top bar (Zack, 2026-11-29: "this nav bar needs to be entirely clean and comfortable"): one calm row, small
+   labels on one line, modest numbers, and Save as a key the size of the others, in orange */
+#stage:not(.m) .board{height:112px;align-items:center;padding-left:200px;background:#17120f;border-bottom:0;box-shadow:inset 0 -6px 0 transparent}
+#stage:not(.m) .board::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(#ff5b1f 0 2px,transparent 2px 3px,#f59e0b 3px 6px)}
+#stage:not(.m) .board .cell{padding:0 22px;height:64px;justify-content:center;gap:6px;border-right:1px solid #2e251f}
+#stage:not(.m) .board .cell .k{font:400 12px 'Space Mono',monospace!important;letter-spacing:.12em!important;color:#f59e0b;white-space:nowrap}
+#stage:not(.m) .board .cell .v{font:700 32px/1 'Space Grotesk',sans-serif!important;letter-spacing:-.01em!important;white-space:nowrap}
+#stage:not(.m) .board .cell.name{min-width:340px}
+#stage:not(.m) .board .name input{font:700 30px/1.1 'Space Grotesk',sans-serif!important;letter-spacing:-.01em!important;text-transform:none;width:100%;max-width:520px}
+#stage:not(.m) .board .act{gap:8px;padding:0 14px}
+#stage:not(.m) .board .act .gb{height:44px;font-size:15px!important;padding:0 14px}
+#stage .board .savebtn{align-self:center;height:44px;margin:0 24px 0 4px;padding:0 26px;border-radius:6px;border:1px solid #e8561c;background:#e8561c;color:#fff;
+  font:400 15px 'Space Mono',monospace!important;letter-spacing:.08em!important;text-transform:uppercase;box-shadow:0 4px 0 #7c2a08}
+#stage .board .savebtn:hover{background:#f0642a}
+#stage .board .savebtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7c2a08}
+#stage.m .board .savebtn{height:36px;padding:0 16px;font-size:13px!important;margin:0}
+#stage.m .board .cell .k{font-family:'Space Mono',monospace!important;letter-spacing:.1em!important}
+#stage.m .board .name input{font-family:'Space Grotesk',sans-serif!important;font-weight:700;text-transform:none}
+#stage.m .board .cell .v{font-family:'Space Grotesk',sans-serif!important;font-weight:700}
+/* phone deck builder tabs as keys (the last slanted bits) */
+#stage.m .mbtabs button{transform:none!important;border-radius:6px!important;background:#221b16!important;border:1px solid #4a3c31!important;box-shadow:0 4px 0 #0b0807;color:#f3ead9!important;font:400 13px 'Space Mono',monospace!important;letter-spacing:.06em!important}
+#stage.m .mbtabs button.on{background:#f3ead9!important;border-color:#f3ead9!important;color:#17120f!important;transform:translateY(2px)!important;box-shadow:0 1px 0 #0b0807}
+#stage.m .mbtabs button span,#stage.m .mbtabs button *{transform:none!important}
+/* deck builder: the deck panel's headings and the status line in the site's type */
+#stage .roster .lbl{font:700 34px/1 'Space Grotesk',sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:#f3ead9!important}
+#stage .roster .stat{font:400 13px 'Space Mono',monospace!important;letter-spacing:.06em!important;text-transform:uppercase}
+#stage .roster .extra .xl{font:400 12px 'Space Mono',monospace!important;letter-spacing:.12em!important;color:#f59e0b!important;white-space:nowrap}
+#stage .roster .dropme b{font:700 30px 'Space Grotesk',sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important}
+#stage .bstat{font:700 17px 'Space Mono',monospace!important;letter-spacing:.04em!important}
+#stage .bstat i{color:rgba(243,234,217,.45)}
+#stage .keybar{font-family:'Space Mono',monospace!important;font-weight:400!important;font-size:14px!important;letter-spacing:.06em!important}
+#stage.m .roster .lbl{font-size:22px!important}
+#stage.m .roster .dropme b{font-size:22px!important}
+#stage.m .bstat{font-size:13px!important}
+/* table picker ("Choose your table") in the site look (Zack, 2026-11-29) */
+#stage .bpick{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.20),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.13),transparent 70%),#17120f}
+#stage .bpick::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:2;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+#stage .bptitle{font:700 64px/1 'Space Grotesk',sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:#f3ead9}
+#stage .bptitle small{font:400 20px 'Space Grotesk',sans-serif!important;color:#bcb0a0;margin-top:10px}
+#stage .bpimg{outline:1px solid #45372d;border-radius:6px;overflow:hidden}
+#stage .bptag{border-radius:4px;font:400 14px 'Space Mono',monospace!important;letter-spacing:.1em!important;color:#f3ead9;background:rgba(23,18,15,.85);border:1px solid #4a3c31}
+#stage .bpnm{font:700 54px/1 'Space Grotesk',sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:#f3ead9}
+#stage .bpds{font-family:'Space Grotesk',sans-serif!important;color:#e6dccd}
+#stage .bpuse{transform:none!important;height:56px;padding:0 30px;border-radius:6px;border:1px solid #e8561c;background:#e8561c;color:#fff;box-shadow:0 5px 0 #7c2a08;
+  font:400 18px 'Space Mono',monospace!important;letter-spacing:.08em!important;text-transform:uppercase}
+#stage .bpuse span{transform:none!important}
+#stage .bpuse:hover{filter:none;background:#f0642a;transform:none!important}
+#stage .bpuse:active{transform:translateY(3px)!important;box-shadow:0 2px 0 #7c2a08}
+#stage .bpuse.inuse{background:#f3ead9;border-color:#f3ead9;color:#17120f;box-shadow:0 2px 0 #0b0807;transform:translateY(3px)!important}
+#stage .bplbl{font:400 15px 'Space Mono',monospace!important;letter-spacing:.1em!important;color:#f59e0b}
+#stage .bpt{outline:1px solid #45372d;border-radius:5px;overflow:hidden}
+#stage .bpt.on{outline:3px solid #ff5b1f;box-shadow:none}
+#stage .bpt b{font:700 18px 'Space Grotesk',sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#f3ead9}
+#stage .bpt .ck{background:#ff5b1f}
+#stage .bpt .ck svg{stroke:#fff}
+#stage .bpkeys{background:#17120f;border-top:0;box-shadow:inset 0 3px 0 #2e251f;font:400 14px 'Space Mono',monospace!important;letter-spacing:.06em!important;color:#bcb0a0}
+#stage .bpkeys kbd{border-radius:4px;background:#221b16;border:1px solid #4a3c31;box-shadow:0 2px 0 #0b0807;font:400 13px 'Space Mono',monospace!important;color:#f3ead9}
+#stage.m .bptitle{font-size:32px!important}
+#stage.m .bptitle small{font-size:14px!important}
+#stage.m .bpnm{font-size:30px!important}
+#stage.m .bpt b{font-size:13px!important}
+#stage.m .bpuse{height:52px;justify-content:center;font-size:16px!important}
+#stage.m .bplbl{font-size:12px!important}
+/* Settings: the Table row's Change button and preview, as keys */
+#stage .bchg{transform:none!important;border-radius:6px;background:#e8561c;color:#fff;box-shadow:0 4px 0 #7c2a08;font:400 15px 'Space Mono',monospace!important;letter-spacing:.08em!important;text-transform:uppercase}
+#stage .bchg *{transform:none!important}
+#stage .vrow:hover .bchg,#stage .vrow.on .bchg{box-shadow:0 4px 0 #7c2a08,0 0 0 2px #17120f}
+#stage.m .bchg{font-size:13px!important}
+#stage .vrow .bthumb{outline:1px solid #4a3c31;border-radius:5px}
+#stage .vrow .bthumb:hover{outline-color:#ff5b1f;transform:scale(1.04)!important}
+#stage .vrow .bthumb b{font:400 12px 'Space Mono',monospace!important;letter-spacing:.06em!important}
+/* What's new */
+#stage .rnhead b{font:700 24px 'Space Grotesk',sans-serif!important;letter-spacing:-.01em!important;color:#ff7a3d}
+#stage .rnhead i{font-family:'Space Mono',monospace;border-radius:4px}
+/* Tiles (Zack, 2026-11-29: option C, "art and plate"; mock-ups in mockups/mode-tiles/): every art tile (Duel modes, format pick,
+   Draft pools, Random and Jank themes) shows its art full size under the site's orange and amber lines, a cream name plate,
+   the blurb under it, and its number or tag as a key in the corner */
+#stage .fmt{border-radius:8px!important;clip-path:none!important;background:#221b16!important;opacity:1;filter:none;transform:none}
+#stage .fmt::after,#stage .fmt.sel::after{content:""!important;inset:0 0 auto 0!important;height:7px!important;clip-path:none!important;border-radius:8px 8px 0 0!important;box-shadow:none!important;filter:none!important;
+  background:linear-gradient(#ff5b1f 0 3px,transparent 3px 4px,#f59e0b 4px 7px)!important;opacity:1!important;z-index:3!important}
+#stage .fmt::before{background:linear-gradient(180deg,transparent 35%,rgba(23,18,15,.92) 80%)!important}
+#stage .fmt .art{top:7px!important}
+#stage .fmt.sel,#stage .fmt:not(.lock):hover{box-shadow:0 0 0 3px #ff5b1f,0 20px 50px rgba(0,0,0,.55)!important}
+#stage .fmt.sel{transform:translateY(-6px)!important}
+#stage .fmt h3{display:inline-block;background:#f3ead9;color:#17120f!important;border-radius:5px;padding:.12em .32em .16em;box-shadow:0 5px 0 #0b0807;
+  font-family:'Space Grotesk',sans-serif!important;font-weight:700!important;letter-spacing:-.02em!important;text-transform:none!important;line-height:1.05!important}
+#stage .fmt p{color:#e6dccd!important}
+#stage .fmt .tg,#stage .fmt .tg.hot,#stage .fmt .tg:not(.hot){transform:none!important;border-radius:5px!important;background:#221b16!important;border:1px solid #4a3c31;box-shadow:0 4px 0 #0b0807;color:#f3ead9!important;
+  font:400 13px 'Space Mono',monospace!important;letter-spacing:.08em!important;padding:6px 10px!important}
+#stage .fmt.lock{opacity:1!important;filter:none!important}
+#stage .fmt.lock .art{filter:grayscale(.85) brightness(.55)}
+#stage .fmt.lock h3{background:#a89c8d}
+#stage .fmt.lock::after{background:linear-gradient(#6b5d50 0 3px,transparent 3px 4px,#4a3c31 4px 7px)!important}
+/* plate sizes per screen (the old big titles become a plate of about half the size) */
+#stage:not(.m) .fmt h3{font-size:56px!important}
+#stage:not(.m) .moderow .fmt h3{font-size:38px!important}
+#stage:not(.m) .draft .drow .fmt h3{font-size:44px!important}
+#stage:not(.m) .draft .dgrp .drow .fmt h3{font-size:28px!important}
+#stage:not(.m) .draft .rndrow .fmt h3{font-size:28px!important}
+#stage:not(.m) .draft .tscroll .rndrow .fmt h3{font-size:24px!important}
+#stage:not(.m) .fmt p{margin-top:14px!important}
+#stage.m .fmt h3{font-size:28px!important}
+#stage.m .moderow .fmt h3{font-size:22px!important}
+#stage.m .draft .drow .fmt h3{font-size:22px!important}
+#stage.m .draft .rndrow .fmt h3,#stage.m .draft .tscroll .rndrow .fmt h3{font-size:17px!important}
+#stage.m .fmt p{margin-top:8px!important}
+#stage.m .fmt .tg{font-size:10px!important;padding:4px 7px!important}
+/* bigger monsters (Zack, 2026-11-29: "make them bigger so they take up most of the screen like they are on the hub") */
+#stage:not(.m) .rwm{width:1060px;top:10px;opacity:.24}
+#stage:not(.m) .rwm0{left:14%}#stage:not(.m) .rwm1{left:50%}#stage:not(.m) .rwm2{left:86%}
+#stage.m .rwm{width:150%;left:50%;opacity:.24}
+#stage.m .rwm0{top:0}#stage.m .rwm1{top:auto;bottom:-10%}
+/* side by side (Zack, 2026-11-29: "too meshed together... next to each other and blend much better"): each monster gets its
+   own third of the screen at full height (phones: its own half), its art window cropped to fill it, edges faded into the next */
+#stage .rwm{top:0!important;bottom:0;height:100%;aspect-ratio:auto!important;transform:none!important;opacity:.26;
+  -webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 46%,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 52% at 50% 46%,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%)}
+#stage .rwm img{height:185%;width:auto;left:50%;top:-34%;transform:translateX(-50%)}
+#stage:not(.m) .rwm{width:33.4%!important}
+#stage:not(.m) .rwm0{left:0!important}#stage:not(.m) .rwm1{left:33.3%!important}#stage:not(.m) .rwm2{left:66.6%!important;display:block}
+#stage.m .rwm{width:100%!important;left:0!important;height:50%}
+#stage.m .rwm0{top:0!important}#stage.m .rwm1{top:50%!important;bottom:auto}#stage.m .rwm2{display:none}
+/* no ovals (Zack, 2026-11-29: "still looks awkward. maybe its the ovals"): each monster is a full-height column that fades
+   only at its sides and toward the bottom, the columns overlapping a little so the three read as one wide strip */
+#stage .rwm{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 96%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(180deg,#000 0,#000 50%,transparent 96%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;opacity:.28}
+#stage:not(.m) .rwm{width:40%!important}
+#stage:not(.m) .rwm0{left:-4%!important}#stage:not(.m) .rwm1{left:30%!important}#stage:not(.m) .rwm2{left:64%!important}
+#stage.m .rwm{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);height:56%}
+#stage.m .rwm1{top:44%!important}
+/* a bit darker, more subtle (Zack, 2026-11-29) */
+#stage .rwm{opacity:.17!important}
+#stage .menubg{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.13),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.08),transparent 70%),#130f0c!important}
+#stage .bpick{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.13),transparent 70%),#130f0c}
+/* a bit darker again (Zack, 2026-11-29) */
+#stage .rwm{opacity:.12!important}
+#stage .menubg{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.09),transparent 70%),radial-gradient(800px 520px at 5% 85%,rgba(160,120,80,.05),transparent 70%),#100c0a!important}
+#stage .bpick{background:radial-gradient(900px 560px at 85% 8%,rgba(226,96,42,.09),transparent 70%),#100c0a}
+
+/* an info icon with a tooltip beside a setting's name (Link my duels: what the data is for; Zack, 2026-11-29) */
+#stage .vrow .vtip{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;margin-left:12px;border-radius:50%;border:2px solid currentColor;font:700 17px/1 'Space Mono',monospace;vertical-align:middle;cursor:pointer}
+#stage .vrow .vtip:focus{outline:none}
+#stage .vrow .vtipbox{position:absolute;left:-12px;bottom:100%;width:560px;padding:14px 16px;margin-bottom:12px;border-radius:6px;background:#17120f;color:#f3ead9;border:1px solid #4a3c31;box-shadow:0 5px 0 #0b0807;font:400 22px/1.45 'Space Grotesk',sans-serif;letter-spacing:0;text-align:left;white-space:normal;cursor:default;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:20}
+#stage .vrow .vtipbox::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px}   /* a bridge, so the pointer can reach the link */
+#stage .vrow .vtip.open .vtipbox{opacity:1;visibility:visible}   /* opens on click only */
+#stage .vtipbox a,#stage #setDesc a{color:#ff7a45;text-decoration:underline;text-underline-offset:3px}
+#stage.m .vrow .vtip{width:20px;height:20px;font-size:12px;margin-left:8px}
+#stage.m .vrow.on,#stage.m .vrow{position:relative}#stage.m .vrow .vtip{position:static}#stage.m .vrow .vtipbox{left:8px;right:8px;width:auto;font-size:14px;padding:10px 12px;margin-bottom:6px}   /* phones: the tooltip spans the row so it never runs off screen */
+
+/* The title logo follows the website's logo rule (Zack, 2026-11-29, build/rewind/rewind.css): LEARNRETRO in capitals, Space Grotesk
+   700 at .008em, RETRO in #ff5b1f; the mark is 1.02em of the wordmark, .26em before the L, centred on the capitals. --w is the
+   wordmark size; PLAY lines up under the L. */
+#stage #s-title .ttl-logo{--w:66px;gap:0}
+#stage.m #s-title .ttl-logo{--w:30px}
+#stage #s-title .ttl-word{display:flex;align-items:center;font-size:var(--w)!important;line-height:1!important;text-transform:uppercase;letter-spacing:.008em!important}
+#stage #s-title .ttl-word span{color:#ff5b1f}
+#stage #s-title .ttl-word img{width:1.02em!important;height:1.02em!important;margin-right:.26em;flex:none}
+#stage #s-title .ttl-sub{margin-left:calc(var(--w) * 1.28)}
+
+/* Straight shapes everywhere, like the website's keys and panels (Zack, 2026-11-29: "some of the game ui and text still matches our
+   old branding"): the old broadcast look slanted plates, buttons, tabs, badges and bars with skewX. */
+#stage :is(.gb .shine,.tg,.vrow .blocks i,.ct,.gyv .gytabs button,.dprog i,.lp .bar i,.bar2,.vrow .bthumb,.bchg,.bpuse,.bpuse span){transform:none!important}
+#stage .gb::before,#stage .ph::before,#stage .bmenu .mi::after,#stage .bmenu .mi.on::after,#stage .dial::before,#stage .turnm::before,#stage .prompt::before,#stage .toast::before{transform:none!important}
+#stage .vrow .bthumb:hover{transform:scale(1.05)!important}
+#stage .bpuse:hover{transform:scale(1.03)!important}
+#stage .bpuse.inuse:hover{transform:none!important}
+#stage.m :is(.mbtabs button,.a2hs svg){transform:none!important}
+#stage.m #mainMenu .mi::before,#stage.m .a2hs::before{transform:none!important}
+/* seven settings fit above the description box on web (Undo and Link my duels added, 2026-11-29) */
+#stage:not(.m) #setList .vrow{height:80px}
+
+/* the card menu fits whole attack labels in the website type ("Attack Goblin Attack Force") */
+#stage:not(.m) .amenu,#stage:not(.m) .amenu.respond{width:max-content!important;min-width:360px;max-width:680px}   /* every menu grows to its longest label (attack targets, effects) */
+
+/* Booster boxes and packs keep their silver foil design (Zack, 2026-11-29: "what happened to the silver packs and their layout? i liked
+   those"); only the brand is new: LEARNRETRO with the new LR mark (the website's logo rule), and the round sticker carries the new logo. */
+#stage .cf-logo{display:flex;align-items:center;justify-content:center;gap:0;letter-spacing:.008em!important}
+#stage .cfb .cf-logo{justify-content:flex-start}
+#stage .cf-mark{width:1.02em;height:1.02em;flex:none;margin-right:.26em}
+#stage .cfb .bx-top b{display:flex;align-items:center;gap:0;letter-spacing:.008em}
+#stage .cf-seal{font-size:0}   /* the holo ring stays; the new logo sits inside it */
+#stage .cf-seal::after{content:"";position:absolute;inset:4px;border-radius:50%;background:url(../assets/icon-d4-180.png) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#stage .cfb .cf-logo .cf-mark{content:url(../assets/icon-d4-180.png);border-radius:22%}   /* on the orange band, the mark on its dark tile */
+/* the work-in-progress note on phones (Zack, 2026-11-29: "work in progress text centered on the top, and wording underneath it") */
+#stage.m .wip{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 40px 12px;border-radius:8px;background:#17120f;border:1px solid #4a3c31;box-shadow:0 5px 0 #0b0807}
+#stage.m .wip b{margin:0;font:700 11px 'Space Mono',monospace;letter-spacing:.1em;padding:3px 10px;border-radius:4px;background:#e8561c;color:#fff}
+#stage.m .wip span{font:400 13.5px/1.4 'Space Grotesk',sans-serif;color:#f3ead9}
+#stage.m .wip .wlong{display:inline}#stage.m .wip .wshort{display:none}
+#stage.m .wip a{color:#ff7a45}
+#stage.m .wipx{position:absolute;top:7px;right:7px;width:28px;height:28px;background:rgba(243,234,217,.08)}
+/* "Add to home screen" on phones: plain sentence case at a comfortable size (Zack, 2026-11-29: "looks really big and not comfortable") */
+#stage.m .a2hs span{font:700 15px/1.2 'Space Grotesk',sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:#f3ead9}
+#stage.m .a2hs small{font:400 11px/1.3 'Space Mono',monospace!important;letter-spacing:.04em!important;text-transform:none!important;color:#a89c8d;margin-top:2px}
+#stage.m .a2hs svg{width:30px;height:30px;padding:5px}
+
+/* ===== Phone home, option A (Zack, 2026-11-29: "i love A"; mock-ups in mockups/mobile-home/) =====
+   Logo, a Duel hero on today's monster art with Play now, a Continue row (your last setup, one tap), a 2x2 grid with icons,
+   the Add to home screen row, and the work-in-progress note as a slim strip in the space above the bottom bar. No cards. */
+#stage:not(.m) .mhero,#stage:not(.m) .mcont,#stage:not(.m) .mic,#stage:not(.m) .wip .wabbr{display:none!important}
+#stage.m .wip .wfull{display:none}
+#stage.m #s-title .heroes,#stage.m #s-title #mainMenu .mi[data-go=mode]{display:none!important}
+#stage.m #s-title .mhero{order:2;position:relative;flex:none;height:clamp(220px,36vh,310px);margin:12px 0 0;border-radius:12px;overflow:hidden;border:1px solid #4a3c31;background:#221b16}
+#stage.m #s-title .mhero .art{position:absolute;inset:0;background:center 28%/cover}
+#stage.m #s-title .mhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,18,15,.05) 30%,rgba(23,18,15,.95) 88%)}
+#stage.m #s-title .mhero .in{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
+#stage.m #s-title .mhero .t{font:700 32px/1 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#f3ead9}
+#stage.m #s-title .mhero .s{font:400 13px 'Space Grotesk',sans-serif;color:#d6cbbb;margin:5px 0 12px}
+#stage.m #s-title .mplay{display:block;width:100%;height:56px;border:0;border-radius:8px;background:#e8561c;color:#fff;box-shadow:0 6px 0 #7c2a08;font:700 18px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#stage.m #s-title .mplay:active{transform:translateY(3px);box-shadow:0 3px 0 #7c2a08}
+#stage.m #s-title .mcont{order:2;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:9px 10px;border-radius:8px;background:#221b16;border:1px solid #4a3c31;color:#f3ead9;text-align:left;cursor:pointer}
+#stage.m #s-title .mcont[hidden]{display:none}
+#stage.m #s-title .mcont .th{width:42px;height:42px;flex:none;border-radius:6px;background:center 28%/cover #17120f}
+#stage.m #s-title .mcont .tx{flex:1;min-width:0}
+#stage.m #s-title .mcont b{display:block;font:700 14px 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.m #s-title .mcont i{display:block;font:400 10.5px 'Space Mono',monospace;font-style:normal;color:#a89c8d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.m #s-title .mcont .rm{flex:none;font:700 10.5px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 9px;border-radius:5px;background:#e8561c;color:#fff}
+#stage.m #s-title #mainMenu{order:3;margin-top:14px;gap:12px!important}
+#stage.m #mainMenu .mi{justify-content:flex-start!important;padding:0 14px!important;height:60px!important;gap:10px!important;font-size:15px!important}
+#stage.m #mainMenu .mic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#stage.m #s-title .a2hs{order:3;height:auto!important;min-height:56px;margin-top:14px!important;padding:10px 12px!important;border:1px dashed rgba(255,91,31,.6)!important;border-radius:8px!important;background:rgba(255,91,31,.06)!important}
+#stage.m #s-title .a2hs::before{display:none!important}
+#stage.m #s-title .a2hs svg{border-radius:6px!important;background:#e8561c!important;stroke:#fff!important}
+#stage.m #s-title .a2hs span{flex:1;text-align:left}
+/* the work-in-progress note: one slim line in the space above the bottom bar; closing it leaves the space empty */
+#stage.m .wip{flex-direction:row!important;align-items:center!important;text-align:left!important;gap:8px!important;left:16px;right:16px;bottom:calc(var(--sab) + 70px);padding:7px 38px 7px 8px!important;border-radius:6px!important;background:#221b16!important;box-shadow:0 4px 14px rgba(0,0,0,.45)!important}
+#stage.m .wip b{flex:none;font-size:9.5px!important;padding:3px 7px!important}
+#stage.m .wip span{font-size:12px!important;line-height:1.3!important}
+#stage.m .wip .wlong{display:none!important}#stage.m .wip .wshort{display:inline!important}
+#stage.m .wipx{top:50%!important;transform:translateY(-50%);width:24px!important;height:24px!important}
+#stage.m #s-title{padding-bottom:calc(var(--sab) + 124px)!important}
+#stage.m #s-title .ttl-logo{--w:22px!important;margin-top:4px}
+#stage.m #s-title .ttl-sub{display:none!important}
+#stage.m #s-title .mhero{height:clamp(200px,31vh,300px)!important;margin-top:10px!important}
+#stage.m #s-title .mcont,#stage.m #s-title .mhero,#stage.m #s-title .a2hs{position:relative;z-index:2}
+/* phones: Back is a compact arrow key on every screen, so it never runs into a heading (Zack, 2026-11-29: "the back button on deck
+   selector in duel is overlapping the your deck text and deck selection options"); headings beside it start after it */
+#stage.m:not(.ml) .gback{width:44px!important;height:44px!important;padding:0!important;justify-content:center;font-size:0!important;gap:0!important}
+#stage.m:not(.ml) .gback svg{width:20px;height:20px;margin:0}
+#stage.m:not(.ml) #s-deck .htitle{padding-left:68px!important}
+/* the computer level picked: the website's orange, not the old blue */
+#stage.m .mdfoot .lvls button{border-radius:6px;background:#221b16;border:1px solid #4a3c31;color:#f3ead9;font-family:'Space Mono',monospace}
+#stage.m .mdfoot .lvls button.on{background:#e8561c;border-color:#e8561c;color:#fff}
+#stage.m[data-scr=deck] .gbackbar{display:none!important}   /* the heading sits beside Back here, so no dark band over it */
+#stage.m #s-deck .keybar .sp{display:none!important}#stage.m #s-deck #duelGo{width:100%;flex:1 1 100%}   /* phones: Duel spans the bottom, centred (Zack, 2026-11-29) */
+
+/* the deck picked popup: a check, Your deck / Opponent's deck, and the name (Zack, 2026-11-29) */
+#stage .pickpop{position:absolute;left:50%;top:calc(var(--sat,0px) + 90px);transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:10px;background:#17120f;border:1px solid #4a3c31;box-shadow:0 6px 0 #0b0807,0 18px 40px rgba(0,0,0,.6);animation:ppIn .22s cubic-bezier(.2,.8,.2,1) both;pointer-events:none;max-width:90%}
+#stage .pickpop .ck{width:34px;height:34px;flex:none;border-radius:50%;background:#e8561c;display:grid;place-items:center}
+#stage .pickpop.opp .ck{background:#6aa8e8}
+#stage .pickpop .ck svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#stage .pickpop i{display:block;font:700 11px 'Space Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#ff7a45}
+#stage .pickpop.opp i{color:#8fc1f0}
+#stage .pickpop b{display:block;font:700 19px 'Space Grotesk',sans-serif;color:#f3ead9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage:not(.m) .pickpop{top:120px;padding:16px 26px 16px 16px}#stage:not(.m) .pickpop b{font-size:26px}#stage:not(.m) .pickpop i{font-size:13px}#stage:not(.m) .pickpop .ck{width:44px;height:44px}
+#stage .pickpop.out{opacity:0;transform:translateX(-50%) translateY(-8px);transition:opacity .35s,transform .35s}
+@keyframes ppIn{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+#stage .pickpop i{white-space:nowrap}
+/* phones: a smaller Back key (Zack, 2026-11-29: "back button in the mode screens needs to be smaller"); the tap area stays 44px */
+#stage.m:not(.ml) .gback{width:36px!important;height:36px!important;border-radius:6px!important;box-shadow:0 3px 0 #0b0807!important;top:calc(var(--sat) + 8px)!important;left:14px!important}
+#stage.m:not(.ml) .gback svg{width:16px;height:16px}
+#stage.m:not(.ml) .gback::after{content:"";position:absolute;inset:-4px}
+#stage.m:not(.ml) #s-deck .htitle{padding-left:62px!important}
+/* phones: Back says "Back" again, as a short key (Zack, 2026-11-29: "it should be longer and say 'back'") */
+#stage.m:not(.ml) .gback{width:auto!important;height:36px!important;padding:0 12px 0 9px!important;gap:6px!important;font:700 12.5px 'Space Mono',monospace!important;letter-spacing:.08em!important;text-transform:uppercase}
+#stage.m:not(.ml) .gback svg{width:15px;height:15px}
+/* the deck screen: the heading starts after the Back key, and the Your deck / Opponent tabs sit clear below it */
+#stage.m:not(.ml) #s-deck .htitle{padding-left:112px!important;padding-top:calc(var(--sat) + 9px)!important;font-size:26px!important;min-height:calc(var(--sat) + 52px)}
+#stage.m:not(.ml) #s-deck .mbtabs,#stage.m:not(.ml) #s-deck #mdTabs{margin-top:8px!important}
+/* phones: the Back key sits with equal space above (under the stripes) and below it (Zack, 2026-11-29) */
+#stage.m:not(.ml) .gback{top:calc(var(--sat) + 16px)!important}
+#stage.m:not(.ml) #s-deck .htitle{padding-top:calc(var(--sat) + 17px)!important;min-height:calc(var(--sat) + 68px)}
+#stage.m:not(.ml) #s-mode .htitle,#stage.m:not(.ml) #s-format .htitle{padding-top:calc(var(--sat) + 68px)!important}
+#stage.m:not(.ml) #s-deck .htitle{min-height:calc(var(--sat) + 56px)!important;padding-bottom:0!important}#stage.m:not(.ml) #s-deck .mbtabs,#stage.m:not(.ml) #s-deck #mdTabs{margin-top:0!important}
+#stage.m:not(.ml) #s-deck .htitle{min-height:calc(var(--sat) + 69px)!important}
+#stage .pickpop.cleared .ck{background:#4a3c31}#stage .pickpop.cleared i{color:#a89c8d}#stage .pickpop.cleared b{color:#a89c8d;text-decoration:line-through;text-decoration-thickness:2px}
+/* phones: the desktop key-hint bar draws no shade (on scrolling screens it rode up into the mode tiles and darkened half of one:
+   Zack, 2026-11-29, "the mokey mokey image is half dark half light") */
+#stage.m .keybar{background:none!important;box-shadow:none!important}
+#stage.m #s-mode .keybar,#stage.m #s-format .keybar{display:none!important}
+/* phones: headings on the screens below Back start clear of it, with the same gap as the deck screen (Draft, Sealed, Random, ...) */
+#stage.m:not(.ml):has(#gBack.on) .screen.on:not(#s-deck) > .htitle{padding-top:calc(var(--sat) + 68px)!important}
+#stage,#stage.m .screen{background-color:#100c0a!important}   /* the page below the first screen matches the menus background, so no line where it ends */
+
+/* phones: screen titles share the top line with Back, to keep dead space down (Zack, 2026-11-29: "put the mode header on the same line as the back button. its all dead space up there") */
+#stage.m:not(.ml):has(#gBack.on) .screen.on:not(#s-deck) > .htitle{padding:calc(var(--sat) + 19px) 16px 10px 98px!important;font-size:24px!important;line-height:1.05!important;min-height:calc(var(--sat) + 56px);position:relative;z-index:41}
+#stage.m:not(.ml) .gbackbar{display:none!important}   /* titles share the Back line, so no dark band over them */
+/* phones: a smaller Back key to sit with the titles beside it (Zack, 2026-11-29: "back button seems too big in comparison now") */
+#stage.m:not(.ml) .gback{height:32px!important;padding:0 10px 0 7px!important;gap:4px!important;font-size:11px!important;border-radius:5px!important;top:calc(var(--sat) + 16px)!important}
+#stage.m:not(.ml) .gback svg{width:13px;height:13px}
+#stage.m:not(.ml) .gback::after{inset:-6px}
+#stage.m:not(.ml) #s-deck .htitle{padding-left:98px!important;font-size:24px!important;padding-top:calc(var(--sat) + 17px)!important;min-height:calc(var(--sat) + 62px)!important}
+/* phones: titles on the Back line are centred on the screen and a little bigger (Zack, 2026-11-29); the right side keeps the same
+   inset as the left so the centre is the screen's centre */
+#stage.m:not(.ml):has(#gBack.on) .screen.on > .htitle{text-align:center!important;padding-left:98px!important;padding-right:98px!important;font-size:27px!important;white-space:nowrap}
+#stage.m:not(.ml):has(#gBack.on) .screen.on > .htitle{padding-top:calc(var(--sat) + 18px)!important}
+/* phones: centre the Back-line title on the screen itself: full-width box, the same inset on both sides (the :not(#x) matches the
+   specificity of the earlier rules, which had kept a 16px right inset and the screen's own side margin) */
+#stage.m:not(.ml):has(#gBack.on) .screen.on:not(#x) > .htitle{margin-left:0!important;margin-right:0!important;padding-left:96px!important;padding-right:96px!important;width:100%!important;box-sizing:border-box!important;text-align:center!important}
+#stage.m:not(.ml):has(#gBack.on) .screen.on:not(#x) > .htitle{font-size:27px!important}
+/* phones: the Decks screen header follows the design language (Zack, 2026-11-29: "decks screen looks off... compactness, spacing,
+   centering"): one top line with Back on the left, the deck's name centred on the screen, a small Save key on the right; then one
+   compact stats line (format, Main, Fusion/Extra, monsters·spells·traps); then the action keys. */
+#stage.m:not(.ml)[data-scr=build] .gback{width:auto!important;padding:0 10px 0 7px!important;font-size:11px!important}
+#stage.m:not(.ml) .board{position:relative;padding:calc(var(--sat) + 14px) 0 0!important;justify-content:center;align-items:center;gap:0!important}
+#stage.m:not(.ml) .board .cell.name{order:1;flex:1 1 100%!important;padding:2px 96px 0!important;min-height:36px;display:flex;align-items:center;justify-content:center}
+#stage.m:not(.ml) .board .cell.name .k{display:none!important}
+#stage.m:not(.ml) .board .name input{width:100%;text-align:center;font:700 24px/1.1 'Space Grotesk',sans-serif!important;text-transform:uppercase;letter-spacing:-.01em!important;padding:2px 0;border-radius:6px;background:transparent;border:1px solid transparent}
+#stage.m:not(.ml) .board .name input:focus{border-color:#4a3c31;background:#221b16;outline:none}
+#stage.m:not(.ml) .board .savebtn{top:calc(var(--sat) + 16px)!important;right:14px!important;height:32px!important;padding:0 12px!important;font:700 11px 'Space Mono',monospace!important;letter-spacing:.08em!important;border-radius:5px!important}
+#stage.m:not(.ml) .board .cell:not(.name){order:2;flex:none!important;display:flex;align-items:baseline;gap:5px;padding:8px 9px 6px!important}
+#stage.m:not(.ml) .board .cell:not(.name) .k{font-size:9.5px!important;margin:0}
+#stage.m:not(.ml) .board .cell:not(.name) .v{font-size:15px!important;line-height:1}
+#stage.m:not(.ml) .board .act{order:3;padding:6px 14px 10px!important;justify-content:flex-start}
+#stage.m:not(.ml) .board .act .gb{height:32px!important;font-size:11.5px!important;padding:0 10px!important;border-radius:5px}
+#stage.m:not(.ml) .board .cell:not(.name){display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:5px!important;padding:6px 8px 4px!important}#stage.m:not(.ml) .board .cell:not(.name) .k{display:inline!important}
+#stage.m .mbtabs button{letter-spacing:.04em!important;white-space:nowrap}#stage.m .mbtabs button #mbN{margin-left:2px}
+#stage.m:not(.ml):has(#gBack.on) .screen.on:not(#x):not(#s-deck) > .htitle{padding-bottom:18px!important}   /* a little more room between the Back line and the first tile (Zack, 2026-11-29) */
+/* the installed app (no browser bar; the page runs under the status bar): the stripes sit just below the status bar like they sit
+   under Safari's bar, and the space under the Back line matches Safari (Zack, 2026-11-29: "its not the same on pwa") */
+#stage.pwa::before{top:var(--sat,0px)!important}
+#stage.pwa.m:not(.ml):has(#gBack.on) .screen.on:not(#x):not(#s-deck) > .htitle{padding-bottom:26px!important}
+#stage.pwa.m #s-title{padding-top:calc(var(--sat) + 24px)!important}   /* the logo clears the stripes under the status bar */
+#stage.pwa.m:not(.ml) .gback{top:calc(var(--sat) + 26px)!important}
+#stage.pwa.m:not(.ml):has(#gBack.on) .screen.on:not(#x) > .htitle{padding-top:calc(var(--sat) + 28px)!important}
+#stage.pwa.m:not(.ml) .board{padding-top:calc(var(--sat) + 24px)!important}
+#stage.pwa.m:not(.ml) .board .savebtn{top:calc(var(--sat) + 26px)!important}
+/* phone home grid order, in the browser and the installed app (Zack, 2026-11-29): Lessons top left, Decks top right, Practice bottom left, Online bottom right */
+#stage.m #mainMenu .mi[data-href]{order:1!important}
+#stage.m #mainMenu .mi[data-go=build]{order:2!important}
+#stage.m #mainMenu .mi[data-practice]{order:3!important}
+#stage.m #mainMenu .mi.lock:not([data-practice]){order:4!important}
+#stage.m #s-title .mhero .art{background-image:var(--hero)}   /* painted as soon as the page is (the pick and download start in the head) */
+#stage.pwa.m:not(.ml) #s-deck .htitle{min-height:calc(var(--sat) + 80px)!important}   /* installed app: Back sits lower, so the deck tabs start lower too, with the same gap as in Safari */
+
+/* Add to home screen as the recommended way to play on phones (Zack, 2026-11-29: option B) */
+#stage.m #s-title .a2hs{border:1px solid #e8561c!important;background:linear-gradient(135deg,rgba(232,86,28,.22),rgba(245,158,11,.08))!important;box-shadow:0 5px 0 #7c2a08!important;margin-top:28px!important;overflow:visible}
+#stage.m #s-title .a2hs .a2tag{position:absolute;top:-10px;left:12px;font:700 8.5px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:#f59e0b;color:#17120f;line-height:1.3}
+#stage:not(.m) .a2hs .a2tag{display:none}
+/* quick edit in the deck list (Zack, 2026-11-29; mockups/quick-edit/) */
+#stage .dlist .qhint{font:700 11px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#a89c8d;margin:-6px 0 10px}
+#stage .dlist .dl.qnew .card{outline:3px solid #f59e0b;outline-offset:2px}
+#stage .dlist .dl.qnew::after{content:"NEW";position:absolute;left:4px;top:4px;font:700 9px 'Space Mono',monospace;letter-spacing:.08em;padding:2px 5px;border-radius:3px;background:#f59e0b;color:#17120f}
+#stage .dlist .dl.qsel .card{outline:3px solid #ff5b1f;outline-offset:2px}
+#stage .dlist .qfoot{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid #4a3c31;margin-top:8px}
+#stage .dlist .qfoot .qn{margin-right:auto;font:700 13px 'Space Mono',monospace;letter-spacing:.06em;color:#a89c8d;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage .dlist .qfoot .qn b{color:#f3ead9;font-size:16px}#stage .dlist .qfoot .qn.bad{color:#ff7a4a}
+#stage .qmenu{position:absolute;z-index:5;width:320px;background:#221b16;border:1px solid #4a3c31;border-radius:8px;box-shadow:0 5px 0 #0b0807,0 18px 40px rgba(0,0,0,.6);padding:14px;display:flex;flex-direction:column;gap:12px;font-family:'Space Grotesk',sans-serif;color:#f3ead9}
+#stage .qmenu::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:8px 8px 0 0;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 4px,#f59e0b 4px 7px)}
+#stage .qmenu .qtop{display:flex;align-items:center;gap:10px;margin-top:4px}
+#stage .qmenu .qtop .card{width:46px;aspect-ratio:421/614;flex:none;background-size:100% 100%;border-radius:3px}
+#stage .qmenu .qtop>div:not(.card){flex:1;min-width:0}
+#stage .qmenu .qtop b{display:block;font-weight:700;font-size:16px;line-height:1.2}
+#stage .qmenu .qtop span{display:block;font:400 11px 'Space Mono',monospace;color:#a89c8d;margin-top:3px}
+#stage .qmenu .qx{width:36px;height:36px;flex:none;border-radius:6px;border:1px solid #4a3c31;background:#17120f;color:#f3ead9;font:700 16px 'Space Grotesk';cursor:pointer}
+#stage .qmenu .qstep{display:flex;align-items:center;gap:10px}
+#stage .qmenu .qstep span{flex:1;text-align:center;font:700 13px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+#stage .qmenu .qstep .gb{width:52px;font-size:20px}
+#stage .qmenu .qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#stage .qmenu .qrm{color:#ff9a7a}
+#stage .qmenu .gb[disabled]{opacity:.35;pointer-events:none}
+#stage .qmenu.qswap{width:380px}
+#stage .qmenu .qsearch{width:100%;height:40px;border-radius:6px;border:1px solid #4a3c31;background:#17120f;color:#f3ead9;padding:0 12px;font:400 15px 'Space Grotesk';outline:none}
+#stage .qmenu .qsearch:focus{border-color:#ff5b1f}
+#stage .qmenu .qlbl{font:700 10.5px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b;margin-bottom:-4px}
+#stage .qmenu .qlist{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+#stage .qmenu .qit{display:flex;align-items:center;gap:10px;padding:5px;border-radius:6px;background:#17120f;border:1px solid #2e2620}
+#stage .qmenu .qit .card{width:34px;aspect-ratio:421/614;flex:none;background-size:100% 100%;border-radius:2px}
+#stage .qmenu .qit b{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.2}
+#stage .qmenu .qit i{font:700 9px 'Space Mono',monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:3px;background:rgba(245,158,11,.16);color:#f59e0b}
+#stage .qmenu .qit .gb{flex:none;white-space:nowrap}
+#stage .dlist .qveil{position:absolute;inset:0;z-index:4;background:rgba(11,8,7,.55)}
+#stage.m .qmenu,#stage.m .qmenu.qswap{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:12px 12px 0 0;padding:16px 14px calc(var(--sab,0px) + 16px);animation:qup .22s ease-out}
+#stage.m .qmenu.qswap{max-height:78%}
+#stage.m .qmenu .qlist{max-height:none;flex:1;min-height:0}
+#stage.m .qmenu .gb{min-height:44px}
+#stage.m .qmenu .qit .gb{min-height:38px}
+#stage.m .dlist .qfoot{padding-bottom:2px}
+@keyframes qup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#stage.m .qmenu{animation:none}}
+/* desktop stage is 1920 wide: quick edit sized to match the deck list */
+#stage:not(.m) .dlist .qhint{font-size:15px;margin:-4px 0 14px}
+#stage:not(.m) .dlist .dl.qnew::after{font-size:12px;padding:3px 7px}
+#stage:not(.m) .dlist .qfoot .qn{font-size:18px}#stage:not(.m) .dlist .qfoot .qn b{font-size:24px}
+#stage:not(.m) .qmenu{width:440px;padding:20px;gap:16px}
+#stage:not(.m) .qmenu.qswap{width:520px}
+#stage:not(.m) .qmenu .qtop .card{width:64px}
+#stage:not(.m) .qmenu .qtop b{font-size:22px}#stage:not(.m) .qmenu .qtop span{font-size:14px}
+#stage:not(.m) .qmenu .qx{width:46px;height:46px;font-size:20px}
+#stage:not(.m) .qmenu .qstep span{font-size:17px}#stage:not(.m) .qmenu .qstep .gb{width:70px;font-size:26px}
+#stage:not(.m) .qmenu .qsearch{height:52px;font-size:19px}
+#stage:not(.m) .qmenu .qlbl{font-size:13px}
+#stage:not(.m) .qmenu .qlist{max-height:400px}
+#stage:not(.m) .qmenu .qit .card{width:46px}#stage:not(.m) .qmenu .qit b{font-size:17px}#stage:not(.m) .qmenu .qit i{font-size:11px}
+#stage.m #s-title .a2hs span.a2tag{position:absolute!important;top:-14px!important;left:12px!important;font:700 8.5px/1.3 'Space Mono',monospace!important;letter-spacing:.1em!important;text-transform:uppercase!important;padding:3px 7px!important;border-radius:4px!important;background:#f59e0b!important;color:#17120f!important;height:auto!important;width:auto!important;margin:0!important;display:block!important;white-space:nowrap}
+#stage .qmenu .qx{display:grid;place-items:center;padding:0}#stage .qmenu .qx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#stage:not(.m) .qmenu .qx svg{width:20px;height:20px}
+#stage.m .qmenu .qit .gb{font:700 12px 'Space Mono',monospace!important;letter-spacing:.06em;padding:0 12px;height:38px}
+#stage.m .qmenu .qit{padding:6px}
+#stage.m .qmenu .qit .card{width:36px}
+/* phones: the stripes belong to the page and scroll away with it (Zack, 2026-11-29: "they need to move with the page when
+   scrolling down"); the duel, the Deck Builder and loading don't scroll, so they keep the stage's stripes */
+#stage.m:has(.screen.on:not(#s-duel):not(#s-build):not(#s-load))::before{display:none}
+#stage.m .screen:not(#s-duel):not(#s-build):not(#s-load)::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:60;pointer-events:none;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
+#stage.pwa.m .screen:not(#s-duel):not(#s-build):not(#s-load)::before{top:var(--sat,0px)}
+#stage.m #s-title .a2hs{height:auto!important;flex-shrink:0!important;padding-top:9px!important;padding-bottom:3px!important}   /* the title clear of the Recommended tag (Zack, 2026-11-29) */
+/* phones: the Deck Builder's lists scroll on their own layer, and off-screen cards skip layout and painting (Zack, 2026-11-29: "scrolling is choppy") */
+#stage.m #bPool,#stage.m #bDeck{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;will-change:scroll-position}
+#stage.m #bPool .pc{content-visibility:auto;contain-intrinsic-size:auto 96px}
+#stage.m #bPool .pc .card,#stage.m #bDeck .card{transition:none!important}
+/* phones: the Deck Builder's five type filters share one row (the fifth, Fusion/Extra, wrapped under the card grid) */
+#stage.m .bbar #bType{flex-wrap:nowrap!important;gap:5px!important;overflow:visible!important}
+#stage.m .bbar #bType button{flex:1 1 auto!important;min-width:0!important;padding:0 6px!important;font-size:12px!important;letter-spacing:.04em!important;white-space:nowrap}
+/* Deck Builder pages: one bar pinned to the bottom of the card pool */
+#stage #bPool .ppager{grid-column:1/-1;position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 8px;margin-top:4px;background:#17120f;border:1px solid #4a3c31;border-radius:8px;box-shadow:0 -10px 20px rgba(11,8,7,.7)}
+#stage #bPool .ppager span{min-width:150px;text-align:center;font:700 20px 'Space Mono',monospace;color:#a89c8d}
+#stage #bPool .ppager span b{color:#f3ead9}
+#stage #bPool .ppager span i{display:block;font:400 13px 'Space Mono',monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#a89c8d;margin-top:2px}
+#stage #bPool .ppager .gb{width:64px;height:52px;display:grid;place-items:center;padding:0}
+#stage #bPool .ppager .gb svg{width:22px;height:22px}
+#stage #bPool .ppager .gb[disabled]{opacity:.35;pointer-events:none}
+#stage.m #bPool .ppager{gap:12px;padding:6px}
+#stage.m #bPool .ppager span{min-width:110px;font-size:15px}#stage.m #bPool .ppager span i{font-size:10px}
+#stage.m #bPool .ppager .gb{width:56px;height:44px}
+#stage.m #bPool .ppager .gb svg{width:16px;height:16px}
+#stage.m #bPool .ppager{bottom:10px;margin-bottom:10px;padding:5px 6px}#stage.m #bPool .ppager .gb{height:40px}
+/* the page bar sits in the list after the last row, like part of the page (Zack, 2026-11-29: "a bit bulky, and looks like an overlay") */
+#stage #bPool .ppager{position:static!important;background:none!important;border:0!important;box-shadow:none!important;border-top:1px solid #2e2620!important;border-radius:0!important;margin:6px 0 0!important;padding:12px 0 6px!important;gap:14px!important}
+#stage #bPool .ppager span{min-width:0!important;font-size:15px!important}#stage #bPool .ppager span i{display:inline!important;margin:0 0 0 8px!important;font-size:12px!important}
+#stage #bPool .ppager .gb{width:48px!important;height:40px!important}
+#stage.m #bPool .ppager{padding:10px 0 4px!important;gap:10px!important}
+#stage.m #bPool .ppager span{font-size:13px!important}#stage.m #bPool .ppager span i{font-size:10px!important}
+#stage.m #bPool .ppager .gb{width:44px!important;height:36px!important}
+#stage:not(.m) #bPool .ppager span{font-size:22px!important}#stage:not(.m) #bPool .ppager span i{font-size:15px!important}#stage:not(.m) #bPool .ppager .gb{width:60px!important;height:50px!important}#stage:not(.m) #bPool .ppager{gap:20px!important;padding:16px 0 8px!important}
+#stage.m .bbar #bType button{justify-content:center!important;text-align:center!important}
+/* phones: the Deck Builder's card view is a rounded sheet with a grab bar (slide down to close), its buttons smaller and clear of the tab bar (Zack, 2026-11-29) */
+#stage.m #s-build .czoom:not(.read):not(.boxzoom){top:calc(var(--bt,150px) + 54px);bottom:calc(var(--sab) + 58px);border-radius:16px 16px 0 0!important;border:1px solid #4a3c31!important;border-bottom:0!important;padding:8px 16px 18px!important;overscroll-behavior:contain}
+#stage.m #s-build .czoom .grab{flex:none;width:100%;height:22px;display:flex;justify-content:center;align-items:center;margin:-2px 0 0;touch-action:none;cursor:grab}
+#stage.m #s-build .czoom .grab::before{content:"";width:44px;height:5px;border-radius:3px;background:#5a4a3d}
+#stage.m #s-build .czoom .btns{gap:10px;margin-top:14px;padding-bottom:4px}
+#stage.m #s-build .czoom .btns .gb{height:44px!important;min-height:44px!important;font-size:15px!important;letter-spacing:.06em!important;padding:0 12px!important}
+#stage.m #s-build .czoom .btns .gb .key{display:none}
+#stage.m #s-build .czoom:not(.read):not(.boxzoom) .zc{width:140px!important}#stage.m #s-build .czoom:not(.read):not(.boxzoom){gap:8px!important}#stage.m #s-build .czoom h3{font-size:24px!important}
+#stage.m #s-build .czoom:not(.read):not(.boxzoom){top:calc(var(--sat,0px) + 120px)!important}
+/* Deck Builder card sheet (phones): Add to deck and Close sit in their own row at the sheet's bottom, outside the scrolling part, at the same
+   padding whatever the text length; only the card and its text scroll (.zs, made in cardZoom). Sticky was tried first: iOS Safari placed it
+   about 10 pt lower than Chrome (Zack, 2026-11-29: "the card text length doesnt affect it") */
+#stage.m #s-build .czoom:not(.read):not(.boxzoom){padding-bottom:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+#stage.m #s-build .czoom .zs{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;scrollbar-width:none}
+#stage.m #s-build .czoom .zs::-webkit-scrollbar{display:none}
+#stage.m #s-build .czoom .zs .cnt{margin-bottom:6px}
+#stage.m #s-build .czoom:not(.read):not(.boxzoom) > .btns{flex:none;width:100%;margin-top:0;padding:12px 0 16px;position:relative;z-index:2;background:#0e0f13;box-shadow:0 -14px 14px -4px #0e0f13}
+/* learnretro.com's cookie banner (consent.js) in the game: the game's fonts, above the phone tab bar (--lrcb from placeConsent in game.js),
+   and hidden in a duel or the Deck Builder so it never covers a control; it shows again on the next menu screen (Zack, 2026-11-29) */
+#lr-consent{bottom:var(--lrcb,8px)!important;font-family:'Space Grotesk',sans-serif!important;background:#17120f!important;border-color:#4a3c31!important}
+#lr-consent button{font-family:'Space Mono',monospace!important;text-transform:uppercase;letter-spacing:.06em;min-height:44px!important}
+#lr-consent button.y{background:#e8561c!important;border-color:#e8561c!important}
+html[data-scr=duel] #lr-consent,html[data-scr=build] #lr-consent,html[data-scr=load] #lr-consent{display:none!important}
+/* a card the computer must show (a search, or a card back from its Graveyard) before it goes to its hand (R-1010, 2026-11-30) */
+#s-duel .oppshow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;animation:popIn .22s cubic-bezier(.2,.8,.2,1)}
+#s-duel .oppshow img{width:260px;aspect-ratio:421/614;border-radius:10px;box-shadow:0 0 0 2px #6aa8e8,0 20px 50px rgba(0,0,0,.7)}
+#s-duel .oppshow .cap{font:700 15px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f3ead9;background:#17120f;border:1px solid #6aa8e8;border-radius:6px;padding:8px 14px}
+#stage.m #s-duel .oppshow img{width:180px}#stage.m #s-duel .oppshow .cap{font-size:12px;max-width:300px;text-align:center}
+/* home footer (desktop): the save note sits 16 px above the three-line legal text, no overlap (Zack, 2026-11-30: "this text is too close together") */
+#stage:not(.m) #s-title .savenote{bottom:154px!important}
+/* ===== home footer, option B (Zack, 2026-11-30: "B, community row"; mock-up play/mockups/footer/) =====
+   a community row (the channels and Report a problem) over one line of fine print; replaces the save note, legal block and ticker */
+#s-title .cfoot{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#100c0a;border-top:12px solid transparent;border-image:linear-gradient(#ff5b1f 0 4px,transparent 4px 8px,#f59e0b 8px 12px) 1}
+#s-title .cf-row{display:flex;align-items:center;gap:16px;padding:18px 60px 14px}
+#s-title .cf-lbl{font:700 19px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#f59e0b;margin-right:8px;white-space:nowrap}
+#s-title .cf-links{display:flex;gap:14px}
+#s-title .cf-k,#s-title .cf-rep{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:58px;padding:0 24px;border-radius:10px;font:700 23px 'Space Grotesk',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s}
+#s-title .cf-k{background:#221b16;border:1px solid #4a3c31;color:#f3ead9;box-shadow:0 6px 0 #0b0807}
+#s-title .cf-k:hover{border-color:#ff5b1f}
+#s-title .cf-rep{margin-left:auto;border:0;background:#e8561c;color:#fff;box-shadow:0 6px 0 #7c2a08}
+#s-title :is(.cf-k,.cf-rep):active{transform:translateY(4px);box-shadow:0 2px 0 #0b0807}
+#s-title :is(.cf-k,.cf-rep) svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor}
+#s-title .cf-fine{display:flex;align-items:center;gap:36px;padding:12px 60px 16px;border-top:1px solid #2b231d}
+#s-title .cf-fine p{flex:1;min-width:0;margin:0;font:400 16px/1.45 'Space Grotesk',sans-serif;color:rgba(243,234,217,.5)}
+#s-title .cf-l{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+#s-title .cf-l:hover{color:#f3ead9}
+#s-title .cfoot .verbar{position:static!important;right:auto;bottom:auto;flex:none;font-size:18px}
+#stage:not(.m) #s-title .mm{bottom:auto}
+.cfdlg{max-width:760px}.cfdlg .cfbody p{margin:0 0 14px;line-height:1.5;color:rgba(243,234,217,.85)}.cfdlg .cfbody a{color:#ff5b1f}
+.cfdlg .btns a.gb{text-decoration:none}
+/* phones: a card at the end of the home scroll, then the fine print centered under it */
+#stage.m #s-title .cfoot{position:relative;order:4;left:auto;right:auto;bottom:auto;flex:none;margin-top:22px;background:none;border:0}
+#stage.m #s-title .cf-row{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 14px;background:#221b16;border:1px solid #4a3c31;border-radius:10px;border-top:9px solid transparent;border-image:none;box-shadow:inset 0 9px 0 -6px #ff5b1f;position:relative;overflow:hidden}
+#stage.m #s-title .cf-row::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 6px,#f59e0b 6px 9px)}
+#stage.m #s-title .cf-row{border-top:1px solid #4a3c31;padding-top:20px;box-shadow:none}
+#stage.m #s-title .cf-lbl{font-size:11px;margin:0}
+#stage.m #s-title .cf-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#stage.m #s-title :is(.cf-k,.cf-rep){height:46px;padding:0 8px;font-size:13.5px;gap:7px;border-radius:8px}
+#stage.m #s-title .cf-k{box-shadow:0 4px 0 #0b0807}
+#stage.m #s-title .cf-rep{margin:4px 0 0;width:100%;box-shadow:0 4px 0 #7c2a08}
+#stage.m #s-title :is(.cf-k,.cf-rep) svg{width:17px;height:17px}
+#stage.m #s-title .cf-fine{flex-direction:column;gap:8px;padding:12px 4px 0;border:0}
+#stage.m #s-title .cf-fine p{font-size:11px;text-align:center}
+#stage.m #s-title .cfoot .verbar{justify-content:center;font-size:12px;margin:0}
+#stage:not(.m) #s-title .heroes{translate:0 -76px;scale:.9}   /* the card art clear of the footer and the WIP note above it */
+#stage:not(.m) .cfdlg{width:820px}#stage:not(.m) .cfdlg .cfbody p{font-size:24px}#stage:not(.m) .cfdlg h3{margin-bottom:18px}#stage.m .cfdlg .cfbody p{font-size:15px}
+/* five channels (Zack, 2026-11-30: "add facebook and x links too"): desktop keys a touch tighter; phones three a row */
+#stage:not(.m) #s-title .cf-k{padding:0 20px;font-size:22px}#stage:not(.m) #s-title .cf-links{gap:12px}
+/* Discord greyed out until its invite is public (Zack, 2026-11-30) */
+#s-title .cf-k.off{opacity:.38;cursor:default;box-shadow:none;border-style:dashed}#s-title .cf-k.off:hover{border-color:#4a3c31}#s-title .cf-k.off:active{transform:none}
+#s-title .cf-k b{font-weight:inherit}
+/* phones: icons only, six in one row (Zack, 2026-11-30: "on mobile we can just use icons so its not too cluttered") */
+#stage.m #s-title .cf-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#stage.m #s-title .cf-k{height:48px;padding:0}
+#stage.m #s-title .cf-k b{display:none}
+#stage.m #s-title .cf-k svg{width:22px;height:22px}
+/* phones and the installed app: a short disclaimer line; the trademark wording and the save note's detail are in Full legal (Zack, 2026-11-30: "the disclaimer text is too long on mobile") */
+#s-title .cf-short{display:none}
+#stage.m #s-title .cf-long{display:none}#stage.m #s-title .cf-short{display:inline}
+#s-title .cf-save{display:block;margin-top:2px}   /* the save note on its own line, no dot before it (Zack, 2026-11-30) */
+/* What's new: two tabs, What's new and Bug fixes (Zack, 2026-11-30) */
+#stage .rntabs{display:flex;gap:8px;margin:4px 0 16px}
+#stage .rntabs button{height:44px;padding:0 18px;border-radius:7px;border:1px solid #4a3c31;background:#221b16;color:#a89c8d;font:700 15px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#stage .rntabs button.on{background:#f3ead9;color:#17120f;border-color:#f3ead9}
+#stage .bflist{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+#stage .bflist li{display:grid;gap:3px;padding-left:12px;border-left:3px solid #4a3c31}
+#stage .bflist .bfc{color:#f3ead9;font-weight:700}
+#stage .bflist .bfb{color:#a89c8d}
+#stage .bflist .bff i{font-style:normal;font-weight:700;color:#5bd16b}
+#stage.m .rntabs button{flex:1;padding:0 8px;font-size:12px}
+/* the work-in-progress note, now just above the footer's orange stripes (Zack, 2026-11-30: "move the work in progress banner to right above
+   the orange line above the community section"); desktop: sits on the stripes' top edge, left-aligned with the footer; phones: in the scroll */
+#stage:not(.m) #s-title .cfoot .wip{position:absolute;left:50%;top:auto;bottom:calc(100% + 24px);transform:translateX(-50%);z-index:6;max-width:calc(100% - 120px)}
+#stage.m #s-title .cfoot .wip{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;margin:0 0 14px;box-shadow:none!important}
+#stage.m #s-title{padding-bottom:calc(var(--sab) + 84px)!important}   /* the WIP note no longer floats above the tab bar */
+#reportVeil{z-index:68!important}#reportDlg{z-index:69!important}   /* the report form above the phone tab bar (home screen) */
+#stage #reportDlg .sub{font-family:'Space Grotesk',sans-serif!important;text-transform:none!important;letter-spacing:0!important;line-height:1.45;color:#a89c8d}#stage.m #reportDlg .sub{font-size:14px!important}   /* a sentence, not a label: reading type (DESIGN_LANGUAGE.md) */
+#stage.m #mTabs{background:#0a0b0e!important}   /* solid: no page text showing through the tab bar (Zack, 2026-11-30) */
+/* Suggest a feature (Zack, 2026-11-30, option A): an amber key beside Report a problem, and its form's category chips */
+#s-title .cf-acts{display:flex;gap:14px;margin-left:auto}
+#s-title .cf-acts .cf-rep{margin-left:0}
+#s-title .cf-rep.cf-idea{background:#f59e0b;color:#17120f;box-shadow:0 6px 0 #7a4b06}
+#stage.m #s-title .cf-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 0}
+#stage.m #s-title .cf-acts .cf-rep{margin:0;width:100%}
+#stage.m #s-title .cf-rep.cf-idea{box-shadow:0 4px 0 #7a4b06}
+#reportDlg .ideacats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 2px}
+#reportDlg .ideacat{font:700 17px 'Space Mono',monospace;letter-spacing:.04em;text-transform:uppercase;padding:10px 14px;border-radius:8px;border:1px solid #4a3c31;background:transparent;color:#d8cdbd;cursor:pointer}
+#reportDlg .ideacat.on{background:#f3ead9;color:#17120f;border-color:#f3ead9}
+#stage.m #reportDlg .ideacats{gap:7px;margin:10px 0 0}
+#stage.m #reportDlg .ideacat{font-size:12px;padding:0 10px;min-height:40px}
+#stage #reportDlg.idea .gb.pri{color:#17120f!important;text-shadow:none}
+#stage #reportDlg.idea .gb.pri::before{background:#f59e0b!important;border-color:#f59e0b;box-shadow:0 5px 0 #7a4b06!important}
+#stage #reportDlg.idea .gb.pri:hover::before{background:#fbb02e!important}
+
+/* two keys on the desktop row: a little tighter so the row fits the 1920 stage */
+#stage:not(.m) #s-title .cf-row{gap:14px;padding-right:44px;padding-left:44px}
+#stage:not(.m) #s-title .cf-k{padding:0 16px;font-size:20px}#stage:not(.m) #s-title .cf-links{gap:10px}
+#stage:not(.m) #s-title .cf-acts{gap:10px}#stage:not(.m) #s-title .cf-rep{padding:0 18px;font-size:21px}
+/* report and idea forms (Zack, 2026-11-30: "smaller, cleaner text/font and match the rest of the button/tab language"): the form keys
+   look like the home footer keys, Space Grotesk in sentence case on a flat plate, instead of the big mono caps; the idea's category
+   chips sit above the text box */
+#stage #reportDlg .btns{display:flex;gap:12px;margin-top:16px}
+#stage #reportDlg .btns .gb{flex:1;justify-content:center;height:54px;padding:0 18px;font:700 20px 'Space Grotesk',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+#stage #reportDlg .btns .gb .lbl{font:inherit!important;letter-spacing:0!important;text-transform:none!important}
+#stage #reportDlg .btns .gb::before{border-radius:8px!important}
+#stage.m #reportDlg .btns{gap:8px;margin-top:12px}
+#stage.m #reportDlg .btns .gb{height:46px;font-size:15px!important;padding:0 12px}
+#stage.m #reportDlg .btns .gb::before{box-shadow:0 4px 0 #0b0807!important}
+#stage.m #reportDlg .btns .gb.pri::before{box-shadow:0 4px 0 #7c2a08!important}
+#stage.m #reportDlg.idea .btns .gb.pri::before{box-shadow:0 4px 0 #7a4b06!important}
+#stage #reportDlg .ideacats{margin:6px 0 4px}
+/* the shared phone sheet grab bar (phoneSheet in game.js): a 44 px wide line with a tall touch strip, on every bottom sheet */
+#stage.m .psheet>.grab{display:flex;justify-content:center;align-items:center;height:22px;margin:-10px 0 4px;touch-action:none;cursor:grab;width:auto;background:none}
+#stage.m .psheet>.grab::before{content:"";width:44px;height:5px;border-radius:3px;background:#5a4a3d}
+/* computers: the report and idea forms as real desktop popups (Zack, 2026-11-30): wider, a close button in the corner, chips on
+   one line, and normal-width keys at the bottom right instead of the phone's full-width pair */
+#stage:not(.m) #reportDlg{width:860px!important;padding:34px 38px 32px!important}
+#stage:not(.m) .webpop>.wx,#stage:not(.m) #reportDlg .wx{position:absolute;top:22px;right:22px;width:52px;height:52px;display:grid;place-items:center;border-radius:10px;border:1px solid #4a3c31;background:#221b16;color:#f3ead9;cursor:pointer}
+#stage:not(.m) .webpop>.wx:hover,#stage:not(.m) #reportDlg .wx:hover{border-color:#8a7560}
+#stage:not(.m) .webpop>.wx svg,#stage:not(.m) #reportDlg .wx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#stage:not(.m) .webpop>h3,#stage:not(.m) #reportDlg h3{padding-right:70px}
+
+#stage:not(.m) #reportDlg .ideacats{flex-wrap:nowrap;gap:10px}
+#stage:not(.m) #reportDlg .ideacat{font-size:15px;padding:10px 14px;white-space:nowrap}
+#stage:not(.m) #reportDlg .btns{display:flex;justify-content:flex-end;gap:14px;margin-top:22px}
+#stage:not(.m) #reportDlg .btns .gb{flex:none;min-width:190px;height:58px;font-size:21px!important}
+/* the Roadmap link beside What's new (Zack, 2026-11-30); opens learnretro.com/roadmap in a new tab */
+#verRoad{text-decoration:none}#verRoad:hover{text-decoration:underline;text-underline-offset:4px}
+/* long choices wrap inside their dialog on the web too (R-1030) */
+#stage:not(.m) .dlg .opts .gb{white-space:normal;height:auto;min-height:56px;padding-block:10px;line-height:1.25;text-align:left}
+/* where a pick comes from, when the choices are mixed (Hand, Graveyard...) */
+#stage .pk .pkwhere{display:block;margin:6px auto 2px;width:max-content;max-width:100%;font:700 12px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#16110e;background:#f3b54a;padding:2px 7px;border-radius:2px}
+/* the computer's declaration (declPop): over the middle of the board, clear of both hands */
+#stage .pickpop.decl{top:44%;padding:12px 20px;border-color:#6aa8e8}
+#stage:not(.m) .pickpop.decl{top:40%;padding:16px 30px}
+/* Undo inside a choice dialog (dlgUndo) */
+#stage .dlg .dlgundo{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:600 15px 'Space Grotesk',sans-serif;text-transform:none;letter-spacing:0;opacity:.85}
+#stage .dlg .dlgundo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#stage.m .dlg .dlgundo{min-height:44px;width:100%}
+/* end of duel, two columns (Zack, 2026-11-30, option A: "the post duel screen doesnt look good - needs to get cleaned up"): the result, the
+   numbers and the buttons in a left column, the review in its own column on the right, so nothing overlaps at any size */
+#stage:not(.m) #s-results .resc{position:absolute;left:110px;top:90px;bottom:90px;width:800px;display:flex;flex-direction:column;justify-content:center;gap:30px;z-index:2}
+#stage:not(.m) #s-results .resc>*{position:static!important;left:auto;top:auto}
+#stage:not(.m) #s-results .res-hero .disp{font-size:190px;line-height:.86}
+#stage:not(.m) #s-results .res-hero p{font-size:26px;margin-top:14px}
+#stage:not(.m) #s-results .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#stage:not(.m) #s-results .res-btns{display:flex;flex-wrap:wrap;gap:12px}
+#stage:not(.m) #s-results #resReport{margin-left:auto;opacity:.8}
+#stage:not(.m) #s-results .review{right:110px;top:90px;bottom:90px;width:820px}
+#stage .review ul.revbad{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#stage .review ul.revbad li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#241c17;border-radius:8px;padding:10px 12px;margin:0}
+#stage .review ul.revbad li:not(:has(.revpair)){display:block}
+#stage .review .revpair{display:flex;align-items:center;gap:6px}
+#stage .review .revpair i{width:44px;height:64px;border-radius:3px;background:#2c231d center/cover;box-shadow:0 2px 6px #0008}
+#stage .review .revpair i.was{opacity:.55;filter:grayscale(.6)}
+#stage .review .revpair em{font-style:normal;font-weight:900;color:var(--acc-hi)}
+#stage .review ul.revbad .t{display:block;font:700 11px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+#stage .review ul.revbad strong{color:#fff}
+/* phones: one column, the buttons stay at the bottom of the screen */
+#stage.m #s-results{padding-bottom:calc(var(--sab) + 130px)}
+#stage.m #s-results .resc{display:contents}
+#stage.m #s-results .res-btns{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 16px calc(var(--sab) + 12px);background:linear-gradient(#16110e00,#16110e 30%);z-index:9;grid-template-columns:repeat(3,minmax(0,1fr))}
+#stage.m #s-results .res-btns .gb.pri{grid-column:auto;height:52px;font-size:18px}
+#stage.m #s-results #resReport{display:none}
+#stage.m .review .revpair i{width:36px;height:52px}
+#stage.m #s-results .tiles{order:2}#stage.m #s-results .res-hero{order:1}#stage.m #s-results .review{order:3}
+#stage.m #s-results .res-btns .gb{min-width:0;padding:0 6px;font-size:14px;letter-spacing:.04em;gap:6px;white-space:nowrap;overflow:hidden}
+#stage.m #s-results .res-btns .gb.pri{font-size:15px}
+#stage.m #s-results .res-btns .gb .key{display:none}
+#stage.m #s-results .res-btns .gb svg{width:18px;height:18px;flex:none}
+#stage.m #s-results .res-btns .nom{display:none}
+/* no stripes over the duel on phones and the installed app (Zack, 2026-11-30: "the orange bars at the top of the screen on mobile/installed
+   need to disappear during a duel"): the board gets the whole screen */
+#stage.m[data-scr=duel]::before{display:none}
+/* the duel bar reads as one row of tape keys (Zack, 2026-11-30: "turn counter and phase button dont match the undo and duel log buttons"):
+   the Turn counter and the Phase key take the same face, edge and drop as Undo and Log; the phase label keeps its color for whose turn it is */
+#stage .turnm::before,#stage .dial::before{background:#221b16!important;border:1px solid #4a3c31!important;border-radius:10px!important;box-shadow:0 4px 0 #0b0807!important}
+#stage .dial:active::before{box-shadow:0 2px 0 #0b0807!important}
+#stage .dial:active{translate:0 3px}
+/* the menu key on phones (Zack, 2026-11-30: "menu button in corner icon is off center and the whole button isnt sitting cleanly"): its hidden
+   label still took a 10px gap beside the icon, pushing the icon left; now the icon is centered and the key sits centered in the Life Points bar */
+#stage.m:not(.ml) #tMenu{gap:0!important;height:30px!important;width:40px!important;bottom:calc(var(--sab) + 14px)!important}
+
+/* the duel bar on phones, one even row (Zack, 2026-11-30: "the buttons are still sharp on some of the corners, and they seem a bit too bulky...
+   all 4 buttons should sit cleanly and comfortably next to each other same height"): every key 44px tall (the smallest comfortable thumb
+   target), the same 10px rounding and 4px drop, lighter type, and the same top edge */
+#stage.m:not(.ml) .turnm,#stage.m:not(.ml) .dial,#stage.m:not(.ml) #s-duel .tools{height:44px!important}
+#stage.m:not(.ml) #s-duel .tools .gb{height:44px!important;font-size:15px!important;letter-spacing:.08em}
+#stage.m:not(.ml) #s-duel .tools .gb::before{border-radius:10px!important;box-shadow:0 4px 0 #0b0807!important}
+#stage.m:not(.ml) #s-duel .tools .gb svg{width:18px;height:18px}
+#stage.m:not(.ml) #turnNo{font-size:21px!important;line-height:1!important}
+#stage.m:not(.ml) #phaseTxt{font-size:18px!important;line-height:1!important}
+#stage.m:not(.ml) .turnm .cap,#stage.m:not(.ml) .dial .cap{font-size:8.5px!important;margin-top:2px}
+/* the Phase key glows and pulses orange while it's your move (Zack, 2026-11-30: "the phase button should pulse/glow orange when its your turn") */
+#stage .dial::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;box-shadow:0 0 0 2px #ff5b1f,0 0 18px 2px rgba(255,91,31,.65);transition:opacity .25s}
+#stage .dial.ready:not(.op)::after{animation:phPulse 1.8s ease-in-out infinite}
+@keyframes phPulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#stage .dial.ready:not(.op)::after{animation:none;opacity:.8}}
+/* Undo and Hint share the space between Log and Phase: one alone shows its label; when both are there they split it as icon keys (Hint
+   keeps its count), so neither is clipped behind the Phase key */
+#stage.m:not(.ml) #s-duel .tools #tUndo,#stage.m:not(.ml) #s-duel .tools #tHint{flex:1 1 0;min-width:0;padding:0 8px;justify-content:center}
+#stage.m:not(.ml) #s-duel .tools:has(#tUndo:not([hidden])):has(#tHint:not([hidden])) :is(#tUndo,#tHint){font-size:0!important;gap:4px}
+#stage #s-duel .tools .gb[hidden]{display:none!important}   /* Undo switched off in Settings really goes away (the key style used to override hidden) */
+/* duel bar layout mock-ups on phones (?bar=a|b|c); 390px stage, 16px side margins, 8px gaps, every key 44px tall */
+#stage.m[data-bar] .turnm,#stage.m[data-bar] .dial,#stage.m[data-bar] #s-duel .tools{height:44px!important}
+#stage.m[data-bar] #s-duel .tools{gap:8px!important;overflow:visible!important}
+/* A: one even row. Turn | Log | Hint | Phase */
+#stage.m[data-bar=a] .turnm{left:16px!important;width:52px!important}
+#stage.m[data-bar=a] #s-duel .tools{left:76px!important;right:154px!important;width:auto!important}
+#stage.m[data-bar=a] .dial{right:16px!important;width:130px!important}
+/* B: the Phase key carries the turn. Log | Hint ...... Phase (Turn N) */
+#stage.m[data-bar=b] .turnm{display:none!important}
+#stage.m[data-bar=b] #s-duel .tools{left:16px!important;right:174px!important;width:auto!important}
+#stage.m[data-bar=b] .dial{right:16px!important;width:150px!important}
+/* C: quiet. The turn as plain text, Log and Hint as round icon keys, Phase the one big key */
+#stage.m[data-bar=c] .turnm{left:12px!important;width:50px!important}
+#stage.m[data-bar=c] .turnm::before{background:none!important;border:0!important;box-shadow:none!important}
+#stage.m[data-bar=c] #s-duel .tools{left:70px!important;right:170px!important;width:auto!important;gap:10px!important}
+#stage.m[data-bar=c] #s-duel .tools .gb{width:44px!important;flex:none!important;padding:0!important;font-size:0!important;gap:0!important}
+#stage.m[data-bar=c] #s-duel .tools .gb::before{border-radius:50%!important}
+#stage.m[data-bar=c] #tHint .left{position:absolute;top:-6px;right:-6px}
+#stage.m[data-bar=c] .dial{right:16px!important;width:140px!important}

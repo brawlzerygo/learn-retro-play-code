@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YGOPro engine check</title>
+<style>body{font:15px/1.4 system-ui;margin:16px;background:#16110e;color:#fbfaf7}b{color:#ff5b1f}</style>
+<h3>Game worker on YGOPro (check)</h3><pre id="o">Starting…</pre>
+<script>
+// Testing only: starts the game's own duel worker with the YGOPro stand-in, plays a duel where your seat takes the Hint each time.
+const o = document.getElementById('o'), say = t => o.textContent += '\n' + t, t0 = performance.now();
+const w = new Worker('../js/worker.js?v=' + Date.now() + '&engine=ygo'); let turns = 0, acts = 0;
+w.onerror = e => say('WORKER ERROR: ' + e.message);
+w.onmessage = ({ data: m }) => {
+  if (m.type === 'ready') { say(`ready in ${Math.round(performance.now() - t0)} ms: ${m.formats.edison.decks.filter(d => d.ready).length} Edison and ${m.formats.goat.decks.filter(d => d.ready).length} Goat decks`);
+    w.postMessage({ type: 'start', format: 'edison', you: 'Blackwing', cpu: 'Lightsworn', level: 'intermediate', seed: 7, first: 0, noReview: true }); }
+  else if (m.type === 'update') {
+    if (m.view) turns = m.view.turn;
+    if (m.over) { o.innerHTML = o.innerHTML.replace('Starting…', '') ; say(`<done> duel over on turn ${turns}: ${m.over.why}; ${acts} of your choices, ${Math.round((performance.now() - t0) / 1000)} s`); document.title = 'check: done'; return; }
+    if (m.prompt) w.postMessage({ type: 'hint', level: 'intermediate' });
+  } else if (m.type === 'hint') { acts++; w.postMessage({ type: 'act', keys: m.keys }); }
+  else if (m.type === 'error') say('ERROR: ' + m.message);
+};
+w.postMessage({ type: 'init' });
+</script>
