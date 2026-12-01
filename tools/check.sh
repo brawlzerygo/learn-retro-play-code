@@ -27,3 +27,6 @@ if [ -n "$Q" ]; then tail -1 "$TMP/e.txt"; tail -1 "$TMP/g.txt"; grep -h "ERROR\
 else grep -h '"done"' "$TMP/e.txt" "$TMP/g.txt"; fi
 RC=$(( $(cat "$TMP/e.rc") + $(cat "$TMP/g.rc") )); rm -rf "$TMP"
 [ "$RC" = 0 ] && echo "duels: PASS" || { echo "duels: FAIL"; exit 1; }
+# guards that ride every engine release (2026-12-01): revision 2 chances, and memory (the phone crashes on 1.84: fails above 300 MB)
+node play/engine-ygo/tests/chances.mjs > /dev/null 2>&1 && echo "chances: PASS" || { echo "chances: FAIL (node play/engine-ygo/tests/chances.mjs)"; exit 1; }
+M=$(node play/tools/test_memory.js goat tournament 1001 60 2>&1 | tail -1); echo "$M" | grep -q peakArrayBuffersMB && node -e "const m=JSON.parse(process.argv[1]);console.log('memory: '+m.peakArrayBuffersMB+' MB peak'+(m.peakArrayBuffersMB>300?' FAIL':''));process.exit(m.peakArrayBuffersMB>300?1:0)" "$M" || { echo "memory: FAIL"; exit 1; }

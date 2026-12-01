@@ -13,7 +13,11 @@ else { ctx = { console, Math, Date }; ctx.window = ctx; ctx.self = ctx; vm.creat
   if (!fs.existsSync(path.join(PLAY, 'engine/manifest.js'))) { const { execFileSync } = await import('node:child_process'); const SITE = path.join(PLAY, '../play-site');
     const git = (...a) => execFileSync('git', a, { cwd: SITE, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
     const vs = git('log', '--format=%h', '--', 'engine/manifest.js').trim().split('\n').map(h => ({ h, v: +((git('show', h + ':index.html').match(/game\.js\?v=(\d+)/) || [])[1] || 0) }));
-    const pick = vs.filter(x => x.v <= (r.v || Infinity)).sort((a, b) => b.v - a.v)[0] || vs[0]; read = f => git('show', pick.h + ':' + f); console.log(`Old engine from the live build of v${pick.v} (git history)`); }
+    // the live build that was serving the report's version: the commit that put game.js?v=<v> into index.html (2026-12-01: picking by the
+    // last change to engine/manifest.js gave v167 for a v380 report, which broke every replay)
+    let pick = null; if (r.v) { const hs = git('log', '--format=%h', '-S', `game.js?v=${r.v}"`, '--', 'index.html').trim().split('\n').filter(Boolean);
+      const add = hs[hs.length - 1]; if (add) { try { git('show', add + ':engine/manifest.js'); pick = { h: add, v: r.v }; } catch (e) {} } }
+    pick = pick || vs.filter(x => x.v <= (r.v || Infinity)).sort((a, b) => b.v - a.v)[0] || vs[0]; read = f => git('show', pick.h + ':' + f); console.log(`Old engine from the live build of v${pick.v} (git history)`); }
   const run = f => vm.runInContext(read(f), ctx, { filename: f });
   run('engine/manifest.js'); for (const f of ctx.ENGINE_FILES) run('engine/' + f); for (const f of ['edison', 'goat', 'tokens']) run(`data/${f}.js`); console.log('Engine: old (saved before the YGOPro switch)'); }
 const E = ctx.EdisonEngine; E.init(ctx.FORMATS[r.format].cards, { format: r.format });

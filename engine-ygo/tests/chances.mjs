@@ -34,4 +34,19 @@ report("Tribe-Infecting Virus's priority after its summon", () => {
   const p = g.prompt; const o = offer(g, 0, 'Tribe-Infecting Virus');
   return { ok: !!o && !p.minor, msg: `first chance after the summon goes to ${p ? 'p' + p.p + ' ' + p.type : 'none'}; Virus offered ${!!o}, minor ${p && !!p.minor} (want true, false)` };
 });
+// Edison: Arcane Apprentice's search when another material's effect (Witch of the Black Forest) triggers at the same time: revision 1
+// skipped it (a player's report R-1065, 2026-12-01)
+E.init(ctx.FORMATS.edison.cards, { format: 'edison' });
+report("Arcane Apprentice's search after your own Synchro Summon", () => {
+  const g = duel({ m: ['Arcane Apprentice', 'Witch of the Black Forest'], extra: ['Goyo Guardian'], deckTop: ['Assault Mode Activate', ...filler.slice(1)] }, {});
+  H.passUntil(g, p => p.type === 'idle');
+  const o = g.prompt.opts.find(o => o.kind === 'syn'); if (!o) return { ok: false, msg: 'no Synchro Summon offered: ' + H.show(g) };
+  E.act(g, [o.key]);
+  for (let i = 0; i < 10 && g.prompt && g.prompt.type === 'pick'; i++) { const want = g.prompt.opts.filter(x => /Arcane Apprentice|Witch/.test(H.name(g, x.u))).map(x => x.key); E.act(g, want.length ? want : [g.prompt.opts[0].key]); }
+  const p = until(g, 0, 'Arcane Apprentice'); if (!p) return { ok: false, msg: 'A never offered Arcane Apprentice after the Synchro Summon: ' + H.show(g) };
+  E.act(g, [offer(g, 0, 'Arcane Apprentice').key]);
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, g.prompt.type === 'pick' ? g.prompt.opts.slice(0, Math.max(g.prompt.min, 1)).map(o => o.key) : g.prompt.type === 'respond' ? ['pass'] : g.prompt.type === 'yesno' ? ['y'] : [g.prompt.opts[0].key]);
+  const got = g.p[0].hand.some(c => E.name(c) === 'Assault Mode Activate');
+  return { ok: !p.minor && got, msg: `offered after its own Synchro Summon, minor ${!!p.minor} (want false); Assault Mode Activate added ${got}` };
+});
 if (bad) process.exit(1);
