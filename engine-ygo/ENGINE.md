@@ -29,6 +29,7 @@ Goat: when a goatformat.com ruling and our card text disagree, the ruling wins (
 - Hand-trigger cases (Fortune Lady Light, Watapon) work as player-level triggers in the card's script.
 - Check a failing test's setup before fixing a card: several "failures" were wrong tests.
 - The ocgcore-wasm writer adds a count byte the core doesn't read for card-order answers. engine-ygo.js `setResponse` sends those as raw bytes.
+- In a shared file (rubric.mjs, ai.js, engine-ygo.js), edit only your own format's entry. Never use replace-all, which hit an identical line in the other format's entry on 2026-12-01.
 - For a big sweep, split the work across checker agents (one batch each) and fixer agents (separate cards each, so nobody edits the same file), with at most about 8 running. Checkers write only in play/.audit/ or a scratchpad.
 
 ## Adding a format (e.g. Perfect Circle)

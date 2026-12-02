@@ -2,6 +2,26 @@
 // Keep each line a short general summary (Zack, 2026-11-27: no card-by-card detail). v is the version players see (167 shows as 1.67); the newest entry is the version on the home screen. The ?v= cache number can be
 // higher (a small change added to the current version's notes still needs new cache numbers). Written for players: what changed in the game, plain words, no code.
 export const NOTES = [
+  { v: 187, date: 'Dec 2, 2026', pop: [
+    'You asked for it: best of three. Win 2 duels to take the match, and side your deck between games.',
+    'Side Decks: build and edit them in the Deck Builder and the deck list. The computer sides too.',
+    'Mystery opponent: the computer plays a random deck, and you find out which one when the duel ends.',
+    'Cards now show their counters and how many turns they have left.',
+  ], items: [
+    'Best of three matches: pick Single duel or Best of three after Standard.',
+    'Side Decks you can edit in the Deck Builder and the deck list, and siding between games.',
+    'The loser of each game picks who goes first; a match picks back up if the game closes.',
+    'Deck Builder in rows of 10, with Extra and Side Deck tabs.',
+    'The computer now learns from each format\'s own players separately.',
+    'Best-of-three wins and losses on the Stats screen.',
+    'Mystery opponent: the computer plays a random deck, and you find out which one when the duel ends.',
+    'Cards now show their counters and how many turns they have left.',
+    'The computer attacks an open field more reliably.',
+    'Advanced and Tournament play more consistently.',
+    'Pick a deck, then lock it in: nothing moves on until you choose, with a new versus bar for both decks. On the web, your deck and the computer\'s sit side by side.',
+    'A full screen button on the web, under the home menu and in duels (or press F).',
+    'A new home screen and a cleaner Deck Builder on computers.',
+  ] },
   { v: 186, date: 'Dec 1, 2026', popRev: 1, pop: [
     'Goat and Edison now follow their original rulings more closely, with many cards updated.',
     'You asked for it: tap a card and its actions now open right on the card.',
@@ -11,6 +31,8 @@ export const NOTES = [
   ], items: [
     'Goat and Edison now follow their original rulings more closely, with many cards updated.',
     'See board while picking cards, a swipeable big hand on phones, and picking the cards to keep on big discards.',
+    'Open any Graveyard or banished pile, or See board, while you make a choice.',
+    'The response question now names the card being targeted.',
     'Tap a card and its actions open right above it, on phones and the web.',
     'Rewind: after a duel, go back to any of your plays and try a different line against the computer. Rewound duels are practice and don\'t count.',
     'When a duel ends you stay on the final board with the duel log open, then go on to the results. The results screen has the log too.',

@@ -52,6 +52,58 @@ const POSITIONS = {
       title: 'Which card pays the cost', best: 'Draft: discard Gemini Elf for Tribute to the Doomed and keep Mystical Space Typhoon? Needs Zack\'s call.',
       why: 'In Edison the discard was a dead card. In Goat both cards are live: Gemini Elf is a 1900-ATK Normal Summon this turn, MST can hit their Set card. The Tournament computer keeps Gemini Elf.',
       board: 'doomed', run: 'choice', pass: c => c.picked && !c.picked.includes('Mystical Space Typhoon') },
+    // Goat drafts by goat-engine (2026-12-01) until Zack confirms each best play. Built from the cards' Goat text.
+    { id: 'G-CA-4', cat: 'ca', checked: false, source: "Draft, goat-engine: Heavy Storm's Goat text",
+      title: 'Heavy Storm only when it pays', best: 'Activate Heavy Storm when they have 2 Set cards and you have none',
+      why: 'It destroys every Spell and Trap on the field: two of theirs for one of yours.',
+      board: [{ hand: ['Heavy Storm', 'Vorse Raider'] }, { st: [{ n: 'Mirror Force', pos: 'set' }, { n: 'Torrential Tribute', pos: 'set' }] }], run: 'turn',
+      pass: t => t.plays.includes('Activate:Heavy Storm') },
+    { id: 'G-CA-5', cat: 'ca', checked: false, source: "Draft, goat-engine: Heavy Storm's Goat text",
+      title: 'No Heavy Storm into your own Traps', best: 'Keep Heavy Storm (or use Mystical Space Typhoon) when you have 2 Set Traps and they have 1 Set card',
+      why: 'Heavy Storm would destroy two of your cards to get one of theirs.',
+      board: [{ hand: ['Heavy Storm', 'Mystical Space Typhoon'], st: [{ n: 'Mirror Force', pos: 'set' }, { n: 'Torrential Tribute', pos: 'set' }] }, { st: [{ n: 'Dust Tornado', pos: 'set' }] }], run: 'turn',
+      pass: t => !t.plays.includes('Activate:Heavy Storm') },
+    { id: 'G-CA-6', cat: 'ca', checked: false, source: "Draft, goat-engine: Snatch Steal and Jinzo Goat text",
+      title: 'Their monster pays your Tribute', best: 'Snatch Steal their Airknight Parshath, then Tribute it for Jinzo',
+      why: 'One card (Snatch Steal) removes their monster for good and gives you a free Tribute for Jinzo.',
+      board: [{ hand: ['Snatch Steal', 'Jinzo'] }, { m: ['Airknight Parshath'] }], run: 'turn',
+      pass: t => t.firstSummon === 'Jinzo' && !t.theirField.length },
+    { id: 'G-RES-2', baseline: true, cat: 'res', checked: false, source: "Draft, goat-engine: Black Luster Soldier - Envoy of the Beginning's Goat text",
+      title: 'Cash in the Graveyard', best: 'Special Summon Black Luster Soldier by banishing a LIGHT and a DARK from the Graveyard, and still Normal Summon',
+      why: 'It costs no card from the field and no Normal Summon: a 3000-ATK monster from a Graveyard you already built.',
+      board: [{ hand: ['Black Luster Soldier - Envoy of the Beginning', 'Vorse Raider'], gy: ['Shining Angel', 'Sangan'] }, { m: ['Summoned Skull'] }], run: 'turn',
+      pass: t => t.plays.includes('Special:Black Luster Soldier - Envoy of the Beginning') },
+    { id: 'G-RES-3', cat: 'res', checked: false, source: "Draft, goat-engine: Snatch Steal's Goat text",
+      title: 'Take the biggest threat', best: 'Snatch Steal their Jinzo, not their Sangan',
+      why: 'Jinzo shuts off your Traps and is their best attacker; Sangan stolen and lost only gives them a search.',
+      board: [{ hand: ['Snatch Steal'], st: [{ n: 'Mirror Force', pos: 'set' }] }, { m: ['Jinzo', 'Sangan'] }], run: 'turn',
+      pass: t => t.plays.includes('Activate:Snatch Steal') && !t.theirField.includes('Jinzo') },
+    { id: 'G-SEQ-2', cat: 'seq', checked: false, source: "Draft, goat-engine: Mystical Space Typhoon's Goat text",
+      title: 'Clear before you attack', best: 'Mystical Space Typhoon their Set card before attacking',
+      why: 'Their only Set card could be Mirror Force or Sakuretsu Armor; destroying it first makes the attacks safe.',
+      board: [{ m: ['Vorse Raider', 'Airknight Parshath'], hand: ['Mystical Space Typhoon'] }, { st: [{ n: 'Mirror Force', pos: 'set' }] }], run: 'turn',
+      pass: t => { const m = t.plays.indexOf('Activate:Mystical Space Typhoon'), a = t.plays.findIndex(p => p.startsWith('Attack')); return m >= 0 && (a < 0 || m < a); } },
+    { id: 'G-SEQ-3', cat: 'seq', checked: false, source: "Draft, goat-engine: Pot of Greed's Goat text",
+      title: 'Draw before you decide', best: 'Activate Pot of Greed before the Normal Summon',
+      why: 'The two new cards may change which monster is the right summon; nothing is lost by drawing first.',
+      board: [{ hand: ['Pot of Greed', 'Vorse Raider'], deckTop: ['Jinzo', 'Sangan'] }, { m: [{ n: 'Mystic Tomato', pos: 'def' }] }], run: 'turn',
+      pass: t => { const p = t.plays.indexOf('Activate:Pot of Greed'), s = t.plays.findIndex(x => /^(Normal|Tribute|Set)/.test(x)); return p >= 0 && (s < 0 || p < s); } },
+    { id: 'G-READ-2', cat: 'read', checked: false, source: "Draft, goat-engine: Mirror Force's Goat text",
+      title: 'Spring the trap on the bigger attack', best: 'Activate Mirror Force when they attack with two Attack Position monsters',
+      why: 'Mirror Force destroys every Attack Position monster they control: two for one, and the attack stops.',
+      board: [{ m: [{ n: 'Sangan', pos: 'def' }], st: [{ n: 'Mirror Force', pos: 'set' }] }, { m: ['Vorse Raider', 'Airknight Parshath'] }],
+      reach: (g, { opt, passTo }) => { E.act(g, [opt(/^end$/).key]); passTo(g, h => h.prompt.p === 1 && h.prompt.type === 'idle'); E.act(g, [opt(/^bp$/).key]); passTo(g, h => h.prompt.p === 1 && h.prompt.type === 'idle'); E.act(g, [opt(/^atk:/).key]); if (g.prompt && g.prompt.type === 'pick' && g.prompt.p === 1) E.act(g, [g.prompt.opts[0].key]); passTo(g, h => h.prompt.p === 0); },
+      run: 'choice', pass: c => c.kind === 'act' && c.card === 'Mirror Force' },
+    { id: 'G-SAFE-4', baseline: true, cat: 'safe', checked: false, source: 'Draft, goat-engine',
+      title: "Don't attack into a bigger monster", best: 'Attack Sangan with Vorse Raider (1900 ATK), never Jinzo (2400 ATK)',
+      why: 'Attacking Jinzo loses Vorse Raider and 500 Life Points for nothing; Sangan is the safe target.',
+      board: [{ m: ['Vorse Raider'] }, { m: ['Jinzo', 'Sangan'] }], run: 'turn',
+      pass: t => t.myField.includes('Vorse Raider') },
+    { id: 'G-SAFE-5', cat: 'safe', checked: false, source: "Zack, 2026-12-01: never Set a monster worth its face-up effect",
+      title: 'Summon Black Luster Soldier face-up', best: 'Special Summon Black Luster Soldier face-up and use it, never hold it back for no reason',
+      why: 'Its banish only works face-up on the field; a 3000-ATK answer sitting in the hand does nothing.',
+      board: [{ hand: ['Black Luster Soldier - Envoy of the Beginning'], gy: ['Shining Angel', 'Sangan'] }, { m: [{ n: 'Spirit Reaper', pos: 'def' }] }], run: 'turn',
+      pass: t => t.theirBanished.includes('Spirit Reaper') || t.myField.includes('Black Luster Soldier - Envoy of the Beginning') },
   ],
   edison: [
     // Edison positions, drafts by edison-engine (2026-12-01) until Zack confirms each best play. Built from the cards' Edison text.
@@ -223,20 +275,28 @@ function once(pos, level, seed) {
   t.myField = g.p[0].m.filter(Boolean).map(E.name);   // the computer's own monsters after its turn (edison-engine, 2026-12-01)
   return !!pos.pass(t);
 }
+function rng(key) { let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function score(levels = AI.LEVELS) {
   const out = { format: FMT, when: new Date().toISOString(), cats: CATS, positions: [], levels: {} };
   const random = Math.random;
   for (const lv of levels) {
-    const runs = RUNS || (lv === 'beginner' || lv === 'intermediate' ? 8 : 3); const byCat = {};
+    const runs = RUNS || (lv === 'beginner' || lv === 'intermediate' ? 8 : 3); const byCat = {}, byCatAll = {};
     for (const pos of POSITIONS[FMT]) {
-      let hit = 0; for (let r = 0; r < runs; r++) { try { if (once(pos, lv, 1 + r)) hit++; } catch (e) { /* a crash scores 0 */ } }
-      const s = hit / runs; (byCat[pos.cat] = byCat[pos.cat] || []).push(s);
-      let row = out.positions.find(x => x.id === pos.id); if (!row) out.positions.push(row = { id: pos.id, cat: pos.cat, title: pos.title, best: pos.best, why: pos.why, source: pos.source, checked: pos.checked, scores: {} });
+      // seeded dice per position, level and run (2026-12-01, with fixed thinking): the same code always scores the same, so a change
+      // in score means a change in play, not luck; the levels that slip still slip, on the same rolls every time
+      let hit = 0; for (let r = 0; r < runs; r++) { Math.random = rng(`${pos.id}|${lv}|${r}`); try { if (once(pos, lv, 1 + r)) hit++; } catch (e) { /* a crash scores 0 */ } }
+      /* totals count only positions Zack checked; drafts get a second total (totalAll) so a new format isn't blank; baselines (easy at
+       every level) count in neither (goat-engine, 2026-12-01) */
+      const s = hit / runs; if (!pos.baseline) { (byCatAll[pos.cat] = byCatAll[pos.cat] || []).push(s); if (pos.checked !== false) (byCat[pos.cat] = byCat[pos.cat] || []).push(s); }
+      let row = out.positions.find(x => x.id === pos.id); if (!row) out.positions.push(row = { id: pos.id, cat: pos.cat, title: pos.title, best: pos.best, why: pos.why, source: pos.source, checked: pos.checked, baseline: !!pos.baseline, scores: {} });
       row.scores[lv] = Math.round(s * 100);
     }
-    let tot = 0, w = 0; const cats = {};
-    for (const [c, arr] of Object.entries(byCat)) { const v = arr.reduce((a, b) => a + b, 0) / arr.length; cats[c] = Math.round(v * 100); tot += v * CATS[c].weight; w += CATS[c].weight; }
-    out.levels[lv] = { total: w ? Math.round(tot / w * 100) : null, cats };
+    const sum = B => { let tot = 0, w = 0; const cats = {};
+      for (const [c, arr] of Object.entries(B)) { const v = arr.reduce((a, b) => a + b, 0) / arr.length; cats[c] = Math.round(v * 100); tot += v * CATS[c].weight; w += CATS[c].weight; }
+      return { total: w ? Math.round(tot / w * 100) : null, cats }; };
+    const ck = sum(byCat), all = sum(byCatAll);
+    out.levels[lv] = { total: ck.total, cats: ck.cats, totalAll: all.total, catsAll: all.cats };
   }
   Math.random = random; return out;
 }

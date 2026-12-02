@@ -62,4 +62,55 @@ report('Elemental HERO Prisma named Gladiator Beast Bestiari: Test Tiger can be 
   return { ok: !before && targeted && names(g, 0, 'm').includes('Gladiator Beast Darius'), msg: `rev ${g.yv}: Tiger before Prisma ${before} (want false), Prisma targeted ${targeted}, A monsters ${names(g, 0, 'm')}` };
 });
 
+/* ---------- a player's report, 2026-12-01: the response question left out the target (Debris Dragon, Pot of Avarice) ---------- */
+// the opponent's activation while a chain builds names what it targets and asks "Respond?" (D.D. Crow is a quick effect, not a trigger)
+for (const [what, a, start, want] of [
+  ['Debris Dragon', { hand: ['Debris Dragon'], gy: ['The White Stone of Legend'] }, g => E.act(g, [g.prompt.opts.find(o => o.key.startsWith('ns:') && H.name(g, o.u) === 'Debris Dragon').key]), /^Debris Dragon was activated targeting The White Stone of Legend\. Respond\?$/],
+  ['Pot of Avarice', { hand: ['Pot of Avarice'], gy: ['Mystic Tomato', 'Sangan', 'Witch of the Black Forest', 'The White Stone of Legend', 'Giant Rat'] }, g => E.act(g, [actOf(g, 'Pot of Avarice').key]), /^Pot of Avarice was activated targeting .*Giant Rat\. Respond\?$/]])
+  report(`${what}: the response question names the target`, () => {
+    const g = duel(a, { hand: ['D.D. Crow'] }); H.passUntil(g, p => p.type === 'idle'); start(g); let text = null;
+    for (let i = 0; i < 30 && g.prompt && g.prompt.type !== 'idle' && text == null; i++) { const p = g.prompt;
+      if (p.p === 1 && p.type === 'respond' && actOf(g, 'D.D. Crow')) { text = p.text; break; }
+      E.act(g, p.type === 'respond' ? ['pass'] : p.type === 'yesno' ? ['y'] : p.opts.slice(0, Math.max(p.min, 1)).map(o => o.key)); }
+    return { ok: text != null && want.test(text), msg: `question: ${JSON.stringify(text)}` };
+  });
+
+/* ---------- a player's report, 2026-12-01: face-down cards named when targeted (Brionac) or attacked after a replay (Ultimate Offering) ---------- */
+// rule (Zack): never name a face-down card to a player who can't see it, in pick lists, attack targets or the log
+const leaks = (g, p, hid) => { const out = []; const pr = g.prompt; if (pr && pr.p === p) { if (hid.test(pr.text || '')) out.push('text: ' + pr.text); for (const o of pr.opts || []) if (hid.test(o.label || '')) out.push('option: ' + o.label); } return out; };
+report('Brionac targeting a Set monster and a Set Trap: neither is named in the pick or the log', () => {
+  const g = duel({ m: ['Brionac, Dragon of the Ice Barrier'], hand: ['Mystic Tomato', 'Mystic Tomato'] }, { m: [{ n: 'Sangan', pos: 'set' }], st: [{ n: 'Mirror Force', pos: 'set' }] });
+  H.passUntil(g, p => p.type === 'idle'); const log0 = g.log.length, bad = []; E.act(g, [actOf(g, 'Brionac, Dragon of the Ice Barrier').key]);
+  let picks = 0; settle(g, g => { bad.push(...leaks(g, 0, /Sangan|Mirror Force/)); const p = g.prompt; if (p.type === 'pick' && p.p === 0 && /hand/.test(p.text)) picks++; return false; });
+  bad.push(...g.log.slice(log0).filter(l => /Sangan|Mirror Force/.test(l)).map(l => 'log: ' + l));
+  return { ok: picks > 0 && !bad.length && g.p[1].hand.length >= 1, msg: `rev ${g.yv}: target picks ${picks}, B hand ${g.p[1].hand.length} (want 1+), named: ${bad.join(' | ') || 'none'}` };
+});
+report('A monster Set by Ultimate Offering during a direct attack is not named in the replay target list', () => {
+  const g = duel({ m: ['Gene-Warped Warwolf'] }, { hand: ['Witch of the Black Forest'], st: [{ n: 'Ultimate Offering', pos: 'up' }] });
+  H.passUntil(g, p => p.type === 'idle'); E.act(g, [g.prompt.opts.find(o => /^bp/.test(o.key)).key]); H.passUntil(g, p => p.type === 'idle');
+  E.act(g, [g.prompt.opts.find(o => o.kind === 'atk' && o.t == null).key]);
+  const bad = []; let offered = false, retarget = false;
+  settle(g, g => { const p = g.prompt; bad.push(...leaks(g, 0, /Witch/));
+    if (p.p === 1 && p.type === 'respond' && !offered) { const u = actOf(g, 'Ultimate Offering'); if (u) { offered = true; E.act(g, [u.key]); return true; } }
+    if (p.p === 1 && p.type === 'choose' && p.opts.some(o => /Set|Face-down/.test(o.label))) { E.act(g, [p.opts.find(o => /Set|Face-down/.test(o.label)).key]); return true; }
+    if (p.p === 0 && p.type === 'yesno') { E.act(g, ['y']); return true; }
+    if (p.p === 0 && p.type === 'pick' && /attack target/i.test(p.text)) { retarget = true; E.act(g, [p.opts[0].key]); return true; }
+    return false; });
+  return { ok: offered && retarget && !bad.length, msg: `rev ${g.yv}: Offering used ${offered}, replay target pick ${retarget}, named: ${bad.join(' | ') || 'none'}` };
+});
+
+/* ---------- card badges, 2026-12-01 (feature request): counters carry their names, timed cards their turns left ---------- */
+report('Royal Magical Library: its counter is named "Spell Counter"', () => {
+  const g = duel({ m: ['Royal Magical Library'], hand: ['Pot of Avarice'], gy: ['Sangan', 'Mystic Tomato', 'Giant Rat', 'Witch of the Black Forest', 'The White Stone of Legend'] }, {});
+  H.passUntil(g, p => p.type === 'idle'); E.act(g, [actOf(g, 'Pot of Avarice').key]); settle(g);
+  const c = g.p[0].m.find(c => c && E.name(c) === 'Royal Magical Library');
+  return { ok: !!c && c.ctr && c.ctrNames && Object.values(c.ctrNames)[0] === 'Spell Counter', msg: `ctr ${JSON.stringify(c && c.ctr)} names ${JSON.stringify(c && c.ctrNames)}` };
+});
+report('Swords of Revealing Light: turns left counts 3, 2, 1 over the opponent\'s turns', () => {
+  const g = duel({ hand: ['Swords of Revealing Light'] }, {}); H.passUntil(g, p => p.type === 'idle'); E.act(g, [actOf(g, 'Swords of Revealing Light').key]); settle(g);
+  const left = () => { const c = g.p[0].st.find(c => c && E.name(c) === 'Swords of Revealing Light'); return c ? c.turnsLeft : 'gone'; };
+  const seq = [left()]; for (let t = 0; t < 6; t++) { settle(g); const o = g.prompt.opts.find(o => /^end/.test(o.key)); E.act(g, [o.key]); settle(g); seq.push(left()); }
+  return { ok: seq.join() === '3,3,2,2,1,1,gone', msg: `at each turn start: ${seq.join(' ')}` };
+});
+
 console.log(bad ? `${bad} FAIL` : 'all ok'); process.exit(bad ? 1 : 0);

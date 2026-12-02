@@ -26,3 +26,5 @@ AI_PLAN.md
 
 # YGOPro sources, pinned by engine-ygo/VERSIONS.json and re-created with node engine-ygo/vendor.mjs fetch (not committed: 130 MB)
 engine-ygo/vendor/
+.env
+.env.*

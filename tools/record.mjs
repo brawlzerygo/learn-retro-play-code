@@ -107,6 +107,22 @@ if (scene === 'roll') {
   for (let i = 0; i < 60; i++) { await sleep(250); try { if (await ev(`!!document.querySelector('[data-go=settings]')`)) break; } catch {} } await sleep(1500);
   await send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1 }, sid);
   await click('[data-go=settings]'); await sleep(1600); await click('#setList [data-prev]'); secs = 2;
+} else if (scene === 'siding') {
+  // best of three (1.87): pick Best of three, lose game 1, side two cards in, pick who goes first, game 2 starts with the score on the board
+  await ev(`localStorage.setItem('lrplay:seenv','999');localStorage.removeItem('lrplay:resume');1`);
+  const idle = async () => { for (let i = 0; i < 80; i++) { await sleep(250); if (await ev(`(()=>{const D=self.__lr&&self.__lr.D;return !!(D&&D.prompt&&!D.busy)})()`)) return; } };
+  await click('#mainMenu .mi[data-go=mode]'); await sleep(600);
+  await send('Page.startScreencast', { format: 'jpeg', quality: 82, everyNthFrame: 1 }, sid); await sleep(500);
+  await click('[data-mode=standard]'); await sleep(1600); await click('[data-bo=bo3]'); await sleep(900);
+  globalThis.recPaused = true;
+  await click('.fmt[data-fmt=edison]'); await sleep(900); await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[0].click();return 1})()`); await sleep(2600); await ev(`(()=>{const d=document.querySelectorAll('#s-deck .dk')[1];d&&d.click();return 1})()`); await sleep(600);
+  await click('#duelGo'); await sleep(9000); await idle(); globalThis.recPaused = false;
+  await sleep(2200); await click('#tMenu'); await sleep(900); await click('[data-a=giveup]'); await sleep(900);
+  await ev(`(()=>{const d=[...document.querySelectorAll('.dlg')].pop();(d.querySelector('[data-y]')||d.querySelector('.pri')).click();return 1})()`); await sleep(5200);
+  await click('#postBar [data-p=side]'); await sleep(2400);
+  for (const [z, i] of [['m', 38], ['s', 9], ['m', 39], ['s', 10]]) { await click(`#sideScr [data-z=${z}][data-i="${i}"]`); await sleep(900); }
+  await click('#sideScr [data-fp="1"]'); await sleep(1100); await click('#sideScr [data-go]'); await sleep(800);
+  globalThis.recPaused = true; await sleep(9000); await idle(); globalThis.recPaused = false; secs = 3.5;
 } else if (scene === 'packs') {
   await click('#mainMenu .mi[data-go=mode]'); await sleep(500); await click('[data-mode=sealed]'); await sleep(700); await click('[data-spool=goat]'); await sleep(900);
   await send('Page.startScreencast', { format: 'jpeg', quality: 82, everyNthFrame: 1 }, sid); await sleep(400);

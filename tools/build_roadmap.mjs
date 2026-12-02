@@ -5,8 +5,10 @@
 // add a new id to the Worker before it goes live. A planned item with several real choices is a group whose sub-items get the votes.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), play = path.join(here, '..');
-const { NOTES } = await import(pathToFileURL(path.join(play, 'js/notes.js')));
-const { BUGFIXES } = await import(pathToFileURL(path.join(play, 'js/bugfixes.js')));
+// NOTES_DIR=<folder> reads the notes from elsewhere, e.g. the live build (play-site/js) when play/ holds an unreleased version
+const ND = process.env.NOTES_DIR ? path.resolve(process.env.NOTES_DIR) : path.join(play, 'js');
+const { NOTES } = await import(pathToFileURL(path.join(ND, 'notes.js')));
+const { BUGFIXES } = await import(pathToFileURL(path.join(ND, 'bugfixes.js')));
 const SOON = [
   { t: 'Smarter CPU', d: 'The CPU keeps learning from how players play, with smarter plays on every level.' },
   { t: 'Tournament mode', d: 'A 16-player bracket against CPU opponents. Win 4 in a row.' },

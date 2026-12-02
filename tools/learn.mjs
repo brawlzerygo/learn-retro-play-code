@@ -8,7 +8,7 @@
 //   summon   a monster its owner could Set or Normal Summon face-up, and did one of them
 //   respond  a card that could be activated in a response window (by window kind, AI.windowKind), and whether it was
 // Data: play/.duels/raw (the saved duels, gitignored), play/.duels/spots (each duel's spots, replayed once).
-// Report: notes/sessions/game-engine/learned/<date>.md. Changes reach the live game with the next game release (Zack, 2026-11-30).
+// Report: notes/sessions/game-engine/learned/<date>.md (both formats), plus one per format in notes/sessions/<fmt>-engine/learned/. Changes reach the live game with the next game release (Zack, 2026-11-30).
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const PLAY = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), '..'), ROOT = path.join(PLAY, '..');
 const DRY = process.argv.includes('--dry');
@@ -40,7 +40,7 @@ await Promise.all(Array.from({ length: 6 }, async () => { while (want.length) { 
 // YGOPro stand-in (Zack, 2026-12-01: "continue learning from players after the engine swap... configured right for pre and post
 // swap"). A duel that failed is tried again whenever its engine changes (eng, a fingerprint of that engine's files); a saved story
 // from an older sweep is redone when SV changes.
-const SV = 2;
+const SV = 3; // 3: every decision recorded (dec), brain split step 6 part 2 (2026-12-01)
 const LIVE = fs.existsSync(path.join(ROOT, 'play-site')) ? path.join(ROOT, 'play-site') : PLAY;
 // the old engine, for duels saved before the switch: the live build's copy while it still ships one, else the newest live build in
 // play-site's history that had it (the old engine leaves the game after 1.84; old duels keep replaying from that history)
@@ -98,7 +98,7 @@ for (const f of fs.readdirSync(RAW)) {
   if (fs.existsSync(out)) { const o = JSON.parse(fs.readFileSync(out, 'utf8')); if (o.sv === SV && (!o.err || (isY ? o.eng === engY : o.vt))) continue; }
   const play1 = (C, engName) => {
   const EE = C.EdisonEngine, AA = C.EdisonAI;
-  const rec = { id: row.id, format: r.format, level: row.level, result: row.result, why: row.why, pid: row.pid, first: r.first || 0, engine: isY ? 'ygo' : 'old', spots: [], story: [], err: null, eng: engName, sv: SV };
+  const rec = { id: row.id, format: r.format, level: row.level, result: row.result, why: row.why, pid: row.pid, first: r.first || 0, engine: isY ? 'ygo' : 'old', spots: [], story: [], dec: [], err: null, eng: engName, sv: SV };
   try {
     if (C.__fmt !== r.format) { EE.init(C.FORMATS[r.format].cards, { format: r.format }); C.__fmt = r.format; }
     const g = EE.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1 });
@@ -116,10 +116,18 @@ for (const f of fs.readdirSync(RAW)) {
         const w = AA.windowKind(pr.text), used = key.startsWith('a:') ? nameOf(+key.split(':')[1]) : null;
         for (const n of new Set(pr.opts.filter(o => o.key.startsWith('a:')).map(o => nameOf(o.u)))) if (n) rec.spots.push({ who, kind: 'respond', card: n + '@' + w, pick: used === n ? 1 : 0 });
       }
+      // every decision with a real choice (2+ options), both seats: the options and the pick as kind:card, and both sides' Life
+      // Points, hand and field (Zack, 2026-12-01: train the new levels on what players actually do, not on the old computer)
+      if (pr.opts && pr.opts.length >= 2) {
+        const lab = o => { const k = (o.key || '').split(':')[0], n = o.u != null ? nameOf(o.u) : null; return n ? `${o.kind || k}:${n}` : (o.label && !n && k !== 'pass' && k !== 'y' && k !== 'n' ? `${k}:${o.label}` : k); };
+        const byKey = new Map(pr.opts.map(o => [o.key, o])), pick = (r.history[i] || []).map(k => byKey.has(k) ? lab(byKey.get(k)) : String(k));
+        const sm = p => { const P = g.p[p]; return [P.lp, P.hand.length, P.m.filter(Boolean).length, P.st.filter(Boolean).length]; };
+        rec.dec.push({ w: who, t: g.turnNo, tp: g.tp === pr.p ? 1 : 0, ph: g.phase, ty: pr.type, wk: pr.type === 'respond' ? AA.windowKind(pr.text) : undefined, o: pr.opts.map(lab), c: pick, s: [sm(pr.p), sm(1 - pr.p)] });
+      }
       EE.act(g, r.history[i], r.pzs && r.pzs[i]);
     }
     rec.story.push({ t: g.turnNo, tp: g.tp, end: true, s: [snap(g, 0), snap(g, 1)] });
-  } catch (e) { rec.err = e.message; rec.spots = []; rec.story = []; }
+  } catch (e) { rec.err = e.message; rec.spots = []; rec.story = []; rec.dec = []; }
   return rec; };
   if (!isY) oldCtx();
   let rec = isY ? play1(Y, engY) : ctx ? play1(ctx, eng) : { id: row.id, err: 'no old engine to replay on', eng: 'none', sv: SV, spots: [], story: [] };
@@ -139,6 +147,30 @@ for (const f of fs.readdirSync(SPOTS)) {
     if (s.who === 'P') { x.n++; x.y += s.pick; x.ids.add(d.pid); } else { x.cn++; x.cy += s.pick; }
   }
 }
+// 3b. every decision and a skill rating per player (brain split step 6 part 2, Zack 2026-12-01: "train it from the beginning on this
+// player-led human data"; the difficulty a player picks and how they do against it are the skill signal). Each computer level is an
+// anchor (Beginner 800, Intermediate 1000, Advanced 1200, Tournament 1400); a player starts at 1000 and moves after every finished
+// duel, Elo style, in the order the duels were played (faster for the first 10). The band is the level their rating sits nearest:
+// the new levels each learn from the band that plays like them. Written to play/.duels/players-<fmt>.json (local, gitignored).
+const ANCHOR = { beginner: 800, intermediate: 1000, advanced: 1200, tournament: 1400 }, BANDS = Object.keys(ANCHOR);
+const RATE = {}, DEC = {};
+for (const f of FMTS) { RATE[f] = {}; DEC[f] = { P: 0, C: 0, duels: 0 }; }
+const rows = fs.readdirSync(SPOTS).map(f => JSON.parse(fs.readFileSync(path.join(SPOTS, f), 'utf8'))).filter(d => !d.err && RATE[d.format]).sort((a, b) => a.id - b.id);
+for (const d of rows) {
+  if (d.dec && d.dec.length) { DEC[d.format].duels++; for (const x of d.dec) DEC[d.format][x.w]++; }
+  if (!d.pid || !ANCHOR[d.level] || !/^(win|loss|draw)$/.test(d.result)) continue;
+  const R = RATE[d.format], p = R[d.pid] || (R[d.pid] = { r: 1000, n: 0, w: 0, lv: {} });
+  const exp = 1 / (1 + Math.pow(10, (ANCHOR[d.level] - p.r) / 400)), sc = d.result === 'win' ? 1 : d.result === 'draw' ? 0.5 : 0;
+  p.r += (p.n < 10 ? 40 : 24) * (sc - exp); p.n++; p.w += sc; p.lv[d.level] = (p.lv[d.level] || 0) + 1;
+}
+const bandOf = r => BANDS.reduce((b, l) => Math.abs(ANCHOR[l] - r) < Math.abs(ANCHOR[b] - r) ? l : b, 'beginner');
+const BANDN = {};
+for (const f of FMTS) { BANDN[f] = Object.fromEntries(BANDS.map(b => [b, 0]));
+  const out = Object.fromEntries(Object.entries(RATE[f]).map(([pid, x]) => { const b = bandOf(x.r); if (x.n >= 5) BANDN[f][b]++; return [pid, { rating: Math.round(x.r), duels: x.n, winRate: +(x.w / x.n).toFixed(2), band: b, picked: x.lv }]; }));
+  fs.writeFileSync(path.join(PLAY, `.duels/players-${f}.json`), JSON.stringify(out)); } // local data, written on dry runs too
+const skillLines = fmt => { const F = fmt === 'goat' ? 'Goat' : 'Edison', n = Object.keys(RATE[fmt]).length, b = BANDN[fmt];
+  return [`## Every decision and player skill (${F})`, `- Decisions recorded: ${DEC[fmt].P} by players and ${DEC[fmt].C} by the computer, in ${DEC[fmt].duels} duels.`,
+    `- Players rated: ${n}. With 5 or more duels, the level they play like: Beginner ${b.beginner}, Intermediate ${b.intermediate}, Advanced ${b.advanced}, Tournament ${b.tournament}.`]; };
 const pct = x => Math.round(100 * x);
 const learned = { updated: today };
 const near = [];
@@ -259,6 +291,7 @@ const rep = [`# What the computer learned from players, ${today}`, '',
   ...FMTS.flatMap(fmt => [`## Every pattern the ${fmt === 'goat' ? 'Goat' : 'Edison'} brain follows (${ND[fmt]} duels, ${PL[fmt].size} players)`, '### Set or face-up', ...(comp(fmt, 'summon', 'set', 'Set').length ? comp(fmt, 'summon', 'set', 'Set') : ['- none']),
   '### Response windows', ...(comp(fmt, 'respond', 'use', 'used').length ? comp(fmt, 'respond', 'use', 'used') : ['- none']), '']),
   '## Big differences below the bar (for review, not learned)', ...(near.length ? near.slice(0, 15).map(x => '- ' + x) : ['- none']), '',
+  ...FMTS.flatMap(f => [...skillLines(f), '']),
   '## Whole duels (every sweep; history in learned/duel-patterns.json)', ...wholeDuel(), '',
   '## Principles to check (best players differ from the weakest, and the computer plays like the weakest)', ...(H.flags.length ? H.flags.map(x => '- ' + x) : ['- none this run'])].join('\n');
 const RD = path.join(ROOT, 'notes/sessions/game-engine/learned'); fs.mkdirSync(RD, { recursive: true });
@@ -268,5 +301,21 @@ if (changed && guards === 'passed' && !DRY) for (const who of ['game-engine', 'd
   const f = path.join(ROOT, 'notes/sessions/inbox', who + '.md'); if (!fs.existsSync(f)) continue;
   const line = `- ${today} from learn sweep (automatic): the computer learned new player patterns (${diff.length} changes) and js/ai.js's LEARNED block was updated, guards passed. Report: notes/sessions/game-engine/learned/${today}.md.` + (who === 'duel-simulator' ? ' It ships with the next game release (sync first).' : '') + '\n';
   const t = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, t.includes('## Open\n') ? t.replace('## Open\n', '## Open\n' + line) : t + line);
+}
+// per format (brain split step 4, 2026-12-01): each format engine gets its own report in notes/sessions/<fmt>-engine/learned/<date>.md,
+// and a line in its inbox when its own patterns changed; game-engine keeps the full report above and its one-line note
+for (const fmt of FMTS) {
+  const F = fmt === 'goat' ? 'Goat' : 'Edison', mine = diff.filter(x => x.startsWith(fmt + ', ')).map(x => x.slice(fmt.length + 2));
+  const fr = [`# What the ${F} brain learned from players, ${today}`, '',
+    `${ND[fmt]} ${F} duels from ${PL[fmt].size} players. Changes to the ${F} patterns: ${mine.length ? mine.length + (DRY ? ' (dry run, not written)' : '') : 'none'}. Guards: ${guards}.`, '',
+    '## Changes since last run', ...(mine.length ? mine.map(x => '- ' + x) : ['- none']), '',
+    '### Set or face-up', ...(comp(fmt, 'summon', 'set', 'Set').length ? comp(fmt, 'summon', 'set', 'Set') : ['- none']),
+    '### Response windows', ...(comp(fmt, 'respond', 'use', 'used').length ? comp(fmt, 'respond', 'use', 'used') : ['- none']), '',
+    ...skillLines(fmt), '',
+    `Full report for both formats (whole duels, principles to check): notes/sessions/game-engine/learned/${today}.md`].join('\n');
+  const FD = path.join(ROOT, `notes/sessions/${fmt}-engine/learned`); fs.mkdirSync(FD, { recursive: true }); fs.writeFileSync(path.join(FD, today + '.md'), fr + '\n');
+  if (mine.length && guards === 'passed' && !DRY) { const f = path.join(ROOT, 'notes/sessions/inbox', fmt + '-engine.md');
+    if (fs.existsSync(f)) { const line = `- ${today} from learn sweep (automatic): the ${F} brain learned ${mine.length} pattern change${mine.length > 1 ? 's' : ''} from players; guards passed. Report: notes/sessions/${fmt}-engine/learned/${today}.md\n`;
+      const t = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, t.includes('## Open\n') ? t.replace('## Open\n', '## Open\n' + line) : t + line); } }
 }
 console.log(rep);

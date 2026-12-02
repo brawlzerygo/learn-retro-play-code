@@ -2,30 +2,44 @@
 import { load } from '../test.mjs';
 const ctx = await load(), E = ctx.EdisonEngine, AI = ctx.EdisonAI;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+// Split per brain (brain split step 3, 2026-12-01): shared guards (must-do plays and rules every format follows), Edison guards and
+// Goat guards. Each format engine runs its own set with the shared one: node ai-guards.mjs edison | goat | shared | all (default all).
+const ONLY = (process.argv[2] || 'all').toLowerCase(), RUN = grp => ONLY === 'all' || grp === 'shared' || ONLY === grp;
 const F = ctx.FORMATS.edison; E.init(F.cards, { format: 'edison' });
 const FILL = 'Gene-Warped Warwolf', id = n => F.cards.find(c => c.n === n).id, mk = () => ({ name: 't', main: Array(40).fill(id(FILL)), extra: [] });
 const dz = b => E.newDuel({ decks: [mk(), mk()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], board: b });
 const optX = (g, re) => g.prompt.opts.find(o => re.test(o.key) || re.test(o.label));
 const passMine = (g, p) => { for (let i = 0; i < 30 && g.prompt && g.prompt.type === 'respond' && g.prompt.p === p; i++) E.act(g, ['pass']); };
 const LV = AI.LEVELS, N = lv => lv === 'beginner' ? 20 : 2;
+if (RUN('shared')) { // shared
 // AI5: Gravekeeper's Spy is Set, never Normal Summoned face-up
 for (const lv of LV) { let up = 0; for (let i = 0; i < N(lv); i++) { const g = dz([{ hand: ["Gravekeeper's Spy"] }, {}]); const u = g.p[0].hand.find(c => E.name(c) === "Gravekeeper's Spy").u; if (AI.decide(g, 0, lv)[0] === 'ns:' + u) up++; } ok(!up, `AI5 ${lv}: Gravekeeper's Spy never Normal Summoned face-up (${up})`); }
+}
+if (RUN('shared')) { // shared
 // AI6: Mirror Force against a lethal attack
-const lethal = () => { const g = dz([{ m: [FILL] }, { lp: 1900, st: [{ n: 'Mirror Force', pos: 'set' }] }]); E.act(g, ['bp']); passMine(g, 0); E.act(g, [optX(g, /^atk:\d+:d$/).key]); passMine(g, 0); return g; };
+var lethal = () => { const g = dz([{ m: [FILL] }, { lp: 1900, st: [{ n: 'Mirror Force', pos: 'set' }] }]); E.act(g, ['bp']); passMine(g, 0); E.act(g, [optX(g, /^atk:\d+:d$/).key]); passMine(g, 0); return g; };
 for (const lv of LV) { let miss = 0; for (let i = 0; i < N(lv); i++) { const g = lethal(); const mf = g.p[1].st.find(Boolean); if (AI.decide(g, 1, lv)[0] !== optX(g, new RegExp('^a:' + mf.u + ':')).key) miss++; } ok(!miss, `AI6 ${lv}: Mirror Force against a lethal attack (missed ${miss})`); }
+}
+if (RUN('shared')) { // shared
 // AI7: take the win
 for (const lv of LV) { let miss = 0; for (let i = 0; i < N(lv); i++) { const g = dz([{ m: [FILL] }, { lp: 1500 }]); E.act(g, ['bp']); passMine(g, 0); if (!/^atk:/.test(AI.decide(g, 0, lv)[0])) miss++; } ok(!miss, `AI7 ${lv}: attacks for the win (missed ${miss})`); }
+}
+if (RUN('shared')) { // shared
 // AI8: chain it or lose it (a Set Scapegoat targeted by Mystical Space Typhoon)
 for (const lv of LV) { let miss = 0; for (let i = 0; i < N(lv); i++) {
   const g = dz([{ hand: ['Mystical Space Typhoon'] }, { m: [FILL], st: [{ n: 'Scapegoat', pos: 'set' }] }]); const sg = g.p[1].st.find(Boolean);
   E.act(g, [optX(g, new RegExp('^a:' + g.p[0].hand[0].u + ':')).key]); if (g.prompt.type === 'pick') E.act(g, [g.prompt.opts.find(o => o.u === sg.u).key]); passMine(g, 0);
   const o = optX(g, new RegExp('^a:' + sg.u + ':')); if (!o || AI.decide(g, 1, lv)[0] !== o.key) miss++; } ok(!miss, `AI8 ${lv}: chains the Set Scapegoat Mystical Space Typhoon targets (missed ${miss})`); }
+}
+if (RUN('shared')) { // shared
 // AI9: a low-ATK monster Special Summoned with a choice of position goes to Defense (Treeborn Frog coming back)
 for (const lv of LV) { let atk = 0, asked = 0; for (let i = 0; i < N(lv); i++) {
   const g = dz([{ m: [FILL] }, { gy: ['Treeborn Frog'] }]); E.act(g, ['end']);
   for (let k = 0; k < 30 && g.prompt && !(g.prompt.type === 'choose' && /which position/.test(g.prompt.text)) && g.phase !== 'main1'; k++) { const pr = g.prompt; E.act(g, [pr.type === 'yesno' ? 'y' : pr.type === 'respond' ? 'pass' : pr.opts[0].key]); }
   if (g.prompt && g.prompt.type === 'choose' && /Treeborn Frog: which position/.test(g.prompt.text)) { asked++; const k = AI.decide(g, 1, lv)[0]; if (!/Defense/.test(g.prompt.opts.find(o => o.key === k).label)) atk++; } }
   ok(asked > 0 && !atk, `AI9 ${lv}: Treeborn Frog comes back in Defense Position (Attack ${atk}, asked ${asked}; at least one asked case required)`); }
+}
+if (RUN('shared')) { // shared
 // AI10: a card it could play now is not paid as a discard cost
 for (const lv of LV) { let bad = 0; for (let i = 0; i < N(lv); i++) {
   const g = dz([{ hand: ['Tribute to the Doomed', 'Mystical Space Typhoon', 'Gemini Elf'] }, { m: [FILL], st: [{ n: 'Mirror Force', pos: 'set' }] }]);
@@ -33,8 +47,12 @@ for (const lv of LV) { let bad = 0; for (let i = 0; i < N(lv); i++) {
   AI.decide(g, 0, lv); E.act(g, [optX(g, new RegExp('^a:' + ttd.u + ':')).key]);
   for (let k = 0; k < 5 && g.prompt && !(g.prompt.type === 'pick' && g.prompt.p === 0 && g.prompt.opts.some(o => o.u === mst.u)); k++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.opts[0].key]);
   if (!g.prompt || g.prompt.type !== 'pick') { bad++; continue; } if (AI.decide(g, 0, lv).includes('u' + mst.u)) bad++; } ok(!bad, `AI10 ${lv}: keeps the live Mystical Space Typhoon when paying a discard (${bad})`); }
+}
+if (RUN('shared')) { // shared
 // AI11: the Hint plays what Tournament plays
 { const random = Math.random; Math.random = () => 0.5; try { const g1 = lethal(), g2 = lethal(); ok(AI.best(g1, 1, 'tournament').keys.join() === AI.decide(g2, 1, 'tournament').join(), 'AI11: the Hint and Tournament agree'); } finally { Math.random = random; } }
+}
+if (RUN('shared')) { // shared
 // AI12: a floodgate like Jinzo is never Set when it can be Summoned face-up (Zack, 2026-12-01: "jinzo should never be set"), both formats
 for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.cards, { format: fmt }); const idf = n => Fm.cards.find(c => c.n === n).id;
   const mkf = () => ({ name: 't', main: Array(40).fill(idf(fmt === 'goat' ? 'Mystic Tomato' : 'Gene-Warped Warwolf')), extra: [] });
@@ -43,11 +61,15 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
     const j = g.p[0].hand.find(c => E.name(c) === 'Jinzo'); if (!optX(g, new RegExp('^set:' + j.u + '$'))) { set = -1; break; }
     if (AI.decide(g, 0, lv)[0] === 'set:' + j.u) set++; if (i === 0 && lv === 'tournament' && AI.best(g, 0, 'tournament').keys[0] === 'set:' + j.u) set++; }
     ok(set === 0, `AI12 ${fmt} ${lv}: Jinzo is never Set off Sangan (${set < 0 ? 'no Set option offered' : set})`); } }
+}
+if (RUN('goat')) { // goat
 // AI13: a Set monster isn't worth its face-up effect (the root of AI12): face-up Jinzo scores well above a Set one; Set Sangan keeps its worth
 { const Fm = ctx.FORMATS.goat; E.init(Fm.cards, { format: 'goat' }); const idf = n => Fm.cards.find(c => c.n === n).id; const mkf = () => ({ name: 't', main: Array(40).fill(idf('Mystic Tomato')), extra: [] });
   const v = (n, pos) => AI.evaluate(E.newDuel({ decks: [mkf(), mkf()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], board: [{ m: [{ n, pos }] }, {}] }), 0);
   const jz = v('Jinzo', 'atk') - v('Jinzo', 'set'), sg = v('Sangan', 'atk') - v('Sangan', 'set');
   ok(jz > 800, `AI13: face-up Jinzo is worth more than a Set one (by ${Math.round(jz)})`); ok(sg < 400, `AI13: a Set Sangan keeps its search's worth (gap ${Math.round(sg)})`); }
+}
+if (RUN('goat')) { // goat
 // AI14: Zack's Goat demo turn (2026-12-01): Jinzo first, Black Luster Soldier banishes Spirit Reaper (battle can't remove it), Jinzo runs
 // over Airknight Parshath, and Mystical Space Typhoon isn't spent on a Trap that Jinzo already shuts off
 { const Fm = ctx.FORMATS.goat; E.init(Fm.cards, { format: 'goat' }); const idf = n => Fm.cards.find(c => c.n === n).id; const mkf = () => ({ name: 't', main: Array(40).fill(idf('Mystic Tomato')), extra: [] });
@@ -63,6 +85,8 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
     const first = plays.find(x => /^(Tribute|Special|Normal)/.test(x));
     ok(first === 'Tribute:Jinzo' && g.p[1].ban.some(c => E.name(c) === 'Spirit Reaper') && !g.p[1].m.some(Boolean) && !plays.includes('Activate:Mystical Space Typhoon'),
       `AI14 ${lv}: Jinzo first, Reaper banished, their field empty, MST kept (${plays.join(', ')})`); } } finally { Math.random = random; } }
+}
+if (RUN('goat')) { // goat
 // AI15: timing principles from the player sweep (2026-12-01): draws, revivals and steals before the Normal Summon; Call of the Haunted
 // waits past their Main Phase; Trap Dustshoot goes off at its first chance on their turn
 { const Fm = ctx.FORMATS.goat; E.init(Fm.cards, { format: 'goat' }); const idf = n => Fm.cards.find(c => c.n === n).id;
@@ -82,6 +106,8 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
     const dust = run([{ st: [{ n: 'Trap Dustshoot', pos: 'set' }], m: ['Sangan'] }, { hand: ['Jinzo', 'Breaker the Magical Warrior', 'Sangan', 'Book of Moon', 'Sinister Serpent'] }], 'Trap Dustshoot');
     ok(dust[0] === 'main1:used' || /used/.test(dust[0] || ''), `AI15: Trap Dustshoot at its first chance (${dust.join(', ')})`);
   } finally { Math.random = random; } }
+}
+if (RUN('shared')) { // shared
 // AI16: every level goes to battle against an open field (a player's report R-1034, 2026-11-30: Intermediate never attacked).
 // Beginner still slips at its usual rate, so it only needs to attack most of the time.
 { E.init(F.cards, { format: 'edison' }); const random = Math.random;
@@ -92,6 +118,8 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
       const g = dz([{ m: [FILL, 'Junk Synchron'], turn: 2 }, {}]); for (let k = 0; k < 10 && g.prompt && g.prompt.type !== 'idle'; k++) E.act(g, ['pass']);
       if (AI.decide(g, 0, lv)[0] === 'bp') bp++; }
     ok(lv === 'beginner' ? bp >= n * 0.5 : bp === n, `AI16 ${lv}: goes to the Battle Phase against an empty field (${bp}/${n})`); } } finally { Math.random = random; } }
+}
+if (RUN('edison')) { // edison
 // AI17-19: a player's Dragon Turbo report (2026-12-01). One turn of player A's, at every level but Beginner (its slips are by design).
 { const Fm = ctx.FORMATS.edison; E.init(Fm.cards, { format: 'edison' }); const idf = n => Fm.cards.find(c => c.n === n).id;
   const mkf = () => ({ name: 't', main: Array(40).fill(idf('Gene-Warped Warwolf')), extra: [] });
@@ -115,4 +143,14 @@ for (const fmt of ['edison', 'goat']) { const Fm = ctx.FORMATS[fmt]; E.init(Fm.c
     const c1 = turn([{ st: ['Super Rejuvenation'], hand: ['Trade-In', 'Blue-Eyes White Dragon'], turn: 2 }, {}], lv);
     const ti = c1.did.indexOf('a:Trade-In'), sr = c1.did.indexOf('a:Super Rejuvenation');
     ok(ti >= 0 && sr > ti, `AI19 ${lv}: Super Rejuvenation activated after Trade-In discards Blue-Eyes (${c1.did.join(', ')})`); } } finally { Math.random = random; } }
-console.log(fails ? `${fails} failed` : 'Computer guards passed on YGOPro.'); process.exit(fails ? 1 : 0);
+}
+if (RUN('shared')) { // shared
+// AI20: an attack is worth whatever ending the battle after it leads to (2026-12-01, from every player decision: Tournament ended its
+// Battle Phase into an empty field because only "end battle" reached its Main Phase 2 Synchro in the lookahead). A behavior check: the
+// saved-duel positions that showed the bug replay only from local duel data (play/.duels, ids 3609 and others)
+{ E.init(F.cards, { format: 'edison' }); const random = Math.random; Math.random = () => 0.5;
+  try { const g = dz([{ m: ['Junk Synchron', 'Gene-Warped Warwolf'], extra: ['Black Rose Dragon'] }, { lp: 8000 }]); E.act(g, ['bp']);
+    const k = AI.decide(g, 0, 'tournament'); ok(/^atk:/.test(k[0]), `AI20 tournament: attacks the empty field before its Main Phase 2 Synchro (${k.join(' ')})`); }
+  finally { Math.random = random; } }
+}
+console.log(fails ? `${fails} failed` : `Computer guards passed on YGOPro (${ONLY === 'all' ? 'all' : ONLY === 'shared' ? 'shared' : 'shared + ' + ONLY}).`); process.exit(fails ? 1 : 0);

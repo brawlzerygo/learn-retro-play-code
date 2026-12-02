@@ -1005,3 +1005,490 @@ html[data-scr=duel] #lr-consent,html[data-scr=build] #lr-consent,html[data-scr=l
 .keepbar .gb[disabled]{opacity:.55}
 #stage #hand .hc.keep{outline:4px solid #6fcf8e;outline-offset:0;box-shadow:0 0 16px rgba(111,207,142,.75)!important}
 #hand .hc.dim{filter:brightness(.42) saturate(.6)}
+/* Deck Builder in rows of 10 with Extra / Side tabs (1.87, Zack OK'd the mock-up 2026-12-01) */
+#bDeck{overflow-y:auto}
+#bDeck .dsec{display:flex;gap:10px;align-items:baseline;margin:2px 0 8px}
+#bDeck .dsec .dsl{font:700 14px 'Space Mono',monospace;color:var(--acc);letter-spacing:.1em;text-transform:uppercase}
+#bDeck .dsec i{font:400 13px 'Space Mono',monospace;color:#9a8d7c;font-style:normal}
+#bDeck .r10{display:grid;grid-template-columns:32px repeat(10,minmax(0,1fr));gap:6px;align-items:center;max-width:820px}
+#bDeck .r10 .rn{font:400 13px 'Space Mono',monospace;color:#7d705f;text-align:right;padding-right:4px}
+#bDeck .r10 .x{position:relative;cursor:pointer}
+#bDeck .r10 .x img{display:block;width:100%;aspect-ratio:421/614;object-fit:cover;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.55)}
+#bDeck .r10 .x:hover img{box-shadow:0 0 0 2px var(--acc)}
+#bDeck .r10 .x.slot{aspect-ratio:421/614;border:1.5px dashed rgba(255,255,255,.2);border-radius:3px;cursor:default}
+#bDeck .r10 .x.gap{visibility:hidden;cursor:default}
+#bDeck .ltabs{display:flex;gap:8px;align-items:center;margin:16px 0 8px;max-width:820px}
+#bDeck .ltabs button{border:1px solid rgba(255,255,255,.18);background:#1d1611;color:#d9cdbb;font:700 13px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:5px;cursor:pointer}
+#bDeck .ltabs button.on{background:var(--acc);color:#140a04;border-color:var(--acc)}
+#bDeck .ltabs span{margin-left:auto;color:#9a8d7c;font:400 12px 'Space Mono',monospace}
+#bDeck .lowz{min-height:60px;border-radius:6px}
+#bDeck .dropme.sm{padding:18px;min-height:0}
+#stage.m #bDeck .r10{grid-template-columns:24px repeat(10,minmax(0,1fr));gap:4px}
+#stage.m #bDeck .r10 .rn{font-size:10px;padding-right:2px}
+#stage.m #bDeck .ltabs button{font-size:11.5px;padding:8px 10px}
+#stage.m #bDeck .ltabs span{display:none}
+#stage.m #bDeck .dsec .dsl{font-size:12.5px}
+#stage.m #bDeck .dsec i{font-size:11.5px}
+#stage:not(.m) .bstat{display:flex;gap:18px;white-space:nowrap;margin-top:0}
+#stage:not(.m) .bstat span{white-space:nowrap}
+#stage:not(.m) #s-build .bkeys .kh{white-space:nowrap}
+#stage:not(.m) #s-build .keybar{gap:22px;padding:0 60px}
+#dlist .qadd .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.03)!important;color:#d9cdbb;cursor:pointer}
+#dlist .qadd .card span{font:300 34px/1 'Space Grotesk',sans-serif}
+#dlist .qadd .card b{font:700 12px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+#dlist .qadd:hover .card{border-color:var(--acc);color:var(--acc)}
+/* best of three (1.87): the match pick, the score on the board, siding between games */
+#stage:not(.m) .matchrow{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+#stage.m .matchrow .fmt{height:210px}
+#stage.m:not(.ml) #s-match .htitle{padding-top:calc(var(--sat) + 68px)!important}
+#stage.m #s-match .keybar{display:none!important}
+.mscore{position:absolute;z-index:12;left:40px;top:112px;display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:6px;background:rgba(13,10,8,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font:400 15px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#b9ab98;pointer-events:none}
+.mscore b{color:#f3ead9;font-weight:700}
+.mscore[hidden]{display:none}
+#stage.m .mscore{left:12px;top:calc(var(--sat) + 54px);font-size:10.5px;padding:3px 8px;gap:6px}
+.sidescr{position:absolute;inset:40px 120px;z-index:60;display:flex;flex-direction:column;gap:14px;padding:28px 34px;overflow:hidden}
+.sidescr .sh h2{margin:0;font-size:46px}
+.sidescr .sc{font:400 18px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#b9ab98;margin:6px 0}
+.sidescr .sc b{color:var(--acc);font-size:24px}
+.sidescr .sh p{margin:4px 0 0;font-size:16px;max-width:900px}
+.sidescr .sb{flex:1;overflow-y:auto;min-height:0}
+.sidescr .dsec{display:flex;gap:10px;align-items:baseline;margin:10px 0 8px}
+.sidescr .dsec .dsl{font:700 15px 'Space Mono',monospace;color:var(--acc);letter-spacing:.1em;text-transform:uppercase}
+.sidescr .dsec i{font:400 13px 'Space Mono',monospace;color:#9a8d7c;font-style:normal}
+.sidescr .r10{display:grid;grid-template-columns:32px repeat(10,minmax(0,1fr));gap:6px;align-items:center;max-width:880px}
+.sidescr .r10 .rn{font:400 13px 'Space Mono',monospace;color:#7d705f;text-align:right;padding-right:4px}
+.sidescr .r10 .x{cursor:pointer;border-radius:4px}
+.sidescr .r10 .x img{display:block;width:100%;aspect-ratio:421/614;object-fit:cover;border-radius:3px}
+.sidescr .r10 .x.on{outline:3px solid #f3ead9;outline-offset:1px}
+.sidescr .r10 .x.sout{outline:3px solid var(--acc);outline-offset:1px}.sidescr .r10 .x.sout img{filter:brightness(.5)}
+.sidescr .r10 .x.sin{outline:3px solid #6fcf8e;outline-offset:1px;box-shadow:0 0 12px rgba(111,207,142,.6)}
+.sidescr .r10 .x.slot{aspect-ratio:421/614;border:1.5px dashed rgba(255,255,255,.2);cursor:default}
+.sidescr .r10 .x.gap{visibility:hidden}
+.sidescr .sf{display:flex;align-items:center;gap:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:14px}
+.sidescr .sf .who{flex:1;font:400 15px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#b9ab98}
+.sidescr .kswitch{display:flex;gap:4px;padding:4px;background:#0d0a08;border-radius:8px;border:1px solid rgba(255,255,255,.12)}
+.sidescr .kswitch button{border:0;border-radius:6px;background:none;color:#b9ab98;font:700 15px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;cursor:pointer}
+.sidescr .kswitch button.on{background:#f3ead9;color:#140a04}
+#stage.m .sidescr{inset:0;border-radius:0;padding:calc(var(--sat) + 16px) 14px calc(var(--sab) + 14px);gap:10px}
+#stage.m .sidescr .sh h2{font-size:24px}
+#stage.m .sidescr .sc{font-size:12px}#stage.m .sidescr .sc b{font-size:16px}
+#stage.m .sidescr .sh p{font-size:13px}
+#stage.m .sidescr .r10{grid-template-columns:22px repeat(10,minmax(0,1fr));gap:4px}
+#stage.m .sidescr .r10 .rn{font-size:10px;padding-right:2px}
+#stage.m .sidescr .sf{flex-wrap:wrap;gap:10px}
+#stage.m .sidescr .sf .who{flex:1 1 100%;font-size:11.5px}
+#stage.m .sidescr .kswitch button{font-size:12px;padding:9px 12px}
+#stage.m .sidescr .sf .gb{flex:1}
+/* siding on the web: full screen, Main and Side side by side (Zack OK'd mock-up 3a-siding-web) */
+#stage:not(.m) .sidescr{inset:0;border-radius:0;padding:44px 60px 26px;background:#16110e}
+#stage:not(.m) .sidescr .sh h2{font-size:52px}
+#stage:not(.m) .sidescr .sb{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+#stage:not(.m) .sidescr .r10{max-width:none}
+#stage:not(.m) .sidescr .sf .who{flex:0 0 auto}
+#stage:not(.m) .sidescr .sf .gb{margin-left:auto}
+#dlist .tgside{cursor:pointer;border:1px solid rgba(111,207,142,.5);background:rgba(111,207,142,.12);color:#9be3b3;font:inherit}
+/* phones: no sticky hover lift on a tapped deck-list card (Zack, 2026-12-01: "when closing it needs to unclick the card") */
+#stage.touch .dl:hover .card{transform:none;box-shadow:none}
+/* Random opponent: where to pick from, and Keep it a mystery (a player's request, 2026-12-01) */
+.randdlg .opts .gb{justify-content:space-between}
+.randdlg .opts .gb .mute{font-size:14px;text-transform:none;letter-spacing:0;margin-left:auto}
+.randdlg .mys{display:flex;gap:12px;align-items:flex-start;margin:16px 0 4px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:pointer}
+.randdlg .mys input{width:22px;height:22px;margin-top:2px;accent-color:#ff5b1f;flex:none}
+.randdlg .mys b{display:block;font:700 18px 'Space Grotesk',sans-serif}
+.randdlg .mys small{display:block;color:#b9ab98;font-size:14px;margin-top:2px}
+/* counters and turns left on cards (1.87) */
+.ctag{position:absolute;translate:-50% -60%;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;z-index:4}
+.ctag b{white-space:nowrap;padding:3px 9px;border-radius:4px;background:rgba(13,10,8,.92);box-shadow:inset 0 0 0 1.5px #f59e0b;color:#fde3b0;font:700 15px 'Space Mono',monospace;letter-spacing:.04em}
+#stage.m .ctag b{font-size:9.5px;padding:1px 5px;box-shadow:inset 0 0 0 1px #f59e0b}
+.asline.tagline{color:#fde3b0}
+/* Mystery opponent panel: one gold rounded outline (Zack, 2026-12-01) */
+.mysp{margin:6px 2px;padding:16px 16px;border-radius:12px;border:2px solid #f59e0b;background:rgba(245,158,11,.08);text-align:center}
+.mysp .mysc{width:72px;aspect-ratio:421/614;margin:0 auto 14px;border-radius:6px;background:url(../img/back.webp) center/cover;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.mysp h4{margin:0;font:700 24px 'Space Grotesk',sans-serif;text-transform:uppercase;color:#fbbf5a}
+.mysp p{margin:8px auto 16px;max-width:520px;color:#b9ab98;font-size:15px}
+.mysp.on{background:rgba(245,158,11,.14)}
+#stage:not(.m) .mysp .mysc{width:150px}
+#tierTabs [data-tier=mystery]:not(.on){border-color:#f59e0b;color:#fbbf5a}
+/* Mystery deck row: one gold rounded outline (the row's own ::before shape), no second outline */
+#stage #s-deck .dk.mysrow::before{box-shadow:inset 0 0 0 2px #f59e0b!important;background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(0,0,0,.1)),var(--pnl)!important}
+#stage #s-deck .dk.mysrow.on::before{background:linear-gradient(90deg,rgba(245,158,11,.3),rgba(245,158,11,.08)),var(--pnl)!important}
+#s-deck .dk.mysrow::after{display:none}
+#s-deck .dk.mysrow .nm{color:#fbbf5a}
+#s-deck .dk.mysrow .mute{font-size:13px}
+#s-deck .dk.mysrow .mysq{margin-left:auto;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:7px;background:#f59e0b;color:#1a1006;font:700 20px 'Space Grotesk',sans-serif}
+/* Lock in (1.87, Zack OK'd the mock-ups 2026-12-01): the bar under the deck list, the same width as the deck rows */
+.lockbar{position:relative;flex:none;padding:10px 12px;border-radius:10px;background:#1d1611;box-shadow:inset 0 0 0 2px #ff5b1f;display:flex;flex-direction:column;gap:8px}
+.lockbar[hidden]{display:none!important}
+.lockbar.op{box-shadow:inset 0 0 0 2px #5aa8ff}
+.lockbar .lt{display:flex;align-items:center;gap:10px;min-width:0}
+.lockbar .lt i{width:46px;height:46px;flex:none;border-radius:6px;background-color:#0d0a08}
+.lockbar .lt i.empty{background:repeating-linear-gradient(135deg,#1d1814 0 6px,#231d18 6px 12px)}
+.lockbar .lt div{min-width:0}
+.lockbar .lt b{display:block;font:700 17px 'Space Grotesk',sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lockbar .lt small{display:block;font:400 11px 'Space Mono',monospace;color:#b9ab98;letter-spacing:.06em;text-transform:uppercase}
+.lockbar small.ok{color:#6fcf8e}
+.lockbar .ls{margin-left:auto;flex:none;height:34px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:none;color:#d9cdbb;font:700 11px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.lockbar .lk{height:52px;border:0;border-radius:8px;background:#ff5b1f;color:#140a04;font:700 18px 'Space Grotesk',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lockbar.op .lk{background:#5aa8ff;color:#06121f}
+.lockbar .nx{font:400 11px 'Space Mono',monospace;color:#9a8d7c;text-align:center;letter-spacing:.06em;text-transform:uppercase}
+#stage.m #lockBar{margin:6px 16px 10px}
+#stage.m #s-deck.locking #mdTools,#stage.m #s-deck.locking #mdFoot,#stage.m #s-deck.locking #duelGo{display:none!important}
+#stage:not(.m) #lockBar{margin:22px 0 0}
+/* the seats: one versus bar, each deck's artwork (no card frame), your edge orange and theirs blue */
+#stage.m .mdtabs.vsbar{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0;margin:0 14px 10px}
+#stage.m .mdtabs.vsbar button{position:relative;display:block;height:84px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#0d0a08;box-shadow:none;border-bottom:4px solid #ff5b1f}
+#stage.m .mdtabs.vsbar button.op{border-bottom-color:#5aa8ff}
+#stage.m .mdtabs.vsbar button i{position:absolute;inset:0;width:100%;height:100%;border-radius:0;opacity:.4;transition:opacity .2s}
+#stage.m .mdtabs.vsbar button.on i{opacity:.75}
+#stage.m .mdtabs.vsbar button i.empty{background:repeating-linear-gradient(135deg,#1d1814 0 8px,#231d18 8px 16px);opacity:1}
+#stage.m .mdtabs.vsbar button::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.05))}
+#stage.m .mdtabs.vsbar button.op::after{background:linear-gradient(270deg,rgba(0,0,0,.8),rgba(0,0,0,.05))}
+#stage.m .mdtabs.vsbar button span{position:absolute;z-index:2;left:12px;right:28px;bottom:10px;display:block;padding:0;text-align:left;white-space:normal;overflow:visible}
+#stage.m .mdtabs.vsbar button.op span{left:28px;right:12px;text-align:right}
+#stage.m .mdtabs.vsbar small{display:block;font:700 10.5px 'Space Mono',monospace;letter-spacing:.12em;color:#ff8a4f}
+#stage.m .mdtabs.vsbar .op small{color:#8cc4ff}
+#stage.m .mdtabs.vsbar small.ok{color:#6fcf8e}
+#stage.m .mdtabs.vsbar b{display:block;font:700 18px 'Space Grotesk',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.m .mdtabs.vsbar .vs{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#16110e;box-shadow:0 0 0 3px #efe3cf;font:700 15px 'Space Grotesk',sans-serif;font-style:normal;color:#efe3cf;pointer-events:none}
+#stage #mdTabs.vsbar i:not(.empty){width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background-size:135.4% auto!important;background-position:50% 38.3%!important}
+#stage #mdTabs.vsbar i.mys{background-size:cover!important;background-position:center!important}
+#stage.m #lockBar{margin:6px 2px 10px}
+#stage:not(.m) .lockbar{padding:16px 18px;gap:12px}
+#stage:not(.m) .lockbar .lt i{width:64px;height:64px}
+#stage:not(.m) .lockbar .lt b{font-size:26px}
+#stage:not(.m) .lockbar .lt small,#stage:not(.m) .lockbar .nx{font-size:14px}
+#stage:not(.m) .lockbar .ls{height:44px;font-size:14px;padding:0 16px}
+#stage:not(.m) .lockbar .lk{height:72px;font-size:26px}
+/* web full screen (1.87) */
+.fshome{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:34px}
+.fshome[hidden],#tFull[hidden]{display:none!important}
+.fshome .gb{height:64px;font-size:22px;gap:12px;padding:0 26px}
+.fshome .gb svg{width:26px;height:26px}
+.fshome small{color:#b9ab98;font:400 15px 'Space Mono',monospace}
+/* the deck list ends in a soft fade instead of a cut row, and the lock-in bar sits close under it (Zack, 2026-12-01: "more snug and clean") */
+#stage.m #s-deck #deckList{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);padding-bottom:30px}
+#stage.m #lockBar{margin:2px 2px 10px}
+/* phones: a smaller search and filter row, so the deck list gets more room (Zack, 2026-12-01) */
+#stage.m #s-deck .dksearch input{height:36px!important;font-size:16px;padding-left:36px}
+#stage.m #s-deck .dksearch svg{width:16px;height:16px;left:11px}
+#stage.m #s-deck .seg-tabs{gap:4px!important}
+#stage.m #s-deck .seg-tabs .gb{height:24px!important;font-size:10.5px!important;padding:0 7px!important;letter-spacing:.06em}
+/* empty lock-in bar: a card back where the art goes, an arrow up to the list, the Lock in key greyed out */
+.lockbar .lt i.cb{background:url(../img/back.webp) 50% 38.3%/135.4% auto!important;opacity:.55}
+.lockbar .lk.ghost{background:transparent!important;color:#7d705f!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);cursor:default}
+.lockbar .up{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:rgba(255,91,31,.15);color:#ff8a4f;font:700 18px 'Space Grotesk',sans-serif}
+.lockbar.op .up{background:rgba(90,168,255,.15);color:#8cc4ff}
+#stage:not(.m) .lockbar .up{width:44px;height:44px;font-size:22px;top:16px;right:18px}
+/* the lock-in bar, tighter (Zack, 2026-12-01: "too much dead space below the card... make the cards height shorter and reduce the padding") */
+#stage.m .lockbar{padding:8px 10px;gap:7px}
+#stage.m .lockbar .lk{height:46px;font-size:17px}
+#stage.m .lockbar .up{top:8px;right:10px;width:30px;height:30px;font-size:16px}
+#stage.m #lockBar{margin:2px 2px 0}
+#stage.m #s-deck.locking .dk-wrap{padding-bottom:calc(var(--sab, 0px) + 6px)}
+#stage.m #s-deck.locking .keybar{display:none!important}
+#stage.m #s-deck.locking .dk-wrap{padding-bottom:calc(var(--sab, 0px) + 4px)!important}
+/* Mystery deck icon: the whole picture shows (it's an icon, not card art) */
+#stage #mdTabs.vsbar i.mys{background-size:auto 100%!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#2a1d10!important;opacity:.9!important}
+#s-deck .dk.mysrow .strip{background-size:cover!important;background-position:center!important}
+#s-deck .dk.mysrow .mysq svg{width:22px;height:22px}
+#stage #mdTabs.vsbar i.mys{background-size:auto 64%!important;background-position:16% 50%!important}
+#stage #mdTabs.vsbar i.mys{background-size:auto 82%!important;background-position:34% 50%!important;opacity:.5!important}
+/* empty deck bar: the Decks icon (Lucide layers, Zack picked A 2026-12-01) in the art spot */
+.lockbar .lt i.ico{display:grid;place-items:center;background:#231a12;box-shadow:inset 0 0 0 2px rgba(255,91,31,.45);color:#ff8a4f}
+.lockbar.op .lt i.ico{box-shadow:inset 0 0 0 2px rgba(90,168,255,.45);color:#8cc4ff}
+.lockbar .lt i.ico svg{width:26px;height:26px}
+#stage:not(.m) .lockbar .lt i.ico svg{width:34px;height:34px}
+/* Mystery deck: Question's artwork, shown like any deck's art */
+#stage #mdTabs.vsbar i.mys{background-size:cover!important;background-position:center 35%!important;background-color:transparent!important;opacity:.6!important}
+#stage #mdTabs.vsbar button.on i.mys{opacity:.75!important}
+/* the Mystery row's badge in the favorite star's style, gold icon (Zack, 2026-12-01: picked B): the star's dark square and size, in the stars' column */
+#s-deck .dk.mysrow .mysq{width:30px;height:30px;border-radius:6px;background:rgba(10,8,7,.55);color:#fbbf5a;box-shadow:none;border:0;font-size:16px}
+#s-deck .dk.mysrow .mysq svg{width:18px;height:18px}
+/* ===== web deck screen: mirrored columns (Zack, 2026-12-02, mock-up B in mockups/deck-web2/) ===== */
+#stage:not(.m) #s-deck.cols #deckSide,#stage:not(.m) #s-deck.cols #mdTabs,#stage:not(.m) #s-deck.cols .keybar,#stage:not(.m) #s-deck.cols #pickSteps{display:none!important}
+#stage:not(.m) #s-deck.cols .htitle{position:absolute;left:0;right:0;top:30px;margin:0;text-align:center;font-size:46px!important;line-height:1.2;pointer-events:none}
+#stage:not(.m) #s-deck.cols .crumbs{z-index:3}
+.dkcols{position:absolute;left:60px;right:60px;top:118px;bottom:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}
+#s-deck.ready .dkcols{bottom:150px}
+.dkcols .vsb{position:absolute;z-index:6;left:50%;top:70px;translate:-50% -50%;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#16110e;box-shadow:0 0 0 4px #efe3cf;font:700 24px 'Space Grotesk',sans-serif;font-style:normal;color:#efe3cf;pointer-events:none}
+.dcol{--c:#ff5b1f;--c2:#ff8a4f;position:relative;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.dcol.op{--c:#5aa8ff;--c2:#8cc4ff}
+.dcol.idle .ghost,.dcol.idle .lockbar{opacity:.38;filter:grayscale(.85);pointer-events:none}
+.dcol.idle .seat{opacity:.55}
+.dcol .seat{position:relative;height:140px;flex:none;border-radius:12px;overflow:hidden;background:#0d0a08;border-bottom:5px solid var(--c)}
+.dcol .seat i{position:absolute;inset:0;opacity:.75}
+.dcol .seat i.empty{background:repeating-linear-gradient(135deg,#1d1814 0 10px,#231d18 10px 20px);opacity:1}
+.dcol .seat::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.05))}
+.dcol.op .seat::after{background:linear-gradient(270deg,rgba(0,0,0,.85),rgba(0,0,0,.05))}
+.dcol .seat span{position:absolute;z-index:2;left:24px;right:70px;bottom:18px}
+.dcol.op .seat span{left:70px;right:24px;text-align:right}
+.dcol .seat small{display:block;font:700 14px 'Space Mono',monospace;letter-spacing:.14em;color:var(--c2);text-transform:uppercase}
+.dcol .seat b{display:block;font:700 34px 'Space Grotesk',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage:not(.m) .dcol .dk-wrap{position:relative;left:auto;top:auto!important;bottom:auto;width:auto;flex:1;min-height:0;gap:12px}
+#stage:not(.m) .dcol .dk-list{padding:4px 6px 4px 2px;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+#stage:not(.m) .dcol .dk-wrap.ghost .dk-list{overflow:hidden}
+/* the lock-in bar as one row at the foot of each column */
+#stage:not(.m) .dcol .lockbar{flex-direction:row;align-items:center;gap:14px;padding:14px 16px;box-shadow:inset 0 0 0 2px var(--c)}
+#stage:not(.m) .dcol .lockbar .lt{flex:1;min-width:0;order:1}
+#stage:not(.m) .dcol .lockbar .lt i{width:62px;height:62px}
+#stage:not(.m) .dcol .lockbar .lt i.ico svg{width:30px;height:30px}
+#stage:not(.m) .dcol .lockbar .lt b{font-size:24px}
+#stage:not(.m) .dcol .lockbar .up{position:static;order:2;flex:none}
+#stage:not(.m) .dcol .lockbar .lk{order:3;flex:none;height:62px;font-size:22px;padding:0 26px}
+#stage:not(.m) .dcol .lockbar .lt i.ico{color:var(--c2);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
+/* a locked side: one big art card */
+.dcol .big{flex:1;position:relative;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 3px var(--c),0 0 40px color-mix(in srgb,var(--c) 25%,transparent);animation:bigIn .35s cubic-bezier(.2,.8,.2,1)}
+.dcol .big i{position:absolute;inset:0}
+.dcol .big::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92) 10%,rgba(0,0,0,.1) 60%)}
+.dcol .big .in{position:absolute;z-index:2;left:30px;right:30px;bottom:28px;display:flex;flex-direction:column;gap:10px}
+.dcol .big small{font:700 18px 'Space Mono',monospace;letter-spacing:.14em;color:var(--c2);text-transform:uppercase}
+.dcol .big b{font:700 64px/1 'Space Grotesk',sans-serif;text-transform:uppercase;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcol .big .mu{font-size:18px;color:#cdbfa8}
+.dcol .big .row{display:flex;gap:10px;margin-top:8px}
+.dcol .big .row .gb{height:48px;font-size:15px;background:rgba(0,0,0,.45)}
+@keyframes bigIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dcol .big{animation:none}}
+/* both locked: level and Duel */
+.dkready{position:absolute;left:60px;right:60px;bottom:30px;height:100px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:14px;background:#1d1611;box-shadow:inset 0 0 0 2px #ff5b1f}
+.dkready[hidden]{display:none!important}
+.dkready .lab{font:700 14px 'Space Mono',monospace;letter-spacing:.14em;color:#9a8d7c;text-transform:uppercase;flex:none}
+.dkready .lv{display:flex;gap:8px;flex:none}
+.dkready .lv button{height:52px;padding:0 20px;border-radius:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);font:700 14px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#d9cdbb;cursor:pointer}
+.dkready .lv button:hover{border-color:rgba(255,255,255,.35)}
+.dkready .lv button.on{background:#efe3cf;color:#16110e}
+.dkready .ld{flex:1;min-width:0;font-size:15px;color:#9a8d7c;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#stage:not(.m) .dkready #duelGo{flex:none;height:72px;padding:0 48px;font-size:30px!important;gap:14px}
+#stage:not(.m) .dkready #duelGo svg{width:30px;height:30px}
+#stage:not(.m) #s-deck.cols > .dk-wrap,#stage:not(.m) #s-deck.cols > #lockBar{display:none!important}   /* parked while no column is picking */
+/* "✓ Locked in" in the side's own color, no green (Zack, 2026-12-02: "we should stick with our brand orange") */
+#stage.m .mdtabs.vsbar small.ok{color:#ff8a4f}
+#stage.m .mdtabs.vsbar .op small.ok{color:#8cc4ff}
+.lockbar small.ok{color:#ff8a4f}
+.lockbar.op small.ok{color:#8cc4ff}
+
+/* ===== web Deck Builder (Zack, 2026-12-02: mock-up C round 4, borders C; play/mockups/builder-web/C4-borders-C-title-ticks.jpg) =====
+   web only (#stage:not(.m)); phones keep their own builder. Three panels: card pool 40-520, your deck 540-1440, the card pane 1460-1880.
+   No long stripes on the header or panels: a small orange/amber tick beside each panel title. No dashed edges, no diagonal stripes (Zack). */
+#stage.m #s-build .bweb{display:none!important}
+#stage:not(.m) .gb.pri{color:#140a04!important}
+#stage:not(.m) .gb.pri::before{background:#ff5b1f!important;border-color:#ff5b1f!important}
+#stage:not(.m) .gb.pri:hover::before{background:#ff6f38!important}
+#stage:not(.m) #s-build .savebar,#stage:not(.m) #s-build .bkeys{display:none!important}
+#stage:not(.m) #s-build .kick{font:700 12px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#a89c8d}
+#stage:not(.m) #s-build .kick b{color:#ff5b1f}
+#stage:not(.m) #s-build .sp{flex:1}
+/* the header: Back, the title, the view slider; one plain line under it */
+#stage:not(.m) #s-build #bBoard{top:12px;height:96px;padding:0 40px 0 212px;gap:22px;align-items:center;background:#17120f;border-bottom:1px solid #4a3c31;box-shadow:none}
+#stage:not(.m) #s-build #bBoard::before,#stage:not(.m) #s-build #bBoard::after{display:none!important}
+#stage:not(.m) #s-build .btitle{font:700 32px 'Space Grotesk';color:#f3ead9;white-space:nowrap}
+#stage:not(.m) #s-build .wtabs{position:absolute;left:50%;transform:translateX(-50%);height:50px}
+#stage:not(.m) #s-build .sl.wtabs button{flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 18px;font:700 16px 'Space Grotesk';letter-spacing:0;text-transform:none}
+#stage:not(.m) #s-build .wtabs svg{width:18px;height:18px;fill:none;stroke:currentColor}
+/* sliders: one dark track, the picked option filled */
+#stage:not(.m) #s-build .sl{display:flex;background:#100c0a;border:1px solid #4a3c31;border-radius:9px;padding:3px;gap:3px;box-sizing:border-box;height:42px}
+#stage:not(.m) #s-build .sl button{flex:1;border:0;border-radius:6px;background:transparent;color:#a89c8d;font:700 12.5px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;padding:0 10px;box-shadow:none}
+#stage:not(.m) #s-build .sl button:hover{color:#f3ead9}
+#stage:not(.m) #s-build .sl button.on{background:#ff5b1f;color:#140a04}
+#stage:not(.m) #s-build .sl.cr button.on{background:#f3ead9;color:#17120f}
+/* the three panels */
+#stage:not(.m) #s-build .bpw{position:absolute;top:132px;height:896px;background:rgba(23,18,15,.96);border:1px solid #4a3c31;border-radius:12px;box-sizing:border-box;z-index:1}
+#stage:not(.m) #s-build .bp1{left:40px;width:480px}
+#stage:not(.m) #s-build .bp2{left:540px;width:900px}
+#stage:not(.m) #s-build .bp3{left:1460px;width:420px}
+#stage:not(.m) #s-build .bpw::before{content:"";position:absolute;left:10px;top:25px;width:10px;height:40px;border-radius:1px;background:linear-gradient(90deg,#ff5b1f 0 4px,transparent 4px 6px,#f59e0b 6px 10px)}
+#stage:not(.m) #s-build .bptl{position:absolute;left:72px;top:154px;z-index:3}
+#stage:not(.m) #s-build .bpn{font:700 24px 'Space Grotesk';color:#f3ead9;line-height:1.15}
+/* card pool */
+#stage:not(.m) #s-build #bBar{left:64px;top:214px;width:432px;display:flex;flex-wrap:wrap;gap:10px;row-gap:10px;z-index:3}
+#stage:not(.m) #s-build #bBar .dksearch{flex:1;min-width:0;height:42px}
+#stage:not(.m) #s-build #bBar .inp{width:100%!important;min-width:0!important;height:42px!important;box-sizing:border-box;font-size:17px!important;border-radius:8px!important;background:#100c0a!important;border:1px solid #4a3c31!important}
+#stage:not(.m) #s-build #bFmt{width:150px;margin:0}
+#stage:not(.m) #s-build #bType{flex-basis:100%;order:3}
+#stage:not(.m) #s-build #bPool{left:64px;top:316px;width:432px;bottom:62px;height:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0;scrollbar-width:none;z-index:2}
+#stage:not(.m) #s-build #bPool::-webkit-scrollbar{display:none}
+#stage:not(.m) #s-build .reading img,#stage:not(.m) #s-build .reading .card{box-shadow:0 0 0 3px #ff5b1f!important;border-radius:4px}
+/* your deck: its header, then rows of 10 centered in the panel, labels on the first column's edge */
+#stage:not(.m) #s-build #bDhead{position:absolute;left:572px;top:154px;width:844px;z-index:3;display:flex;align-items:center;gap:12px}
+#stage:not(.m) #s-build .bdn{min-width:0}
+#stage:not(.m) #s-build #bDhead input{display:block;width:330px;background:none;border:0;outline:none;padding:0;color:#f3ead9;font:700 26px 'Space Grotesk';text-transform:none;line-height:1.15;border-bottom:2px solid transparent}
+#stage:not(.m) #s-build #bDhead input:focus{border-bottom-color:#ff5b1f}
+#stage:not(.m) #s-build .bready{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:8px;border:1.5px solid #ff5b1f;color:#ff8a52;font:700 12px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-sizing:border-box}
+#stage:not(.m) #s-build .bready svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3}
+#stage:not(.m) #s-build .bready.bad{border-color:#f59e0b;color:#fbbf5a;letter-spacing:.04em;text-transform:none;font-size:12px;max-width:300px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:37px}
+#stage:not(.m) #s-build .wk{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;background:#221b16;border:1px solid #4a3c31;box-shadow:0 4px 0 #0b0807;color:#f3ead9;font:700 15px 'Space Grotesk';white-space:nowrap;cursor:pointer;box-sizing:border-box}
+#stage:not(.m) #s-build .wk:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0807}
+#stage:not(.m) #s-build .wk.ic{width:40px;padding:0}
+#stage:not(.m) #s-build .wk svg{width:19px;height:19px;fill:none;stroke:currentColor}
+#stage:not(.m) #s-build .wk.pri{background:#ff5b1f;border-color:#ff5b1f;box-shadow:0 4px 0 #7c2a08;color:#140a04}
+#stage:not(.m) #s-build .wk.sv::before{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23140a04' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7'/%3E%3Cpath d='M7 3v4a1 1 0 0 0 1 1h7'/%3E%3C/svg%3E") center/contain no-repeat}
+#stage:not(.m) #s-build #bDeck{left:541px;top:226px;width:898px;bottom:60px;height:auto;padding:0 0 12px;background:transparent;border:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a3c31 transparent;z-index:2;display:block}
+#stage:not(.m) #s-build #bDeck .r10{grid-template-columns:28px repeat(10,72px);gap:6px;width:808px;max-width:none;margin:0 auto}
+#stage:not(.m) #s-build #bDeck .r10 .x.slot{border:1px solid #4a3c31;background:#100c0a;border-radius:4px}
+#stage:not(.m) #s-build #bDeck .dsec,#stage:not(.m) #s-build #bDeck .ltabs{width:808px;max-width:none;margin-left:auto;margin-right:auto;padding-left:34px;box-sizing:border-box}
+#stage:not(.m) #s-build #bDeck .dsec{display:flex;align-items:baseline;margin-top:0;margin-bottom:10px}
+#stage:not(.m) #s-build .bmst{margin-left:auto;font:400 13px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#a89c8d;white-space:nowrap}
+#stage:not(.m) #s-build .bmst b{color:#f3ead9}
+#stage:not(.m) #s-build #bDeck .ltabs{display:flex;align-items:center;margin-top:16px;margin-bottom:10px}
+#stage:not(.m) #s-build #bDeck .ltabs .sl{width:330px}
+#stage:not(.m) #s-build #bDeck .ltabs .sl button{border:0;padding:0 10px}
+#stage:not(.m) #s-build #bDeck .lowz{width:808px;margin:0 auto}
+#stage:not(.m) #s-build #bDeck .dropme{width:774px;margin:0 auto 0 auto;transform:translateX(17px);border:1px solid #4a3c31;background:#100c0a;border-radius:8px;min-height:180px}
+#stage:not(.m) #s-build #bDeck .dropme b{font-size:24px}
+/* the card pane: empty state, and the card view laid over it */
+#stage:not(.m) #s-build #bRead{position:absolute;left:1460px;top:132px;width:420px;height:896px;box-sizing:border-box;padding:24px 24px 22px 32px;z-index:3;display:flex;flex-direction:column;gap:12px}
+#stage:not(.m) #s-build .rslot{align-self:center;width:300px;aspect-ratio:421/614;flex:none;box-sizing:border-box;background:#100c0a;border:1px solid #4a3c31;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 26px}
+#stage:not(.m) #s-build .rslot .ib{width:56px;height:56px;border-radius:10px;border:1.5px solid #ff5b1f;display:flex;align-items:center;justify-content:center;color:#ff5b1f}
+#stage:not(.m) #s-build .rslot .ib svg{width:28px;height:28px;fill:none;stroke:currentColor}
+#stage:not(.m) #s-build .rslot b{font:700 19px/1.25 'Space Grotesk';color:#f3ead9}
+#stage:not(.m) #s-build .rslot small{font:400 11.5px/1.4 'Space Mono',monospace;color:#a89c8d;letter-spacing:.06em;text-transform:uppercase}
+#stage:not(.m) #s-build .rsec{border-top:1px solid #4a3c31;padding-top:12px;display:flex;flex-direction:column;gap:9px}
+#stage:not(.m) #s-build .rbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+#stage:not(.m) #s-build .rbar i:nth-child(1){background:#ff5b1f}#stage:not(.m) #s-build .rbar i:nth-child(2){background:#f59e0b}#stage:not(.m) #s-build .rbar i:nth-child(3){background:#f3ead9}
+#stage:not(.m) #s-build .rlg{display:flex;justify-content:space-between;font:400 12px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#a89c8d}
+#stage:not(.m) #s-build .rlg b{color:#f3ead9}
+#stage:not(.m) #s-build .rlg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:#ff5b1f}
+#stage:not(.m) #s-build .rlg span:nth-child(2)::before{background:#f59e0b}#stage:not(.m) #s-build .rlg span:nth-child(3)::before{background:#f3ead9}
+#stage:not(.m) #s-build .rck{display:flex;align-items:center;gap:10px;font:500 14.5px 'Space Grotesk';color:#e8dcc8}
+#stage:not(.m) #s-build .rck svg{width:16px;height:16px;flex:none;stroke:#ff5b1f;fill:none;stroke-width:3}
+#stage:not(.m) #s-build .rck.bad{color:#fbbf5a}
+#stage:not(.m) #s-build .rtp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:500 14px 'Space Grotesk';color:#cfc3b2}
+#stage:not(.m) #s-build .rtp kbd{font:700 11px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f3ead9;background:#100c0a;border:1px solid #4a3c31;border-radius:5px;padding:5px 8px;text-align:center}
+#stage:not(.m) #s-build #czoom{left:1460px!important;right:auto!important;top:132px;bottom:auto;width:420px;height:896px;box-sizing:border-box;padding:24px 24px 22px 32px;flex-direction:column;gap:12px;align-items:stretch;background:#17120f;border:1px solid #4a3c31;border-radius:12px;box-shadow:none;transform:none;animation:none}
+#stage:not(.m) #s-build #czoom .zc{align-self:center;width:300px;height:auto;max-height:none;margin-top:30px;border-radius:8px}
+#stage:not(.m) #s-build #czoom .zi{min-height:0;flex:1;gap:0}
+#stage:not(.m) #s-build #czoom h3{font:700 24px/1.15 'Space Grotesk';text-transform:none;margin:0}
+#stage:not(.m) #s-build #czoom .meta{font:700 12px 'Space Mono',monospace;color:#ff8a52;margin-top:6px}
+#stage:not(.m) #s-build #czoom p{font:400 16px/1.45 'Space Grotesk';color:#e8dcc8;max-height:none;flex:1;overflow:auto;margin-top:10px}
+#stage:not(.m) #s-build #czoom .cnt{font:400 13px 'Space Mono',monospace;color:#a89c8d;letter-spacing:.04em;padding-top:10px}
+#stage:not(.m) #s-build #czoom .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#stage:not(.m) #s-build #czoom::after{z-index:1!important;inset:auto!important;left:10px!important;top:25px!important;width:10px!important;height:40px!important;border-radius:1px!important;background:linear-gradient(90deg,#ff5b1f 0 4px,transparent 4px 6px,#f59e0b 6px 10px)!important}
+#stage:not(.m) #s-build #czoom::before{border-radius:12px!important;background:#17120f!important;box-shadow:none!important}
+#stage:not(.m) #s-build #czoom .btns .gb{height:46px;padding:0 10px;justify-content:center;text-align:center;font:700 15px 'Space Grotesk'!important;letter-spacing:0!important;text-transform:none!important}
+#stage:not(.m) #s-build #czoom .btns .gb:only-of-type,#stage:not(.m) #s-build #czoom .btns .gb.pri:nth-last-child(2){grid-column:1/-1}
+#stage:not(.m) #s-build #czoom .btns [data-z=x]{position:absolute;top:18px;right:18px;height:32px;padding:0 12px;font:700 11px 'Space Mono',monospace!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+#stage:not(.m) #s-build #czoom [data-z=x] .key{display:none}
+#stage:not(.m) #s-build .bsaved{position:absolute;left:40px;bottom:14px;z-index:3;display:flex;align-items:center;gap:8px;font:400 12.5px 'Space Mono',monospace;letter-spacing:.06em;color:#8f8272}
+#stage:not(.m) #s-build .bsaved svg{width:15px;height:15px;fill:none;stroke:#a89c8d;stroke-width:2}
+/* Deck lists view: the build panels step aside */
+#stage:not(.m) #s-build.listview .bweb,#stage:not(.m) #s-build.listview #czoom{display:none!important}
+/* level choice is one slider, not separate keys (DESIGN_LANGUAGE.md "Sliders, not separate buttons", Zack 2026-12-02): a dark track with the picked level filled orange; names in full */
+#stage.m .mdfoot .lvls{gap:0;padding:3px;border-radius:9px;background:#100c0a;box-shadow:inset 0 0 0 1px #4a3c31}
+#stage.m .mdfoot .lvls button{height:36px;border:0!important;border-radius:7px;background:transparent!important;color:#cdbfa8;font:700 9.5px 'Space Mono',monospace;letter-spacing:.02em;text-overflow:clip}
+#stage.m .mdfoot .lvls button.on{background:#ff5b1f!important;color:#140a04}
+.dkready .lv{gap:0!important;padding:4px;border-radius:10px;background:#100c0a;box-shadow:inset 0 0 0 1px #4a3c31}
+.dkready .lv button{border:0!important;background:transparent!important;border-radius:7px!important}
+.dkready .lv button.on{background:#ff5b1f!important;color:#140a04!important}
+/* empty spots are solid: no diagonal stripes, no dashed edges (DESIGN_LANGUAGE.md, Zack 2026-12-02) */
+.lockbar .lt i.empty,#stage.m .mdtabs.vsbar button i.empty,.dcol .seat i.empty,#stage:not(.m) .mdtabs.web button i.empty,#stage.m .mdtabs button i.empty{background:#100c0a!important;box-shadow:inset 0 0 0 1px #4a3c31!important;border:0!important}
+
+/* ===== web deck views: Deck lists, My decks, Favorites (Zack, 2026-12-02: "3 decks per row and make them bigger so its not as noisy on the
+   screen, 3x3 with pages when theres more than 9"; My decks and Favorites are their own screens; a star on every deck) ===== */
+#stage:not(.m) #s-build.listview #bListsPanel{left:40px!important;right:40px!important;top:132px!important;bottom:52px!important;display:block!important}
+#stage:not(.m) #s-build .gpanel{position:absolute;inset:0;background:rgba(23,18,15,.96);border:1px solid #4a3c31;border-radius:12px;padding:24px 28px 20px 32px;display:flex;flex-direction:column;gap:18px}
+#stage:not(.m) #s-build .gpanel::before{content:"";position:absolute;left:10px;top:25px;width:10px;height:40px;background:linear-gradient(90deg,#ff5b1f 0 4px,transparent 4px 6px,#f59e0b 6px 10px)}
+#stage:not(.m) #s-build .ghead{display:flex;align-items:center;gap:14px;min-height:46px}
+#stage:not(.m) #s-build .gt{min-width:190px}
+#stage:not(.m) #s-build .gtn{font:700 24px 'Space Grotesk';color:#f3ead9;line-height:1.15}
+#stage:not(.m) #s-build .gsearch{width:420px;height:42px;margin:0;flex:none}
+#stage:not(.m) #s-build .gsearch input{width:100%;height:42px;box-sizing:border-box;border-radius:8px;background:#100c0a;border:1px solid #4a3c31;color:#f3ead9;font:500 17px 'Space Grotesk';padding:0 12px 0 42px}
+#stage:not(.m) #s-build .gfmt{width:170px}
+#stage:not(.m) #s-build .gtiers{margin-left:auto;width:640px}
+#stage:not(.m) #s-build .ggrid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:16px;min-height:0}
+#stage:not(.m) #s-build .gdeck{position:relative;display:flex;gap:22px;align-items:center;padding:18px 20px;background:#100c0a;border:1px solid #4a3c31;border-radius:10px;cursor:pointer;min-height:0;overflow:hidden}
+#stage:not(.m) #s-build .gdeck:hover{border-color:#ff5b1f}
+#stage:not(.m) #s-build .gdeck.off{opacity:.5}
+#stage:not(.m) #s-build .gfan{position:relative;width:236px;height:100%;max-height:200px;flex:none}
+#stage:not(.m) #s-build .gfan .card{position:absolute;top:0;height:100%;aspect-ratio:421/614;border-radius:5px;background-size:cover;background-position:center;box-shadow:0 6px 16px rgba(0,0,0,.6);transform:none!important}
+#stage:not(.m) #s-build .gfan .card[data-j="0"]{left:0;z-index:1;opacity:.75}
+#stage:not(.m) #s-build .gfan .card[data-j="1"]{left:48px;z-index:2;opacity:.9}
+#stage:not(.m) #s-build .gfan .card[data-j="2"]{left:96px;z-index:3}
+#stage:not(.m) #s-build .gmeta{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#stage:not(.m) #s-build .gmeta .tg{position:static!important;align-self:flex-start;font:700 11px 'Space Mono',monospace!important;letter-spacing:.1em;padding:4px 8px;border-radius:5px;text-transform:uppercase;box-shadow:none!important}
+#stage:not(.m) #s-build .gname{font:700 26px/1.1 'Space Grotesk';color:#f3ead9;text-transform:uppercase;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-right:36px}
+#stage:not(.m) #s-build .gsub{font:400 15px 'Space Grotesk';color:#a89c8d}
+#stage:not(.m) #s-build .gacts{display:flex;gap:8px;margin-top:8px}
+#stage:not(.m) #s-build .wk.sm{height:36px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #0b0807}
+#stage:not(.m) #s-build .wk.ic.sm{width:36px;padding:0}
+#stage:not(.m) #s-build .wk.ic.sm svg{width:17px;height:17px}
+#stage:not(.m) #s-build .wk[disabled]{opacity:.35;pointer-events:none}
+#stage:not(.m) #s-build .gstar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:8px;background:#221b16;border:1px solid #4a3c31;color:#a89c8d;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#stage:not(.m) #s-build .gstar svg{width:20px;height:20px;fill:none;stroke:currentColor}
+#stage:not(.m) #s-build .gstar.on{color:#f59e0b}
+#stage:not(.m) #s-build .gstar.on svg{fill:currentColor}
+#stage:not(.m) #s-build .gstar:hover{color:#f3ead9}
+#stage:not(.m) #s-build .gempty{grid-column:1/-1;align-self:center;text-align:center;font:500 20px 'Space Grotesk';color:#a89c8d}
+#stage:not(.m) #s-build .gpager{display:flex;align-items:center;justify-content:center;gap:16px;height:40px}
+#stage:not(.m) #s-build .gpager span{font:400 14px 'Space Mono',monospace;color:#a89c8d;letter-spacing:.06em}
+#stage:not(.m) #s-build .gpager b{color:#f3ead9}
+#stage:not(.m) #s-build .gpager i{font-style:normal;margin-left:12px}
+#stage:not(.m) #s-build .gpager svg{width:18px;height:18px;fill:none;stroke:currentColor}
+/* the empty Main Deck keeps the size of a full one: 4 rows of cards (Zack, 2026-12-02: "drag cards here section should be max size by default and not change size") */
+#stage:not(.m) #s-build #bDeck .dropme{height:438px;min-height:0;box-sizing:border-box}
+#stage:not(.m) #s-build #bDeck .dropme.sm{height:216px}
+#stage:not(.m) #s-build .bready.bad{max-width:none;flex:none;overflow:visible;text-overflow:clip;display:inline-flex;text-transform:uppercase;letter-spacing:.1em}
+
+
+/* ===== web home, option A (Zack, 2026-12-02: "lets go with A, settings way right, stats, then full screen to the left of stats";
+   mock-up play/mockups/home-web/A-hero-and-grid.jpg). The Duel hero on the left two thirds with Play now and Continue, Lessons / Decks /
+   Practice / Online tiles on the right, Full screen, Stats and Settings top right. Every monster changes daily. Phones keep their home. ===== */
+#stage.m #s-title .wbar,#stage.m #s-title .whead,#stage.m #s-title .wtiles{display:none!important}
+#stage:not(.m) #s-title #mainMenu,#stage:not(.m) #s-title .heroes,#stage:not(.m) #s-title .slab,#stage:not(.m) #s-title .slab2,#stage:not(.m) #s-title .bug,#stage:not(.m) #s-title .rays,#stage:not(.m) #s-title #rsCard,#stage:not(.m) #s-title #gFull{display:none!important}
+#stage:not(.m) #s-title .wbar{position:absolute;left:0;right:0;top:12px;height:96px;background:#17120f;border-bottom:1px solid #4a3c31;z-index:4}
+#stage:not(.m) #s-title .ttl-logo{position:absolute!important;left:40px!important;top:12px!important;height:96px;z-index:5;display:flex;align-items:center;transform:none!important;margin:0!important;--w:46px}
+#stage:not(.m) #s-title .ttl-logo > div{display:flex;align-items:flex-end;gap:12px}
+#stage:not(.m) #s-title .ttl-word{font-size:38px!important;line-height:1!important;display:flex;align-items:center;gap:0}
+#stage:not(.m) #s-title .ttl-word img{height:46px!important;width:auto!important;margin-right:12px}
+#stage:not(.m) #s-title .ttl-sub{font:700 12px 'Space Mono',monospace!important;letter-spacing:.16em!important;color:#a89c8d!important;margin:0 0 4px!important}
+#stage:not(.m) #s-title .whead{position:absolute;right:40px;top:12px;height:96px;z-index:5;display:flex;align-items:center;gap:14px}
+#stage:not(.m) #s-title .hk{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:8px;background:#221b16;border:1px solid #4a3c31;box-shadow:0 4px 0 #0b0807;color:#f3ead9;font:700 16px 'Space Grotesk';cursor:pointer;white-space:nowrap}
+#stage:not(.m) #s-title .hk:hover{border-color:#8a7560}
+#stage:not(.m) #s-title .hk:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0807}
+#stage:not(.m) #s-title .hk[hidden]{display:none}
+#stage:not(.m) #s-title .hk svg{width:20px;height:20px;fill:none;stroke:currentColor}
+#stage:not(.m) #s-title .hk kbd{font:700 11px 'Space Mono',monospace;color:#a89c8d;border:1px solid #4a3c31;border-radius:4px;padding:2px 6px}
+/* the hero */
+#stage:not(.m) #s-title .mhero{display:block!important;position:absolute;left:40px;top:132px;width:1180px;height:748px;margin:0;border-radius:12px;border:1px solid #4a3c31;overflow:hidden;background:#0d0a08;z-index:3;box-shadow:none}
+#stage:not(.m) #s-title .mhero .art{position:absolute;inset:0;background-image:var(--hero);background-size:cover;background-position:center 30%}
+#stage:not(.m) #s-title .mhero .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,10,8,.96) 0,rgba(13,10,8,.82) 38%,rgba(13,10,8,.15) 75%,rgba(13,10,8,.05))}
+#stage:not(.m) #s-title .mhero .in{position:absolute;left:56px;right:56px;bottom:52px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:0}
+#stage:not(.m) #s-title:has(#mCont:not([hidden])) .mhero .in{bottom:150px}
+#stage:not(.m) #s-title .mhero .t{font:700 88px/.95 'Space Grotesk';letter-spacing:-.02em;text-transform:uppercase;color:#f3ead9}
+#stage:not(.m) #s-title .mhero.resume .t{font-size:64px}
+#stage:not(.m) #s-title .mhero .s{font:400 22px 'Space Grotesk';color:#e8dcc8}
+#stage:not(.m) #s-title .mhero .mplay{height:72px;padding:0 44px;margin-top:10px;border:0;border-radius:8px;background:#ff5b1f;color:#140a04;box-shadow:0 5px 0 #7c2a08;font:700 24px 'Space Grotesk';letter-spacing:.04em;text-transform:uppercase;cursor:pointer;width:auto}
+#stage:not(.m) #s-title .mhero .mplay:active{transform:translateY(3px);box-shadow:0 2px 0 #7c2a08}
+#stage:not(.m) #s-title .mhero .hrrow{display:flex;gap:12px}
+#stage:not(.m) #s-title .mhero .hrrow button{height:46px;padding:0 18px;border-radius:8px;background:#221b16;border:1px solid #4a3c31;box-shadow:0 4px 0 #0b0807;color:#f3ead9;font:700 16px 'Space Grotesk';cursor:pointer}
+/* Continue sits at the foot of the hero */
+#stage:not(.m) #s-title .mcont{display:flex!important;position:absolute;left:96px;top:766px;width:1068px;height:82px;z-index:4;align-items:center;gap:16px;padding:0 16px;margin:0;background:#17120f;border:1px solid #4a3c31;border-radius:10px;color:#f3ead9;cursor:pointer;text-align:left;box-shadow:none}
+#stage:not(.m) #s-title .mcont[hidden]{display:none!important}
+#stage:not(.m) #s-title .mcont .th{width:56px;height:56px;border-radius:6px;background-size:cover;background-position:center;flex:none}
+#stage:not(.m) #s-title .mcont .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#stage:not(.m) #s-title .mcont b{font:700 18px 'Space Grotesk';color:#f3ead9}
+#stage:not(.m) #s-title .mcont i{font:400 12px 'Space Mono',monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#a89c8d}
+#stage:not(.m) #s-title .mcont .rm{height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:8px;background:#221b16;border:1px solid #4a3c31;box-shadow:0 4px 0 #0b0807;font:700 16px 'Space Grotesk';color:#f3ead9}
+/* the four tiles */
+#stage:not(.m) #s-title .wtiles{position:absolute;left:1240px;top:132px;width:640px;height:748px;z-index:3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px}
+#stage:not(.m) #s-title .wtile{position:relative;overflow:hidden;border-radius:12px;background:#17120f;border:1px solid #4a3c31;padding:0;cursor:pointer;text-align:left;color:#f3ead9}
+#stage:not(.m) #s-title .wtile:not(.off):hover{border-color:#ff5b1f}
+#stage:not(.m) #s-title .wtile .art{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:.6;transition:opacity .2s}
+#stage:not(.m) #s-title .wtile:not(.off):hover .art{opacity:.75}
+#stage:not(.m) #s-title .wtile .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,10,8,.95) 15%,rgba(13,10,8,.2))}
+#stage:not(.m) #s-title .wtile .lb{position:absolute;left:22px;right:22px;bottom:20px;display:flex;align-items:center;gap:12px}
+#stage:not(.m) #s-title .wtile .lb svg{width:26px;height:26px;fill:none;stroke:currentColor;flex:none}
+#stage:not(.m) #s-title .wtile .lb b{display:block;font:700 26px 'Space Grotesk'}
+#stage:not(.m) #s-title .wtile .lb small{display:block;font:400 14px 'Space Grotesk';color:#cfc3b2;margin-top:2px}
+#stage:not(.m) #s-title .wtile.off{cursor:default}
+#stage:not(.m) #s-title .wtile.off .art{opacity:.22;filter:grayscale(.6)}
+#stage:not(.m) #s-title .wtile.off .lb{color:#a89c8d}
+#stage:not(.m) #s-title .wtile .soon{position:absolute;top:14px;right:14px;font:700 11px 'Space Mono',monospace;letter-spacing:.1em;color:#fbbf5a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);border-radius:5px;padding:4px 8px;text-transform:uppercase}
+/* the footer: one plain line on top, like the rest of the web screens now */
+#stage:not(.m) #s-title .cfoot{border-top:1px solid #4a3c31!important;border-image:none!important;background:#17120f!important}
+#stage .cf-k.off{border-style:solid!important}
+/* the deck name is never covered (a Sealed overlap, 2026-12-02): the name block keeps its width, keys sit to its right */
+#stage:not(.m) #s-build .bdn{flex:none;max-width:340px}
+#stage:not(.m) #s-build #bDhead input{width:100%;min-width:220px;text-overflow:ellipsis}
+#stage:not(.m) #s-build .wk[hidden]{display:none}
+/* the Duel hero is one button on the web: an orange edge on hover, a click anywhere opens the duel menu (Zack, 2026-12-02) */
+#stage:not(.m) #s-title .mhero{cursor:pointer;transition:border-color .15s}
+#stage:not(.m) #s-title .mhero:hover{border-color:#ff5b1f;box-shadow:0 0 0 1px #ff5b1f}

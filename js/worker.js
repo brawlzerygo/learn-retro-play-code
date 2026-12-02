@@ -60,6 +60,10 @@ function fieldCard(c) {
   // a Trap monster in a Monster Zone (Embodiment of Apophis, Metal Reflect Slime) shows its ATK/DEF like any monster (a player's report, 2026-12-01)
   if (up && E.data(c) && (c.zone === 'm' || !['spell', 'trap'].includes(E.data(c).k))) { o.atk = E.atk(g, c); o.def = E.def(g, c); o.name = E.name(c); }
   if (c.ctr) { const n = Object.values(c.ctr).reduce((a, b) => a + b, 0); if (n) o.ctr = n; }
+  // counters by name and turns left, drawn as badges on the card (Zack, 2026-12-01: "we should def have that"); names from the engine
+  // (c.ctrNames: counter code -> name) when it sends them, else "Counter"
+  if (up && c.ctr) { const l = Object.entries(c.ctr).filter(([, k]) => k > 0).map(([t, k]) => ({ n: (c.ctrNames && c.ctrNames[t]) || 'Counter', k })); if (l.length) o.ctrs = l; }
+  if (up && c.turnsLeft != null) o.turns = c.turnsLeft;
   if (up && c.nameAs) o.nameAs = c.nameAs;   // plays under another name right now (Elemental HERO Prisma as a Gladiator Beast; game-engine, 2026-12-01)
   if (c.fdAtk) o.fdAtk = true;   // face-down in Attack Position (Darkness Approaches): drawn face-down but upright (game-engine, 2026-12-01)
   return o;
@@ -388,6 +392,12 @@ function handle(m) {
       if (!g || !setup) return;
       const pr = g.prompt;
       self.postMessage({ type: 'report', for: m.for || 'report', data: { ...setup, v: +V || 0, history: g.history, pzs: g.pzs || [], turn: g.turnNo, phase: g.phase, waiting: pr ? { p: pr.p, type: pr.type, text: pr.text || '' } : null, winner: g.winner, log: g.log.slice(-30) } });
+    } else if (m.type === 'side') {
+      // best of three (1.87): the computer sides between games with AI.side (game-engine), from the player's cards it saw last game
+      const seen = []; if (g) { const P = g.p[0]; for (const c of [...P.gy, ...P.ban, ...P.m, ...P.st, P.fz]) if (c && c.pos !== 'set' && typeof cid(c) !== 'string') seen.push(String(cid(c))); }
+      let out = { main: m.main, side: m.side };
+      try { if (typeof AI !== 'undefined' && AI.side && (m.side || []).length) out = AI.side(m.main, m.side, m.extra, { fmt: m.fmt, game: m.game, oppSeen: seen, won: m.won }) || out; } catch (e) { console.error(e); }
+      self.postMessage({ type: 'side', main: (out.main || m.main).map(String), side: (out.side || m.side || []).map(String) });
     } else if (m.type === 'giveup') {
       if (g && g.winner == null) { g.winner = 1; g.why = 'You gave up.'; finishReview(); }
     }
