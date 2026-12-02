@@ -42,6 +42,15 @@ report('two Tolls: the "which first" answer is accepted and the attack costs 100
   for (let i = 0; i < 30 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, g.prompt.type === 'respond' ? ['pass'] : g.prompt.type === 'yesno' ? ['y'] : [g.prompt.opts[0].key]);
   return { ok: g.p[0].lp === 7000, msg: `attacker LP ${g.p[0].lp} (want 7000)` };
 });
+// The log names the right player for a reveal: a reported duel logged "Computer revealed" for the player's own Deck after a Toon Table
+// of Contents found nothing (2026-12-01). The viewer is m.player; the one revealing is the cards' holder
+report('reveal log: a card you show is logged as yours', () => {
+  const g = duel({ hand: ['Toon Table of Contents'], deckTop: ['Toon World', ...filler] }, {});
+  H.passUntil(g, p => p.type === 'idle'); E.act(g, [g.prompt.opts.find(o => H.name(g, o.u) === 'Toon Table of Contents').key]);
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, g.prompt.type === 'respond' ? ['pass'] : g.prompt.type === 'yesno' ? ['y'] : g.prompt.type === 'pick' ? g.prompt.opts.slice(0, Math.max(g.prompt.min, 1)).map(o => o.key) : [g.prompt.opts[0].key]);
+  const lines = g.log.filter(l => / revealed /.test(l));
+  return { ok: lines.length > 0 && lines.every(l => l.startsWith('A ')), msg: `reveal lines: ${JSON.stringify(lines)} (want each to start with A)` };
+});
 // Edison: Arcane Apprentice's search when another material's effect (Witch of the Black Forest) triggers at the same time: revision 1
 // skipped it (a player's report R-1065, 2026-12-01)
 E.init(ctx.FORMATS.edison.cards, { format: 'edison' });

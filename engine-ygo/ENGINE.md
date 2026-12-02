@@ -8,6 +8,11 @@ game-engine is the whole engine: how Yu-Gi-Oh! the card game is played, for ever
 - **Routing:** a report about one format's cards or rulings goes to that format engine, with a one-line copy to game-engine's inbox. A report about the shared core (the computer opponent, a crash, a stuck duel, chains in general), or one that touches more than one format, goes to game-engine.
 - **Keeping game-engine in the loop:** a format engine adds one line to `notes/sessions/inbox/game-engine.md` for each finding, fix or decision, and messages game-engine before it changes anything shared (engine-ygo.js outside its format's gate, ai.js, worker.js, build.mjs).
 
+## The computer's brains
+- `js/ai.js` is the master brain (game-engine): search, scoring, must-do plays, levels, roles and learning machinery, shared principles.
+- `js/ai/edison.js` and `js/ai/goat.js` are the format brains, plain data owned by edison-engine and goat-engine: card values, field bonuses, Traps to play around, level tuning. After editing one, run `node build/make_ai_brains.js` (it writes the BRAINS block into js/ai.js), then `node play/tools/sync.mjs`. A new format adds its brain file and its name in make_ai_brains.js.
+- Plan and steps: notes/sessions/game-engine/BRAIN_SPLIT_PLAN.md.
+
 ## How the engine works (every format)
 - **The engine:** YGOPro (EDOPro's ocgcore through ocgcore-wasm, AGPL-3.0) plays every rule and card. Our layer `engine-ygo.js` gives the game, ai.js, Hints and the review one interface (E.newDuel, E.act, E.clone, g.prompt) and translates YGOPro's questions into ours.
 - **Format rules:** duel mode flags in newDuel (Goat: MODE_GOAT; Edison: MODE_MR2 plus the revision-3 flags), plus Lua loaded into every duel of that format (`EDISON_LUA` for Edison), each gated on the format (`FMT`) and the rules revision.

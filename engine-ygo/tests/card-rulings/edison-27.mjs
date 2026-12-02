@@ -71,8 +71,9 @@ report('Giant Kozaky control: a face-up Giant Kozaky destroyed by Dark Hole deal
   return { ok: g.p[1].lp === 5500, msg: `B LP ${g.p[1].lp} (want 5500)` };
 });
 report('Giant Kozaky #4: a face-down Giant Kozaky attacked and destroyed deals no damage', () => {
-  const g = start(duel({ m: ['Cyber Dragon'] }, { m: [{ n: 'Giant Kozaky', pos: 'set' }] }));
-  toBattle(g); attack(g, 'Cyber Dragon', 'Giant Kozaky'); run(g, null, idle0);
+  // the attacker must beat Kozaky's 2400 DEF so the battle destroys it (Cyber Dragon's 2100 didn't; Zack OK'd the fix 2026-12-01)
+  const g = start(duel({ m: ['Blue-Eyes White Dragon'] }, { m: [{ n: 'Giant Kozaky', pos: 'set' }] }));
+  toBattle(g); attack(g, 'Blue-Eyes White Dragon', 'Giant Kozaky'); run(g, null, idle0);
   return { ok: names(g, 1, 'gy').includes('Giant Kozaky') && g.p[1].lp === 8000, msg: `B GY ${names(g, 1, 'gy')}; B LP ${g.p[1].lp} (want 8000)` };
 });
 report('Giant Kozaky #4: a face-down Giant Kozaky attacked and not destroyed (no Kozaky) is then destroyed and deals 2500', () => {
@@ -144,11 +145,12 @@ report('Hand Destruction #11: can’t be activated with only 1 other card in han
   const o = offered(g, 0, 'Hand Destruction');
   return { ok: !o, msg: `offered with 1 other card in hand ${o} (want false)` };
 });
-report('Hand Destruction #7: if the opponent has under 2 cards in hand, nobody sends or draws', () => {
+// Decided (Zack, 2026-12-01): one archive line allows activating it with the opponent at 1 card (it then does nothing); the archive's
+// own "can't activate" list doesn't mention it, so the engine stays strict: not offered. Either way nothing is sent or drawn.
+report('Hand Destruction #7 (decided: kept strict): not offered when the opponent has under 2 cards in hand', () => {
   const g = start(duel({ hand: ['Hand Destruction', 'Mystic Tomato', 'Sangan'] }, { hand: ['Sangan'] }));
-  if (!offered(g, 0, 'Hand Destruction')) return { ok: false, msg: 'not offered with B at 1 card in hand (the ruling lets it be activated): ' + H.show(g) };
-  E.act(g, [actKey(g, 'Hand Destruction')]); run(g, null, idle0);
-  return { ok: g.p[0].hand.length === 2 && g.p[1].hand.length === 1, msg: `A hand ${names(g, 0, 'hand')}, B hand ${names(g, 1, 'hand')} (want unchanged: A 2, B 1)` };
+  const o = offered(g, 0, 'Hand Destruction');
+  return { ok: !o, msg: `offered ${!!o} with B at 1 card in hand (want false)` };
 });
 
 // ---------------------------------------------------------------- Herald of Creation

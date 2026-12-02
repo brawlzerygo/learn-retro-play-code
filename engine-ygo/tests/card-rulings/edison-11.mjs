@@ -93,11 +93,13 @@ report('Watcher and Gemini Imps: offered vs a Flip Summoned Morphing Jar (contro
   E.act(g, [o.key]); const s = {}; run(g, g => { for (const n of ['Gravekeeper\'s Watcher', 'Gemini Imps']) if (offered(g, 1, n)) s[n] = true; return null; }, idleOf(0));
   return { ok: s['Gravekeeper\'s Watcher'] && s['Gemini Imps'], msg: `offered ${JSON.stringify(s)} (want both)` };
 });
-report('Watcher and Gemini Imps: NOT offered vs Morphing Jar flipped by an attack (Damage Step)', () => {
+// Decided (Zack, 2026-12-01): the card rulings archive says not in the Damage Step, the compendium's Damage Step page says monster effects
+// that negate an activation can be used at any point; the engine follows the compendium, so they ARE offered here
+report('Watcher and Gemini Imps (decided: compendium): offered vs Morphing Jar flipped by an attack (Damage Step)', () => {
   const g2 = duel({ m: ['Vorse Raider'], hand: ['Gravekeeper\'s Watcher', 'Gemini Imps'] }, { m: [{ n: 'Morphing Jar', pos: 'set' }] });
   toBattle(g2); declare(g2, 'Vorse Raider'); let jar = false; const s = {};
   run(g2, g => { if (g.chain.some(l => E.name(l.c) === 'Morphing Jar')) jar = true; for (const n of ['Gravekeeper\'s Watcher', 'Gemini Imps']) if (offered(g, 0, n)) s[n] = String(g.phase) + '/' + JSON.stringify(g.step ?? g.dstep ?? null); return null; }, idleOf(0));
-  return { ok: jar && !s['Gravekeeper\'s Watcher'] && !s['Gemini Imps'], msg: `Jar effect on chain ${jar}; offered ${JSON.stringify(s)} (want none)` };
+  return { ok: jar && !!s['Gravekeeper\'s Watcher'] && !!s['Gemini Imps'], msg: `Jar effect on chain ${jar}; offered ${JSON.stringify(s)} (want both, per the compendium)` };
 });
 report('Gemini Imps: NOT offered vs Don Zaloog\'s battle damage trigger (Damage Step)', () => {
   const g = duel({ m: ['Don Zaloog'] }, { hand: ['Gemini Imps', 'Mystic Tomato'] });
