@@ -14,7 +14,9 @@ const PLAY = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%
 const DRY = process.argv.includes('--dry');
 const MIN_SPOTS = 30, MIN_PLAYERS = 10, SHARE = 0.8, KEEP = 0.75;
 // the patterns the computer follows now (js/ai.js LEARNED block), for the band below
-const PREV = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'js/ai.js'), 'utf8').match(/const LEARNED = (.*);\n\/\/ LEARNED:END/); return t ? JSON.parse(t[1]) : {}; } catch (e) { return {}; } })();
+const FMTS = ['edison', 'goat'];   // each format learns only from its own duels (brain split step 2, Zack 2026-12-01)
+const PREV_RAW = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'js/ai.js'), 'utf8').match(/const LEARNED = (.*);\n\/\/ LEARNED:END/); return t ? JSON.parse(t[1]) : {}; } catch (e) { return {}; } })();
+const PREV = f => (PREV_RAW && PREV_RAW[f]) || (PREV_RAW && PREV_RAW.summon ? PREV_RAW : {});   // the old mixed block counts as each format's until the first split run
 const RAW = path.join(PLAY, '.duels/raw'), SPOTS = path.join(PLAY, '.duels/spots');
 for (const d of [RAW, SPOTS]) fs.mkdirSync(d, { recursive: true });
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
@@ -127,17 +129,20 @@ for (const f of fs.readdirSync(RAW)) {
 }
 
 // 3. count every spot: players by card, with the computer's own choices beside them
-const T = {}; const allP = new Set(); let nDuels = 0;
+const TT = {}, PL = {}, ND = {}; const allP = new Set(); let nDuels = 0;
+for (const f of FMTS) { TT[f] = {}; PL[f] = new Set(); ND[f] = 0; }
 for (const f of fs.readdirSync(SPOTS)) {
-  const d = JSON.parse(fs.readFileSync(path.join(SPOTS, f), 'utf8')); if (d.err) continue; nDuels++; allP.add(d.pid);
+  const d = JSON.parse(fs.readFileSync(path.join(SPOTS, f), 'utf8')); if (d.err || !TT[d.format]) continue; nDuels++; allP.add(d.pid); ND[d.format]++; PL[d.format].add(d.pid);
+  const T = TT[d.format];
   for (const s of d.spots) {
     const k = s.kind + '|' + s.card, x = T[k] || (T[k] = { n: 0, y: 0, ids: new Set(), cn: 0, cy: 0 });
     if (s.who === 'P') { x.n++; x.y += s.pick; x.ids.add(d.pid); } else { x.cn++; x.cy += s.pick; }
   }
 }
 const pct = x => Math.round(100 * x);
-const learned = { updated: today, duels: nDuels, players: allP.size, summon: {}, respond: {} };
+const learned = { updated: today };
 const near = [];
+for (const fmt of FMTS) { const T = TT[fmt], L = learned[fmt] = { duels: ND[fmt], players: PL[fmt].size, summon: {}, respond: {} };
 for (const [k, x] of Object.entries(T)) {
   const [kind, card] = k.split('|'), s = x.y / x.n, c = x.cn ? x.cy / x.cn : null;
   // Set or face-up is one choice between two answers, so both directions count. A response window is different: a card players
@@ -145,13 +150,14 @@ for (const [k, x] of Object.entries(T)) {
   // "almost always used" is learned there.
   // a band (2026-12-01: Bottomless Trap Hole went 81%, 80%, dropped): a new pattern needs SHARE (80%); one already learned stays until
   // it falls below KEEP (75%), so a pattern near the bar doesn't flicker in and out night to night
-  const had = (PREV[kind] || {})[card], bar = had ? KEEP : SHARE;
+  const had = (PREV(fmt)[kind] || {})[card], bar = had ? KEEP : SHARE;
   const enough = x.n >= MIN_SPOTS && x.ids.size >= MIN_PLAYERS, strong = kind === 'summon' ? (s >= bar || s <= 1 - bar) : s >= bar;
   const e = { [kind === 'summon' ? 'set' : 'use']: Math.round(s * 100) / 100, n: x.n, players: x.ids.size };
-  if (enough && strong) learned[kind][card] = e;
-  else if (x.n >= 20 && c != null && x.cn >= 20 && Math.abs(s - c) >= 0.4) near.push(`${card} (${kind}): players ${pct(s)}% of ${x.n} (${x.ids.size} players), computer ${pct(c)}% of ${x.cn}`);
+  if (enough && strong) L[kind][card] = e;
+  else if (x.n >= 20 && c != null && x.cn >= 20 && Math.abs(s - c) >= 0.4) near.push(`${fmt}: ${card} (${kind}): players ${pct(s)}% of ${x.n} (${x.ids.size} players), computer ${pct(c)}% of ${x.cn}`);
 }
-for (const kind of ['summon', 'respond']) learned[kind] = Object.fromEntries(Object.entries(learned[kind]).sort());
+for (const kind of ['summon', 'respond']) L[kind] = Object.fromEntries(Object.entries(L[kind]).sort());
+}
 
 // 3b. whole duels (Zack, 2026-12-01: "learn what makes an entire duel successful, how early decisions impact the mid game and end
 // game, what defines a good player, general decision patterns... during every learning sweep"). From each duel's story (both sides'
@@ -220,16 +226,18 @@ const wholeDuel = () => { const L = H.lead, o = [];
 const AIF = path.join(ROOT, 'js/ai.js'), src = fs.readFileSync(AIF, 'utf8');
 const m = src.match(/\/\/ LEARNED:BEGIN\nconst LEARNED = (.*);\n\/\/ LEARNED:END/);
 if (!m) { console.error('LEARNED block not found in js/ai.js'); process.exit(1); }
-const old = JSON.parse(m[1]);
+const oldRaw = JSON.parse(m[1]), oldOf = f => oldRaw[f] || (oldRaw.summon ? oldRaw : { summon: {}, respond: {} });
 // a change worth writing: a pattern added or dropped, or a share that moved a step of 5% (not the nightly drift of a point or two)
 const step = x => Math.round(x * 20);
-const sig = o => JSON.stringify({ s: Object.fromEntries(Object.entries(o.summon).map(([k, v]) => [k, step(v.set)])), r: Object.fromEntries(Object.entries(o.respond).map(([k, v]) => [k, step(v.use)])) });
-const changed = sig(old) !== sig(learned);
+const sig1 = o => JSON.stringify({ s: Object.fromEntries(Object.entries(o.summon).map(([k, v]) => [k, step(v.set)])), r: Object.fromEntries(Object.entries(o.respond).map(([k, v]) => [k, step(v.use)])) });
+const changed = !oldRaw.edison || FMTS.some(f => sig1(oldOf(f)) !== sig1(learned[f]));
 const diff = [];
+for (const fmt of FMTS) { const old = oldOf(fmt), lf = learned[fmt];
 for (const kind of ['summon', 'respond']) {
   const f = kind === 'summon' ? 'set' : 'use', word = kind === 'summon' ? 'Set' : 'used';
-  for (const [k, v] of Object.entries(learned[kind])) { const o = old[kind][k]; if (!o) diff.push(`new: ${k} (${kind}), players ${word} it ${pct(v[f])}% (${v.n} times, ${v.players} players)`); else if (o[f] !== v[f]) diff.push(`changed: ${k} (${kind}) ${pct(o[f])}% to ${pct(v[f])}%`); }
-  for (const k of Object.keys(old[kind])) if (!learned[kind][k]) diff.push(`dropped: ${k} (${kind}), no longer passes the bar`);
+  for (const [k, v] of Object.entries(lf[kind])) { const o = old[kind][k]; if (!o) diff.push(`${fmt}, new: ${k} (${kind}), players ${word} it ${pct(v[f])}% (${v.n} times, ${v.players} players)`); else if (o[f] !== v[f]) diff.push(`${fmt}, changed: ${k} (${kind}) ${pct(o[f])}% to ${pct(v[f])}%`); }
+  for (const k of Object.keys(old[kind])) if (!lf[kind][k]) diff.push(`${fmt}, dropped: ${k} (${kind}), no longer passes the bar`);
+}
 }
 // another session editing js/ai.js right now (its board status says so): count and report, but leave the file alone tonight
 const busy = fs.readdirSync(path.join(ROOT, 'notes/sessions/status')).filter(f => f !== 'game-engine.md' && /^Touching:(?!\s*nothing\b).*\bai\.js/m.test(fs.readFileSync(path.join(ROOT, 'notes/sessions/status', f), 'utf8'))).map(f => f.replace(/\.md$/, ''));
@@ -243,13 +251,13 @@ else if (changed && !DRY) {
 }
 
 // 5. report
-const comp = (kind, f, word) => Object.entries(learned[kind]).map(([k, v]) => { const x = T[kind + '|' + k]; const c = x && x.cn ? ` (computer ${pct(x.cy / x.cn)}% of ${x.cn})` : ''; return `- ${k}: players ${word} it ${pct(v[f])}% of ${v.n} times, ${v.players} players${c}`; });
+const comp = (fmt, kind, f, word) => Object.entries(learned[fmt][kind]).map(([k, v]) => { const x = TT[fmt][kind + '|' + k]; const c = x && x.cn ? ` (computer ${pct(x.cy / x.cn)}% of ${x.cn})` : ''; return `- ${k}: players ${word} it ${pct(v[f])}% of ${v.n} times, ${v.players} players${c}`; });
 const rep = [`# What the computer learned from players, ${today}`, '',
   `${nDuels} duels from ${allP.size} players (${got} new today; ${replayed} replayed, ${failed} failed to replay).`,
   `Changes to js/ai.js: ${changed ? (DRY ? 'yes (dry run, not written)' : 'yes') : 'none'}. Guards: ${guards}.`, '',
   '## Changes since last run', ...(diff.length ? diff.map(x => '- ' + x) : ['- none']), '',
-  '## Every pattern the computer follows', '### Set or face-up', ...(comp('summon', 'set', 'Set').length ? comp('summon', 'set', 'Set') : ['- none']),
-  '### Response windows', ...(comp('respond', 'use', 'used').length ? comp('respond', 'use', 'used') : ['- none']), '',
+  ...FMTS.flatMap(fmt => [`## Every pattern the ${fmt === 'goat' ? 'Goat' : 'Edison'} brain follows (${ND[fmt]} duels, ${PL[fmt].size} players)`, '### Set or face-up', ...(comp(fmt, 'summon', 'set', 'Set').length ? comp(fmt, 'summon', 'set', 'Set') : ['- none']),
+  '### Response windows', ...(comp(fmt, 'respond', 'use', 'used').length ? comp(fmt, 'respond', 'use', 'used') : ['- none']), '']),
   '## Big differences below the bar (for review, not learned)', ...(near.length ? near.slice(0, 15).map(x => '- ' + x) : ['- none']), '',
   '## Whole duels (every sweep; history in learned/duel-patterns.json)', ...wholeDuel(), '',
   '## Principles to check (best players differ from the weakest, and the computer plays like the weakest)', ...(H.flags.length ? H.flags.map(x => '- ' + x) : ['- none this run'])].join('\n');
