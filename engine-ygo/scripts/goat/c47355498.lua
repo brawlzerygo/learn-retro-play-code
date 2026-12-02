@@ -1,6 +1,6 @@
 --王家の眠る谷－ネクロバレー
 --Necrovalley
---Learn Retro goat version: effects that activate in the GY, and effects that move their own card out of the GY, are not negated (Sinister Serpent, Vampire Lord, Marie the Fallen One), per the Goat rulings "Effects that activate within the Graveyard will not be negated" and "Effects of cards that return themselves to the hand or the field will not be negated".
+--Learn Retro goat version: an effect that moves only its own card out of the GY is not negated (Sinister Serpent, Vampire Lord), per the Goat rulings "Effects of cards that return themselves to the hand or the field will not be negated"; effects activated in the GY that move other GY cards (Night Assailant, Spear Cretin, Penguin Knight) are negated, per the Goat ruling naming Spear Cretin and Penguin Knight among the effects Necrovalley WILL negate.
 local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
@@ -88,8 +88,6 @@ function s.discheck(ev,category,re,not_im0,not_im1)
 end
 function s.disop(e,tp,eg,ep,ev,re,r,rp)
 	if not Duel.IsChainDisablable(ev) or re:GetHandler():IsHasEffect(EFFECT_NECRO_VALLEY_IM) then return end
-	--2005: an effect activated in the GY is not negated
-	if Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_LOCATION)==LOCATION_GRAVE then return end
 	local res=false
 	local not_im0=not Duel.IsPlayerAffectedByEffect(0,EFFECT_NECRO_VALLEY_IM)
 	local not_im1=not Duel.IsPlayerAffectedByEffect(1,EFFECT_NECRO_VALLEY_IM)

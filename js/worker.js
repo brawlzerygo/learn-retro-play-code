@@ -60,6 +60,7 @@ function fieldCard(c) {
   // a Trap monster in a Monster Zone (Embodiment of Apophis, Metal Reflect Slime) shows its ATK/DEF like any monster (a player's report, 2026-12-01)
   if (up && E.data(c) && (c.zone === 'm' || !['spell', 'trap'].includes(E.data(c).k))) { o.atk = E.atk(g, c); o.def = E.def(g, c); o.name = E.name(c); }
   if (c.ctr) { const n = Object.values(c.ctr).reduce((a, b) => a + b, 0); if (n) o.ctr = n; }
+  if (c.fdAtk) o.fdAtk = true;   // face-down in Attack Position (Darkness Approaches): drawn face-down but upright (game-engine, 2026-12-01)
   return o;
 }
 function view() {
@@ -91,7 +92,7 @@ const hooks = {
         pos: c.pos, zi: zoneIndex(c), reason: ev.reason || null, shown: searched, destroyed: !!ev.destroyed, battle: !!ev.battle });
     } else if (t === 'summon') buf.push({ ...base, us: ev.cs.map(c => c.u), how: ev.how, p: ev.p });
     else if (t === 'flip') buf.push({ ...base, u: ev.c.u, id: cid(ev.c), p: ev.p });
-    else if (t === 'pos') buf.push({ ...base, u: ev.c.u, pos: ev.c.pos, id: ev.c.pos !== 'set' ? cid(ev.c) : null });
+    else if (t === 'pos') buf.push({ ...base, u: ev.c.u, pos: ev.c.pos, fdAtk: !!ev.c.fdAtk, id: ev.c.pos !== 'set' ? cid(ev.c) : null });
     else if (t === 'attack') buf.push({ ...base, a: ev.a.u, t: ev.t ? ev.t.u : null, p: ev.p });
     else if (t === 'damage') buf.push({ ...base, p: ev.p, n: ev.n, battle: !!ev.battle, lp: g.p[ev.p].lp });
     else if (t === 'phase') buf.push({ ...base, ph: ev.ph, tp: ev.tp });
@@ -323,7 +324,7 @@ function handle(m) {
       // the Standby Phase response window (2026-11-29); a saved duel replays with the setting it was played under (older duels had none)
       const standbyWin = m.replay ? !!m.replay.standbyWin : true, drawWin = m.replay ? !!m.replay.drawWin : true;
       // yv: the YGOPro layer's rules revision (game-engine, 2026-12-01): new duels play revision 2; a replayed duel uses the one it was saved with (1 before)
-      const yv = m.replay ? (m.replay.yv || 1) : (/[?&]yv=1\b/.test(self.location.search) ? 1 : 2);   // new duels play rules revision 2 since 1.85 (Zack, 2026-12-01); saved duels keep their own; ?yv=1 tries the old one
+      const yv = m.replay ? (m.replay.yv || 1) : (+((/[?&]yv=([123])\b/.exec(self.location.search) || [])[1]) || 4);   // new duels play rules revision 4 (2: since 1.85; 3: Edison rules; 4: Goat rules, game-engine 2026-12-01, 2026-12-01); saved duels keep their own; ?yv=1 or 2 tries an older one
       g = E.newDuel({ decks: [deck(m.you), deck(m.cpu)], seed: m.seed, first: m.first || 0, names: ['You', 'Computer'], askPos: true, standbyWin, drawWin, yv, board: m.board || undefined });   // board: a preset position (the ?demo recordings)
       setup = { format: fmt, level, decks: [deck(m.you), deck(m.cpu)], seed: m.seed, first: m.first || 0, board: m.board || null, standbyWin, drawWin, yv, ...(YGO ? { engine: 'ygo' } : {}) };   // engine: which rules played it (a YGOPro duel replays only on YGOPro)
       g.hooks = hooks;

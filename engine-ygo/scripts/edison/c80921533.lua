@@ -1,6 +1,6 @@
 --死皇帝の陵墓
 --Mausoleum of the Emperor
---Learn Retro edison version: a monster that needs only 1 Tribute right now under its own condition (Evil HERO Malicious Edge while the opponent controls a monster) costs 1000 LP, not 2000 (Edison text: pay 1000 LP for each Tribute it requires).
+--Learn Retro edison version: the Summon happens while the effect resolves, so Solemn Judgment and Horn of Heaven can't negate it (Edison rulings archive); a monster that needs only 1 Tribute right now under its own condition (Evil HERO Malicious Edge while the opponent controls a monster) costs 1000 LP, not 2000 (Edison text: pay 1000 LP for each Tribute it requires).
 local s,id=GetID()
 function s.initial_effect(c)
 	--Activate
@@ -51,6 +51,13 @@ function s.sumeffop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
 	local sc=Duel.SelectMatchingCard(tp,s.sumfilter,tp,LOCATION_HAND,0,1,1,nil,se,op):GetFirst()
 	if sc then
+		-- Edison ruling: "This Summon can't be negated by Solemn Judgment or Horn of Heaven" (it happens during this effect's resolution)
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_CANNOT_DISABLE_SUMMON)
+		e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
+		e1:SetReset(RESET_PHASE|PHASE_END)   -- not RESETS_STANDARD: its RESET_TOFIELD would drop it as the monster is Summoned
+		sc:RegisterEffect(e1,true)
 		Duel.SummonOrSet(tp,sc,false,se)
 	end
 end-- Evil HERO Malicious Edge: "you can Normal Summon this card by Tributing 1 monster" while your opponent controls a monster

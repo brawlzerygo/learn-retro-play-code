@@ -15,7 +15,8 @@ const fb = fs.existsSync(path.join(PLAY, 'FEEDBACK.md')) ? fs.readFileSync(path.
 const who = fb.split('\n').filter(l => /^\|\s*20\d\d-/.test(l)).map(l => l.split('|')[2] || '').flatMap(w => w.split(/[,/]/)).map(w => w.replace(/\(.*$/, '').replace(/^@/, '').trim()).filter(w => w.length >= 4 && !/[()]/.test(w) && !/^(zack|cloudflare|report|unknown|game|anonymous)/i.test(w));
 const env = fs.readFileSync(path.join(PLAY, '../.env'), 'utf8').split('\n').filter(l => l.includes('=')).map(l => l.slice(l.indexOf('=') + 1).trim()).filter(v => v.length >= 12);
 const FIXED = new Set(['zack balzer', 'zackbalzer', 'balzerzack', 'zacks-macbook', 'imnerd']);
-const bad = [...new Set([...who.filter(w => !/^v?\d+$/i.test(w.trim())), ...FIXED])]   // a version number ("v380") from the log is not a name.map(w => w.toLowerCase());
+const GENERIC = /^(a player|players?|anonymous|unknown|someone|a user|user)$/i;   // not names: the bug log's generic reporter labels
+const bad = [...new Set([...who.filter(w => !/^v?\d+$/i.test(w.trim()) && !GENERIC.test(w.trim())), ...FIXED])]   // a version number ("v380") from the log is not a name.map(w => w.toLowerCase());
 const hits = [];
 for (const f of files) {
   if (f === 'tools/export_public.mjs') continue;   // this file lists the words it looks for

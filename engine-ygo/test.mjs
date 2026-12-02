@@ -15,7 +15,7 @@ export async function load() {
   ctx.EdisonEngine = ctx.EdisonEngineYGO;
   run(process.env.AI_FILE || path.join(ROOT, 'js/ai.js')); // AI_FILE: score another version of the computer (the live one, for comparison)
   const lib = await mod.default({ sync: true }); ctx.EdisonEngineYGO.boot(lib, mod);
-  ctx.EdisonEngineYGO.defaultYv = +process.env.YV || 2; // tests run the newest rules revision (YV=1: as 1.84 released); replays pass the duel's own yv
+  ctx.EdisonEngineYGO.defaultYv = +process.env.YV || 4; // tests run the newest rules revision (YV=1: as 1.84 released); replays pass the duel's own yv
   return ctx;
 }
 if (decodeURIComponent(new URL(import.meta.url).pathname) === path.resolve(process.argv[1])) {
