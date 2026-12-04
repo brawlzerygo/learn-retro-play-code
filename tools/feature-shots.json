@@ -1,0 +1,97 @@
+[
+  {
+    "key": "189/mystery-pool",
+    "title": "Mix your Mystery opponent",
+    "text": "Pick one or more groups for the Mystery deck: Top 5, Competitive, Rogue, Casual, your Favorites or your own decks. The count shows how many decks it can draw from.",
+    "web": {
+      "setup": "const w = async (s, t = 8000) => { for (let i = 0; i < t / 200; i++) { const e = document.querySelector(s); if (e) return e; await new Promise(r => setTimeout(r, 200)); } throw new Error('no ' + s); }; __lr.SEL.fmt = 'edison'; __lr.SEL.mpool = ['Top 5', 'Rogue', 'fav']; __lr.show('deck'); (await w('#deckList [data-deck]')).click(); (await w('[data-lock]')).click(); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.pickpop').forEach(x => x.remove()); await w('[data-mysrow] .mpc');",
+      "wait": 800,
+      "point": [
+        {
+          "sel": ".mpc",
+          "nth": 1,
+          "label": "Tap to add or remove a group",
+          "side": "above"
+        }
+      ]
+    },
+    "phone": {
+      "setup": "const w = async (s, t = 8000) => { for (let i = 0; i < t / 200; i++) { const e = document.querySelector(s); if (e) return e; await new Promise(r => setTimeout(r, 200)); } throw new Error('no ' + s); }; __lr.SEL.fmt = 'edison'; __lr.SEL.mpool = ['Top 5', 'Rogue', 'fav']; __lr.show('deck'); (await w('#deckList [data-deck]')).click(); (await w('[data-lock]')).click(); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.pickpop').forEach(x => x.remove()); await w('[data-mysrow] .mpc');",
+      "wait": 800,
+      "point": [
+        {
+          "sel": ".mpc",
+          "nth": 1,
+          "label": "Tap to add or remove a group",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  {
+    "key": "189/profile",
+    "title": "Profiles are here",
+    "text": "Make a free profile with Google or email. Your decks, duels, stats and settings are saved to it, on every device you sign in on.",
+    "web": {
+      "q": "acctest",
+      "setup": "const w = async (s, t = 8000) => { for (let i = 0; i < t / 200; i++) { const e = document.querySelector(s); if (e && e.getClientRects().length) return e; await new Promise(r => setTimeout(r, 200)); } throw new Error('no ' + s); }; const z = ms => new Promise(r => setTimeout(r, ms)); await z(800); const k0 = [...document.querySelectorAll('.acctk')].find(e => e.getClientRects().length); if (k0) k0.click(); else { __lr.show('profile'); await z(900); [...document.querySelectorAll('[data-a=\"signin\"], [data-a=\"signup\"]')].find(e => e.getClientRects().length).click(); } (await w('[data-a=\"google\"]')).click(); const n = await w('#aName', 4000).catch(() => null); if (n) { n.value = 'DuelistDan'; n.dispatchEvent(new Event('input', { bubbles: true })); const a = await w('#aAge'); a.checked = true; a.dispatchEvent(new Event('change', { bubbles: true })); await z(900); (await w('[data-a=\"go\"]')).click(); } await z(1500); const y = document.querySelector('.dlg.acct [data-a=\"yes\"]'); if (y) { y.click(); await z(1500); } document.querySelectorAll('.veil').forEach(v => v.click()); localStorage.removeItem('lrplay:welcome'); await z(600); __lr.show('profile'); await z(1500);",
+      "wait": 800,
+      "point": [
+        {
+          "sel": ".acctk.cnr",
+          "label": "Your profile",
+          "side": "left"
+        }
+      ]
+    },
+    "phone": {
+      "q": "acctest",
+      "setup": "__lr.show('profile'); await new Promise(r => setTimeout(r, 1500));",
+      "wait": 800,
+      "point": [
+        {
+          "sel": "#s-profile [data-a=\"signup\"]",
+          "label": "Free, with Google or email",
+          "side": "below"
+        }
+      ]
+    }
+  },
+  {
+    "key": "189/profile-menu",
+    "title": "Your profile, one click away",
+    "text": "On computers, the profile key in the corner opens a menu: your profile, duels and replays, deck stats, account and sign out.",
+    "web": {
+      "q": "acctest",
+      "setup": "const w = async (s, t = 8000) => { for (let i = 0; i < t / 200; i++) { const e = document.querySelector(s); if (e && e.getClientRects().length) return e; await new Promise(r => setTimeout(r, 200)); } throw new Error('no ' + s); }; const z = ms => new Promise(r => setTimeout(r, ms)); await z(800); const k0 = [...document.querySelectorAll('.acctk')].find(e => e.getClientRects().length); if (k0) k0.click(); else { __lr.show('profile'); await z(900); [...document.querySelectorAll('[data-a=\"signin\"], [data-a=\"signup\"]')].find(e => e.getClientRects().length).click(); } (await w('[data-a=\"google\"]')).click(); const n = await w('#aName', 4000).catch(() => null); if (n) { n.value = 'DuelistDan'; n.dispatchEvent(new Event('input', { bubbles: true })); const a = await w('#aAge'); a.checked = true; a.dispatchEvent(new Event('change', { bubbles: true })); await z(900); (await w('[data-a=\"go\"]')).click(); } await z(1500); const y = document.querySelector('.dlg.acct [data-a=\"yes\"]'); if (y) { y.click(); await z(1500); } document.querySelectorAll('.veil').forEach(v => v.click()); localStorage.removeItem('lrplay:welcome'); await z(600); __lr.show('title'); await z(1200); (await w('.hk.acctk')).click(); await z(600);",
+      "wait": 600,
+      "point": [
+        {
+          "sel": ".acmenu",
+          "label": "Jump straight to any part of your profile",
+          "side": "left"
+        }
+      ]
+    }
+  },
+  {
+    "key": "189/replays",
+    "title": "Watch your duels again",
+    "text": "Replay any duel step by step, show both hands to study it, and share it with a link or download it.",
+    "web": {
+      "q": "start=edison:beginner&autoplay&once",
+      "ls": {
+        "lrplay:set": "{\"speed\": \"fast\", \"share\": true}"
+      },
+      "setup": "const w = async (s, t = 8000) => { for (let i = 0; i < t / 200; i++) { const e = document.querySelector(s); if (e && e.getClientRects().length) return e; await new Promise(r => setTimeout(r, 200)); } throw new Error('no ' + s); }; const z = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 2400 && !document.querySelector('#postBar'); i++) await z(250); await z(2500); (await w('#postBar [data-p=\"res\"]')).click(); await z(1500); (await w('#resWatch')).click(); await z(7000); (await w('[data-rp=\"ten\"]')).click(); await z(1500); (await w('[data-rp=\"ten\"]')).click(); await z(1500); const t = document.querySelector('.rpp [data-rp=\"reveal\"]'); if (t) t.click(); await z(1500);",
+      "wait": 1000,
+      "point": [
+        {
+          "sel": ".rpp [data-rp=\"share\"]",
+          "label": "Share a link anyone can open",
+          "side": "above"
+        }
+      ]
+    }
+  }
+]

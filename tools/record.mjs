@@ -113,9 +113,11 @@ if (scene === 'roll') {
   const idle = async () => { for (let i = 0; i < 80; i++) { await sleep(250); if (await ev(`(()=>{const D=self.__lr&&self.__lr.D;return !!(D&&D.prompt&&!D.busy)})()`)) return; } };
   await click('#mainMenu .mi[data-go=mode]'); await sleep(600);
   await send('Page.startScreencast', { format: 'jpeg', quality: 82, everyNthFrame: 1 }, sid); await sleep(500);
-  await click('[data-mode=standard]'); await sleep(1600); await click('[data-bo=bo3]'); await sleep(900);
+  // 1.87 order: Standard, format, match; then pick and lock in both decks (the lock-in bar)
+  await click('[data-mode=standard]'); await sleep(1400); await click('.fmt[data-fmt=edison]'); await sleep(1200); await click('[data-bo=bo3]'); await sleep(1400);
+  const pickLock = async i => { await ev(`(()=>{const d=[...document.querySelectorAll('#s-deck #deckList .dk:not(.mysrow)')][${i}];d&&d.click();return 1})()`); await sleep(1000); await ev(`(()=>{const b=document.querySelector('#lockBar [data-lock]');b&&b.click();return 1})()`); await sleep(1600); };
+  await pickLock(0); await pickLock(1); await sleep(1800);   // the ready screen grows in
   globalThis.recPaused = true;
-  await click('.fmt[data-fmt=edison]'); await sleep(900); await ev(`(()=>{document.querySelectorAll('#s-deck .dk')[0].click();return 1})()`); await sleep(2600); await ev(`(()=>{const d=document.querySelectorAll('#s-deck .dk')[1];d&&d.click();return 1})()`); await sleep(600);
   await click('#duelGo'); await sleep(9000); await idle(); globalThis.recPaused = false;
   await sleep(2200); await click('#tMenu'); await sleep(900); await click('[data-a=giveup]'); await sleep(900);
   await ev(`(()=>{const d=[...document.querySelectorAll('.dlg')].pop();(d.querySelector('[data-y]')||d.querySelector('.pri')).click();return 1})()`); await sleep(5200);

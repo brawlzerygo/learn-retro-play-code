@@ -43,6 +43,10 @@ export class Table {
     this.loader = new THREE.TextureLoader(); this.tex = new Map();
     // draw on demand: anything that changes the scene marks it dirty (adds, removes, a texture arriving, any table method that isn't a read)
     this.hot = 0; this.wake = () => { this.hot = performance.now() + 350; };
+    /* a board image the graphics driver dropped or damaged is painted again (players' reports, 2026-12-03, web: dark bands and lines across
+     the board that stayed until something moved): redraw at once when the context comes back, and once a second while idle on computers */
+    canvas.addEventListener('webglcontextlost', e => e.preventDefault(), false);
+    canvas.addEventListener('webglcontextrestored', () => { this.renderer.shadowMap.needsUpdate = true; this.hot = performance.now() + 1500; }, false);
     { const sa = this.scene.add.bind(this.scene), sr = this.scene.remove.bind(this.scene); this.scene.add = (...a) => { this.wake(); return sa(...a); }; this.scene.remove = (...a) => { this.wake(); return sr(...a); }; }
     { const ld = this.loader.load.bind(this.loader); this.loader.load = (u, ok, pr, er) => ld(u, t => { this.wake(); if (ok) ok(t); }, pr, er); }
     // canvasHidden runs every idle frame: if it woke the table, one lit glow kept it drawing at 60 fps with shadows (2026-11-26 audit)
@@ -174,7 +178,10 @@ export class Table {
   }
   async turnTo(u, def) {
     const c = this.cards.get(u); if (!c) return; const r0 = c.g.rotation.y, r1 = this.pose(c.side, def);
-    const y0 = c.g.position.y; await this.tween(320, k => { c.g.rotation.y = r0 + (r1 - r0) * ease.inOut(k); c.g.position.y = y0 + Math.sin(Math.PI * k) * 0.08; }, ease.lin); c.g.position.y = y0; c.def = def;
+    // the size follows the position too: a Defense card lies at DEF_S, so a card turned to Attack grows back to full size
+    // (a player's report, 2026-12-03: Ally of Justice Catastor stayed small in Attack Position after a position change)
+    const s0 = c.g.scale.x, s1 = def ? this.DEF_S : 1; c.base = s1;
+    const y0 = c.g.position.y; await this.tween(320, k => { c.g.rotation.y = r0 + (r1 - r0) * ease.inOut(k); c.g.position.y = y0 + Math.sin(Math.PI * k) * 0.08; const sc = s0 + (s1 - s0) * ease.inOut(k); c.g.scale.set(sc, 1, sc); }, ease.lin); c.g.position.y = y0; c.g.scale.set(s1, 1, s1); c.def = def;
   }
   async lunge(u, to, o = {}) {   // o.strike(ms): called as the strike starts, with its length, so the hit sound and flash land on contact
     // the attacker turns so its top edge points at the target, then strikes front first (Zack, 2026-11-30: "want the front of the card to
@@ -262,8 +269,10 @@ export class Table {
   unglowAll() { for (const u of [...this.glows.keys()]) this.unglow(u); }
   ringOn(u, color) {
     const c = this.cards.get(u); if (!c) return;
-    const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 8, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.userData.follow = u; this.scene.add(m); this.rings.push(m);
+    // the card's own outline glow in the actor's color (orange you, blue the computer), fading within 0.9 s; it replaced a white torus
+    // ring that read as a stray circle (game-design's duel batch 2a, 2026-12-02)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(this.CW + 2 * this.GPAD, this.CH + 2 * this.GPAD), this.glowMat(color));
+    m.rotation.x = -Math.PI / 2; m.userData.follow = u; m.userData.t0 = performance.now(); this.scene.add(m); this.rings.push(m);
   }
   ringsOff() { for (const m of this.rings) this.scene.remove(m); this.rings = []; }
 
@@ -328,12 +337,15 @@ export class Table {
     // nothing moving: skip the frame. Glows, rings and lit zones only shimmer, so they draw at 30 fps (20 on phones) without the shadow pass
     const busy = now < this.hot, ambient = this.glows.size || this.rings.length || this.zones.some(z => z.visible);
     // (the clock check comes before canvasHidden, whose offsetParent read can force a layout: once per shimmer frame, not every frame)
-    if (!busy) { if (!ambient || now - (this.lastDraw || 0) < (this.phone ? 50 : 33) || this.canvasHidden()) return; }
+    if (!busy) { const refresh = !this.phone && now - (this.lastDraw || 0) > 1000; if ((!ambient && !refresh) || now - (this.lastDraw || 0) < (this.phone ? 50 : 33) || this.canvasHidden()) return; }
     this.lastDraw = now; if (busy) this.renderer.shadowMap.needsUpdate = true;
     const pulse = 0.5 + 0.5 * Math.sin(now / 220);
     const T = now / 1000; for (const z of this.zones) if (z.visible) z.material.uniforms.uTime.value = T + z.userData.zone.i * 0.7;
     for (const [u, m] of this.glows) { const c = this.cards.get(u); if (!c) continue; m.position.set(c.g.position.x, 0.005, c.g.position.z); m.rotation.z = c.def ? Math.PI / 2 : 0; m.scale.setScalar(c.g.scale.x); m.material.uniforms.uTime.value = T + (u % 7) * 0.9; m.material.uniforms.uAmp.value = Math.min(1, (now - m.userData.t0) / 220); }
-    for (const m of this.rings) { const c = this.cards.get(m.userData.follow); if (c) m.position.set(c.g.position.x, c.g.position.y + 0.03, c.g.position.z); m.rotation.z = now / 900; }
+    for (const m of [...this.rings]) { const c = this.cards.get(m.userData.follow), k = (now - m.userData.t0) / 900;
+      if (!c || k >= 1) { this.scene.remove(m); this.rings.splice(this.rings.indexOf(m), 1); continue; }
+      m.position.set(c.g.position.x, 0.006, c.g.position.z); m.rotation.z = c.def ? Math.PI / 2 : 0; m.scale.setScalar(c.g.scale.x);
+      m.material.uniforms.uTime.value = T; m.material.uniforms.uAmp.value = 1.25 * (1 - k * k); }
     this.onFrame();
     this.renderer.render(this.scene, this.camera);
   }

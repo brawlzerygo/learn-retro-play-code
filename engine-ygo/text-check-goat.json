@@ -1,0 +1,392 @@
+{
+ "format": "goat",
+ "autoFine": 3,
+ "made": "2026-12-03",
+ "pool": 1798,
+ "periodScript": 63,
+ "noModern": [
+  "Barrel Dragon"
+ ],
+ "noPeriod": [],
+ "flagged": [],
+ "fine": [
+  {
+   "id": 40916023,
+   "n": "Aqua Spirit",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 37970940,
+   "n": "Aussa the Earth Charmer",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 22996376,
+   "n": "Behemoth the King of All Animals",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "It plays as its Goat-era version (504700035, goat-entries), whose script follows the Goat text, not the modern script this check reads."
+  },
+  {
+   "id": 38699854,
+   "n": "Book of Taiyou",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 69313735,
+   "n": "Checkmate",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks 1 Terrorking Archfiend you control, which counted as a target in 2005; the modern script targets the same way."
+  },
+  {
+   "id": 93889755,
+   "n": "Crass Clown",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 2926176,
+   "n": "Curse of Royal",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "It plays as its Goat-era version (504700133, scripts/goat, goat-entries), whose script follows the Goat text, not the modern script this check reads."
+  },
+  {
+   "id": 99721536,
+   "n": "Dokurorider",
+   "period": [
+    "tribute"
+   ],
+   "modern": [],
+   "fine": "A Ritual Monster: its Ritual Spell does the Tribute, not this card."
+  },
+  {
+   "id": 96355986,
+   "n": "Enchanted Javelin",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 26931058,
+   "n": "Formation Union",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "It plays as its Goat-era version (504700048, goat-entries), whose script follows the Goat text, not the modern script this check reads."
+  },
+  {
+   "id": 39711336,
+   "n": "Fushioh Richie",
+   "period": [
+    "tribute"
+   ],
+   "modern": [],
+   "fine": "Great Dezard's effect does the Tribute that summons it; this card's own script has none."
+  },
+  {
+   "id": 425934,
+   "n": "Goblin of Greed",
+   "period": [
+    "discard"
+   ],
+   "modern": [],
+   "fine": "It only reacts to discards made by other cards; it doesn't discard anything itself."
+  },
+  {
+   "id": 82542267,
+   "n": "Gravedigger Ghoul",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 26084285,
+   "n": "Gravekeeper's Watcher",
+   "period": [
+    "discard"
+   ],
+   "modern": [],
+   "fine": "It only reacts to discards made by other cards; it doesn't discard anything itself."
+  },
+  {
+   "id": 52675689,
+   "n": "Invitation to a Dark Sleep",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 6343408,
+   "n": "Miracle Dig",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 17449108,
+   "n": "Nobleman of Extermination",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "It plays as its Goat-era version (504700025, goat-entries), whose script follows the Goat text, not the modern script this check reads. goatformat.com rulings also treat it as targeting ('a face-down card equipped to Relinquished is a legal target')."
+  },
+  {
+   "id": 74191942,
+   "n": "Painful Choice",
+   "period": [
+    "discard"
+   ],
+   "modern": [],
+   "fine": "Its old 'discard the remaining cards' sends cards from the Deck, which isn't a discard from the hand; the script sends them."
+  },
+  {
+   "id": 4849037,
+   "n": "Performance of Sword",
+   "period": [
+    "tribute"
+   ],
+   "modern": [],
+   "fine": "A Ritual Monster: its Ritual Spell does the Tribute, not this card."
+  },
+  {
+   "id": 76297408,
+   "n": "Soul Demolition",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 25343280,
+   "n": "Spirit of the Pharaoh",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text summons chosen Zombies from your Graveyard; goatformat.com rulings don't separate targeting here, so the modern script (targets) is followed, per the EDOPro fallback rule."
+  },
+  {
+   "id": 15866454,
+   "n": "Spiritualism",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 27770341,
+   "n": "Super Rejuvenation",
+   "period": [
+    "discard"
+   ],
+   "modern": [],
+   "fine": "It plays as its Goat-era version (504700049, goat-entries), whose script follows the Goat text, not the modern script this check reads."
+  },
+  {
+   "id": 40703393,
+   "n": "The Puppet Magic of Dark Ruler",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 37744402,
+   "n": "Wynn the Wind Charmer",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way."
+  },
+  {
+   "id": 48948935,
+   "n": "Masked Beast Des Gardius",
+   "period": [],
+   "modern": [
+    "target"
+   ],
+   "fine": "Its old text picks a card on the field or in a Graveyard without the word 'target'; in 2005 that was a target, and the modern script targets the same way. Its Goat text equips 'to 1 monster on the field'; only the opponent's monster matters, since The Mask of Remnants takes control of it."
+  }
+ ],
+ "byWord": {
+  "discard": 0,
+  "send": 0,
+  "destroy": 0,
+  "banish": 0,
+  "tribute": 0,
+  "target": 0,
+  "optional": 0
+ },
+ "shared": {
+  "both": 1739,
+  "onlyHere": [],
+  "onlyThere": [],
+  "kept": [
+   "A Cat of Ill Omen",
+   "A Deal with Dark Ruler",
+   "A-Team: Trap Disposal Unit",
+   "Abyssal Designator",
+   "An Owl of Luck",
+   "Apprentice Magician",
+   "Aqua Chorus",
+   "Armed Dragon LV3",
+   "Armed Dragon LV5",
+   "Arsenal Robber",
+   "Arsenal Summoner",
+   "Attack and Receive",
+   "Axe of Despair",
+   "Balloon Lizard",
+   "Black Luster Soldier - Envoy of the Beginning",
+   "Blast with Chain",
+   "Blue-Eyes Toon Dragon",
+   "Bubble Crash",
+   "Castle Walls",
+   "Chaosrider Gustaph",
+   "Cipher Soldier",
+   "Cocoon of Evolution",
+   "Combination Attack",
+   "Cost Down",
+   "Covering Fire",
+   "Curse of Aging",
+   "Dark Jeroid",
+   "Dark Mimic LV1",
+   "Dark Paladin",
+   "Dedication through Light and Darkness",
+   "Elegant Egotist",
+   "Element Doom",
+   "Element Magician",
+   "Elemental HERO Flame Wingman",
+   "Elemental Mistress Doriado",
+   "Emblem of Dragon Destroyer",
+   "Energy Drain",
+   "Falling Down",
+   "Fenrir",
+   "Firebird",
+   "Formation Union",
+   "Freed the Matchless General",
+   "Fusion Sage",
+   "Gather Your Mind",
+   "Gearfried the Iron Knight",
+   "Giant Germ",
+   "Graceful Dice",
+   "Gravekeeper's Servant",
+   "Great Dezard",
+   "Guardian Angel Joan",
+   "Hand of Nephthys",
+   "Hero Signal",
+   "Horus the Black Flame Dragon LV6",
+   "Inferno Fire Blast",
+   "Injection Fairy Lily",
+   "Insect Imitation",
+   "Insect Princess",
+   "Iron Blacksmith Kotetsu",
+   "Jade Insect Whistle",
+   "Kazejin",
+   "King of the Swamp",
+   "Knight's Title",
+   "Last Will",
+   "Level Up!",
+   "Limiter Removal",
+   "Magical Hats",
+   "Magical Labyrinth",
+   "Maji-Gire Panda",
+   "Malevolent Nuzzler",
+   "Manga Ryu-Ran",
+   "Mask of Weakness",
+   "Mask of the Accursed",
+   "Metalmorph",
+   "Micro Ray",
+   "Mirage Knight",
+   "Mirror Wall",
+   "Mokey Mokey Smackdown",
+   "Monster Gate",
+   "Nimble Momonga",
+   "Ninjitsu Art of Transformation",
+   "Nobleman of Crossout",
+   "Nobleman of Extermination",
+   "Paladin of White Dragon",
+   "Pandemonium",
+   "Penguin Soldier",
+   "Pyramid Energy",
+   "Reinforcement of the Army",
+   "Reinforcements",
+   "Relinquished",
+   "Ring of Magnetism",
+   "Rush Recklessly",
+   "Sacred Phoenix of Nephthys",
+   "Sage's Stone",
+   "Scapegoat",
+   "Serpentine Princess",
+   "Shadow Spell",
+   "Shinato, King of a Higher Plane",
+   "Silent Swordsman LV3",
+   "Silent Swordsman LV5",
+   "Skilled Dark Magician",
+   "Skilled White Magician",
+   "Skull Dice",
+   "Snake Fang",
+   "Soul Exchange",
+   "Sphinx Teleia",
+   "Spirit Reaper",
+   "Spirit Ryu",
+   "Suijin",
+   "Super Rejuvenation",
+   "Terraforming",
+   "The Big March of Animals",
+   "The Reliable Guardian",
+   "Thousand-Eyes Restrict",
+   "Thunder Dragon",
+   "Toon Mermaid",
+   "Toon Summoned Skull",
+   "Toon Table of Contents",
+   "Ultimate Insect LV1",
+   "Ultimate Insect LV3",
+   "Ultimate Insect LV5",
+   "Vampire Lord",
+   "Watapon",
+   "XY-Dragon Cannon",
+   "XYZ-Dragon Cannon",
+   "XZ-Tank Cannon",
+   "YZ-Tank Dragon",
+   "Zombyra the Dark"
+  ],
+  "goatEra": []
+ }
+}

@@ -7,6 +7,10 @@ const board = [{ hand: ['Blackwing - Gale the Whirlwind', 'Blackwing - Bora the 
 const phone = kind === 'phone';
 const BIN = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'still-'));
 const proc = spawn(BIN, ['--headless=new', '--remote-debugging-port=0', '--no-first-run', `--user-data-dir=${dir}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// close Chrome on every exit, errors included: failed runs left headless browsers running and heated the Mac (2026-12-02)
+const done = () => { try { proc.kill('SIGKILL'); } catch {} try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
+process.on('exit', done); for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(1));
+process.on('uncaughtException', e => { console.error(e); process.exit(1); }); process.on('unhandledRejection', e => { console.error(e); process.exit(1); });
 const wsUrl = await new Promise((res, rej) => { let b = ''; proc.stderr.on('data', d => { b += d; const m = b.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]); }); setTimeout(() => rej(new Error('no chrome')), 20000); });
 const ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r));
 let id = 0, sid; const wait = new Map();

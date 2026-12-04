@@ -1,13 +1,63 @@
 // Release notes, newest first (Zack, 2026-11-26: a "latest release notes" page next to the version in the home screen's corner).
 // Keep each line a short general summary (Zack, 2026-11-27: no card-by-card detail). v is the version players see (167 shows as 1.67); the newest entry is the version on the home screen. The ?v= cache number can be
 // higher (a small change added to the current version's notes still needs new cache numbers). Written for players: what changed in the game, plain words, no code.
+// A line can carry an annotated picture: { t: '...', shot: '<version>/<name>', has: 'web'|'phone' } (has: only one exists; left out = both),
+// files in shots/<version>/<name>-web.webp and -phone.webp, made by tools/feature-shot.mjs. Every new UI feature in a new version gets one.
 export const NOTES = [
+  { v: 189, date: 'Dec 3, 2026', popTitle: 'Profiles and replays are here!', popCta: 'profile',
+    popLead: 'Make a free Learn Retro profile and take your game with you.',
+    popFoot: 'Everything you\'ve saved in this browser comes with you when you make one.',
+    pop: [
+    'Your decks, duels and stats are saved to your profile, on every device you sign in on.',
+    'Watch replays of your duels, including ones you played before today.',
+    'Share any replay with a link, or download it.',
+  ], items: [
+    { t: 'Profiles: sign in with Google or email to keep your decks, stats and settings on every device.', shot: '189/profile' },
+    'Making a profile brings in the decks, stats and settings already saved in this browser.',
+    { t: 'A profile page with your duels, deck stats and account settings. On computers, the profile key in the corner opens a short menu.', shot: '189/profile-menu', has: 'web' },
+    'Replays: watch any of your duels again, step by step, with both hands shown if you like.',
+    'Older duels can be watched too, when Link my duels was on.',
+    { t: 'Share a replay with a link anyone can open, or download it.', shot: '189/replays', has: 'web' },
+    'Settings: Zone selection. Turn it off and cards go straight into an open zone.',
+    'Phones: when an effect asks you to pick lots of cards, Confirm stays on screen.',
+  ] },
+  { v: 188, date: 'Dec 3, 2026', pop: [
+    'Duel and board improvements on web and phones: a cleaner layout, a phase track and a speed menu with Pause.',
+    'Smoother card responses, with fewer prompts to click through.',
+    'Edison deck lists updated to the recent competitive meta.',
+    'Deck Builder and Stats improvements.',
+  ], items: [
+    { t: 'Speed menu (Relaxed, Normal, Fast, Instant), and Pause at every speed.', shot: '188/speed-pause', has: 'web' },
+    { t: 'A phase track on the center bar: the current phase lit, the next ones a tap away.', shot: '188/phase-track' },
+    { t: 'A recent plays box beside your Life Points on computers.', shot: '188/recent-plays', has: 'web' },
+    { t: 'Your hand keeps the order cards arrived in, with a Sort key.', shot: '188/sort-hand', has: 'web' },
+    { t: '"Don\'t ask again this turn" on the response bar.', shot: '188/dont-ask-again', has: 'phone' },
+    'Faster Synchro Summons and quicker clicks all duel long.',
+    'Phone sheets close only from their top, so scrolling them is easy.',
+    { t: 'Pick a default deck (the pin in My decks): the Deck Builder and Choose your decks open on it.', shot: '188/default-deck', has: 'web' },
+    'Home is now the first step in every step trail on computers.',
+    { t: 'Siding between games: swapped cards move between Main and Side on screen.', shot: '188/siding', has: 'web' },
+    'Edison tiers from top players\' lists: a Top 5 of Vayu Turbo, Blackwing, Frog OTK, Gladiator Beasts and Hero Frog.',
+    { t: 'Mystery opponent: pick several categories at once. Decks with more than one build show the build name and count.', shot: '189/mystery-pool' },
+    'Clearer duels on phones, a Pause key, Damage Step shown, Rewind preview, faster siding, tidier Stats, and a Discord link.',
+    'Phones: the phase track shows on every iPhone, and big card reveals (like Nobleman of Crossout) fit in one scrolling panel.',
+    'Start from a deck opens on All, and picking a deck no longer leaves a blank screen.',
+  ] },
   { v: 187, date: 'Dec 2, 2026', pop: [
     'You asked for it: best of three. Win 2 duels to take the match, and side your deck between games.',
     'Side Decks: build and edit them in the Deck Builder and the deck list. The computer sides too.',
     'Mystery opponent: the computer plays a random deck, and you find out which one when the duel ends.',
     'Cards now show their counters and how many turns they have left.',
   ], items: [
+    'Edison decks: 52 tournament decks, a new Start from a deck picker, and 40 beginner Starter decks.',
+    'Edison decks from real tournaments: Top 5, Competitive and Rogue, with versions and event info.',
+    'A new look for duels: summon cut-ins with the monster\'s art, turn and damage call-outs, and a tape deck around the Rewind board.',
+    'The computer\'s four Edison levels are rebuilt to play more like real players at each skill level.',
+    'Duels: arrows show what each card targets, a clearer chain list, and a panel when the computer adds a card to its hand.',
+    'Coming up: a key shows what the cards on the field will do this phase and next.',
+    'When a search finds nothing, you see your Deck and tap Fail to find.',
+    'A cleaner duel screen: labeled pile counts, names that fit, and nothing overlapping on phones.',
+    'Deck Builder: quicker clicks with a legend, a start screen and tour for new decks, and card slots that keep your deck steady.',
     'Best of three matches: pick Single duel or Best of three after Standard.',
     'Side Decks you can edit in the Deck Builder and the deck list, and siding between games.',
     'The loser of each game picks who goes first; a match picks back up if the game closes.',
@@ -21,6 +71,8 @@ export const NOTES = [
     'Pick a deck, then lock it in: nothing moves on until you choose, with a new versus bar for both decks. On the web, your deck and the computer\'s sit side by side.',
     'A full screen button on the web, under the home menu and in duels (or press F).',
     'A new home screen and a cleaner Deck Builder on computers.',
+    'Deck Builder: card filters, deck tools (sort, test hand, stats, import and export), and a cleaner look.',
+    'New Goat computer levels, Beginner to Tournament, shaped on how real players play.',
   ] },
   { v: 186, date: 'Dec 1, 2026', popRev: 1, pop: [
     'Goat and Edison now follow their original rulings more closely, with many cards updated.',

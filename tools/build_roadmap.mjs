@@ -49,7 +49,15 @@ import { execFileSync } from 'node:child_process';
 const updates = +execFileSync('git', ['-C', path.join(play, '../play-site'), 'rev-list', '--count', 'HEAD'], { env: { ...process.env, DEVELOPER_DIR: '/Library/Developer/CommandLineTools' } }).toString().trim();
 const fixedReports = fs.readFileSync(path.join(play, 'FEEDBACK.md'), 'utf8').split('\n').filter(l => l.startsWith('| 20'))
   .filter(l => { const st = (l.split('|')[5] || ''); return /\blive\b|\bfixed\b/i.test(st) && !/not a bug/i.test(st); }).length;
-const data = { notes: NOTES, fixes: BUGFIXES, soon: SOON, planned: PLANNED, seed: SEED, stats: { updates, fixedReports } };
+// What's new lines with an annotated picture (shots/<version>/<name>-web|phone.webp, tools/feature-shot.mjs) get a See it key here too:
+// the artifact carries the pictures inline (it can't load them from outside), the live page loads them from play.learnretro.com
+const shotNotes = live => NOTES.map(n => ({ ...n, items: n.items.map(x => { if (typeof x === 'string' || !x.shot) return typeof x === 'string' ? x : x.t;
+  const o = { t: x.t }; for (const k of ['web', 'phone']) { if (x.has && x.has !== k) continue; const f = path.join(play, 'shots', `${x.shot}-${k}.webp`);
+    if (live) o[k] = `https://play.learnretro.com/shots/${x.shot}-${k}.webp`; else if (fs.existsSync(f)) o[k] = 'data:image/webp;base64,' + fs.readFileSync(f).toString('base64'); }
+  return o.web || o.phone ? o : x.t; }) }));
+const base = { fixes: BUGFIXES, soon: SOON, planned: PLANNED, seed: SEED, stats: { updates, fixedReports } };
+let data = { ...base, notes: shotNotes(false) };
+const liveData = { ...base, notes: shotNotes(true) };
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(play, 'roadmap/logo.png')).toString('base64');
 const tpl = fs.readFileSync(path.join(play, 'roadmap/template.html'), 'utf8');
 // the shared hub header and footer (build/rewind/site-chrome.mjs, owned by the website session): the roadmap looks like the hub and the
@@ -68,11 +76,12 @@ const split = tpl.indexOf('<svg width="0"');
 const site = `<link rel="canonical" href="https://learnretro.com/roadmap/">
 <link rel="icon" href="/img/icon-d4-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-d4-180.png">
 <meta property="og:title" content="Learn Retro Play roadmap"><meta property="og:url" content="https://learnretro.com/roadmap/">
-<link rel="stylesheet" href="/rewind.css?v=7">
+<link rel="stylesheet" href="/rewind.css?v=11">
 <script src="/rewind.js?v=7"></script>
 <script src="/consent.js" defer></script>`;
 // the live page takes website's snippets unchanged (hub/tools/header.html and footer.html, written by site-chrome.mjs; the blog does the same)
 const snip = f => fs.readFileSync(path.join(root, 'hub/tools', f), 'utf8').trim();
+data = liveData;   // the live page links the pictures (play.learnretro.com/shots/), so it stays small; only the artifact inlines them
 const live = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + fill(tpl.slice(0, split), site, '', '') + '</head>\n<body>\n' + fill(tpl.slice(split), '', snip('header.html'), snip('footer.html')) + '\n</body>\n</html>\n';
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.writeFileSync(path.join(play, 'roadmap/index.html'), artifact);

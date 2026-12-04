@@ -62,6 +62,12 @@ h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margi
 .fixbtn{margin-top:9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:0;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:rgba(95,191,122,.15);color:var(--green)}
 .fixbtn svg{width:12px;height:12px;transition:transform .15s}.fixbtn[aria-expanded=true] svg{transform:rotate(90deg)}
 .fixes{margin-top:8px;display:grid;gap:8px}
+.seeit{margin-left:6px;display:inline-flex;align-items:center;gap:5px;vertical-align:1px;cursor:pointer;border:1px solid rgba(245,158,11,.4);font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:rgba(245,158,11,.1);color:var(--amber)}
+.seeit svg{width:12px;height:12px}.seeit:hover,.seeit[aria-expanded=true]{background:rgba(245,158,11,.22)}
+.shotin{all:unset;display:block;margin:8px 0 4px;max-width:640px;border-radius:8px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in}.shotin img{display:block;width:100%;height:auto}
+.shotfull{position:fixed;inset:0;z-index:100;background:rgba(10,8,6,.94);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;overflow:auto}
+.shotfull img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+@media (max-width:700px){.shotfull{align-items:flex-start}.shotfull img{max-height:none}}
 .fix{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;max-width:72ch}
 .fix b{display:block;font-size:13.5px;margin-bottom:2px}.fix .ok{color:var(--muted)}.fix .ok i{font-style:normal;color:var(--green);font-weight:700}
 /* planned */
@@ -136,6 +142,7 @@ h1{font:700 clamp(32px,5vw,44px)/1.05 var(--display);letter-spacing:-.02em;margi
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/></symbol>
 <symbol id="i-mouse-pointer-click" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
@@ -177,12 +184,19 @@ function timeline() {
   const fixesBy = {}; for (const g of DATA.fixes) (fixesBy[g.v] = fixesBy[g.v] || []).push(...g.items);
   const soon = `<div class="tli fut"><span class="v">COMING UP</span><div class="soon">${DATA.soon.map(x => `<div class="card"><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div>`).join('')}</div></div>`;
   const rel = DATA.notes.map((n, i) => { const f = fixesBy[n.v] || [];
-    return `<div class="tli${i === 0 ? ' now' : ''}"><span class="v">${ver(n.v)}</span><span class="d">${esc(n.date)}${i === 0 ? ' · live now' : ''}</span><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${f.length ? `<button class="fixbtn" type="button" aria-expanded="false" data-fx="${n.v}"><svg class="ico"><use href="#i-chev"/></svg>${f.length} bug fix${f.length > 1 ? 'es' : ''}</button><div class="fixes" id="fx${n.v}" hidden>${f.map(x => `<div class="fix"><b>${esc(x.cards.join(' + '))}</b>${esc(x.bug)}<div class="ok"><i>Fixed:</i> ${esc(x.fix)}</div></div>`).join('')}</div>` : ''}</div>`; }).join('');
+    return `<div class="tli${i === 0 ? ' now' : ''}"><span class="v">${ver(n.v)}</span><span class="d">${esc(n.date)}${i === 0 ? ' · live now' : ''}</span><ul>${n.items.map(x => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li>${esc(x.t)} <button class="seeit" type="button" aria-expanded="false" data-shot="${esc(matchMedia('(max-width:700px)').matches && x.phone ? x.phone : (x.web || x.phone))}"><svg class="ico"><use href="#i-camera"/></svg>See it</button></li>`).join('')}</ul>${f.length ? `<button class="fixbtn" type="button" aria-expanded="false" data-fx="${n.v}"><svg class="ico"><use href="#i-chev"/></svg>${f.length} bug fix${f.length > 1 ? 'es' : ''}</button><div class="fixes" id="fx${n.v}" hidden>${f.map(x => `<div class="fix"><b>${esc(x.cards.join(' + '))}</b>${esc(x.bug)}<div class="ok"><i>Fixed:</i> ${esc(x.fix)}</div></div>`).join('')}</div>` : ''}</div>`; }).join('');
   $('#tl').innerHTML = soon + rel;
   $('#liveTag').textContent = ver(DATA.notes[0].v) + ' live now';
   $('#stats').innerHTML = `<div class="stat"><b>${DATA.stats.updates}</b><span>updates since launch</span></div><div class="stat"><b>${DATA.stats.fixedReports}</b><span>reported bugs fixed</span></div>`;
 }
-$('#tl').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; const box = $('#fx' + b.dataset.fx), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); box.hidden = !open; });
+document.addEventListener('keydown', e => { const f = document.querySelector('.shotfull'); if (e.key === 'Escape' && f) f.remove(); });
+$('#tl').addEventListener('click', e => {
+  const im = e.target.closest('.shotin'); if (im) { const w = document.createElement('div'); w.className = 'shotfull'; w.innerHTML = `<img src="${im.querySelector('img').src}" alt="">`; w.onclick = () => w.remove(); document.body.append(w); return; }
+  const sb = e.target.closest('.seeit'); if (sb) { const li = sb.closest('li'), was = li.querySelector('.shotin');
+    $('#tl').querySelectorAll('.shotin').forEach(x => x.remove()); $('#tl').querySelectorAll('.seeit').forEach(x => { x.setAttribute('aria-expanded', 'false'); x.lastChild.textContent = 'See it'; });
+    if (!was) { const f = document.createElement('button'); f.type = 'button'; f.className = 'shotin'; f.innerHTML = `<img src="${sb.dataset.shot}" alt="" loading="lazy">`; li.append(f); sb.setAttribute('aria-expanded', 'true'); sb.lastChild.textContent = 'Hide'; }
+    return; }
+  const b = e.target.closest('[data-fx]'); if (!b) return; const box = $('#fx' + b.dataset.fx), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); box.hidden = !open; });
 
 /* planned: icon cards with upvotes, groups open into a pill per choice; sorted by votes */
 const n = id => (counts[id] || 0);

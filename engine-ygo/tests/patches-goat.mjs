@@ -151,3 +151,75 @@ report('Dark Paladin', () => {
   const gone = !H.find(g, 1, 'm', 'Dark Paladin'), drew = g.p[0].hand.length, potGy = !!H.find(g, 0, 'gy', 'Pot of Greed');
   return { ok: pal && rung && gone && drew === 0 && potGy, msg: `Paladin used ${pal}, Ring chained ${rung}, Paladin gone ${gone}, A's hand ${drew} (0 = Pot of Greed negated), Pot in GY ${potGy}` };
 });
+
+/* ---------- text-check.mjs on Goat, 2026-12-02: cards whose Goat text differs from the modern script ---------- */
+const names2 = (g, p, z) => g.p[p][z].filter(Boolean).map(c => E.name(c));
+const settle2 = (g, pick = () => false, n = 60) => { for (let i = 0; i < n && g.prompt && g.prompt.type !== 'idle'; i++) { if (pick(g)) continue; const p = g.prompt; E.act(g, p.type === 'respond' ? ['pass'] : p.type === 'yesno' ? ['n'] : p.opts.slice(0, Math.max(p.min, 1)).map(o => o.key)); } };
+const toBattle2 = g => { H.passUntil(g, p => p.type === 'idle' && p.p === 0); E.act(g, ['bp']); H.passUntil(g, p => p.type === 'idle' && p.p === 0); };
+const attack2 = (g, n, direct) => { const o = g.prompt.opts.find(o => (direct ? /^atk:\d+:d$/ : /^atk:/).test(o.key) && H.name(g, o.u) === n) || g.prompt.opts.find(o => (direct ? /^atk:\d+:d$/ : /^atk:/).test(o.key)); E.act(g, [o.key]); };
+
+// Keldo: with 1 card in the opponent's GY it doesn't activate (goatformat.com rulings); with 2 they go back to the Deck
+report('Keldo', () => {
+  const run = gy => { const g = duel({ m: ['Vorse Raider'], gy }, { m: ['Keldo'] }); toBattle2(g); attack2(g, 'Vorse Raider'); settle2(g, g => { const p = g.prompt; if (p.type === 'yesno' && p.p === 1) { E.act(g, ['y']); return true; } return false; }); return g; };
+  const one = run(['Sangan']), two = run(['Sangan', 'Giant Rat']);
+  const a1 = one.log.some(l => /activated Keldo/.test(l)), a2 = two.log.some(l => /activated Keldo/.test(l));
+  return { ok: !a1 && a2 && two.p[0].gy.length === 0, msg: `1 card in GY: activated ${a1} (want false); 2 cards: activated ${a2}, A's GY now ${names2(two, 0, 'gy')} (want empty)` };
+});
+
+// The Secret of the Bandit: "your opponent discards 1 random card" is a discard (Goat text); and per goatformat.com it can target a
+// face-down monster, which still makes the opponent discard once it attacks face-up
+report('The Secret of the Bandit', () => {
+  const run = pos => { const g = duel({ m: [{ n: 'Vorse Raider', pos }], hand: ['The Secret of the Bandit'] }, { hand: ['Sangan'] });
+    H.passUntil(g, p => p.type === 'idle'); const a = actOpt(g, 'The Secret of the Bandit'); if (!a) return { g, act: false };
+    E.act(g, [a.key]); settle2(g, g => { const p = g.prompt; if (p.p === 0 && p.type === 'pick') { E.act(g, [p.opts[0].key]); return true; } return false; });
+    H.passUntil(g, p => p.type === 'idle' && p.p === 0);
+    if (pos === 'set') { const f = g.prompt.opts.find(o => /^flip:|^fs:|^pos:/.test(o.key) && H.name(g, o.u) === 'Vorse Raider'); if (f) { E.act(g, [f.key]); settle2(g); H.passUntil(g, p => p.type === 'idle' && p.p === 0); } }
+    E.act(g, ['bp']); H.passUntil(g, p => p.type === 'idle' && p.p === 0); attack2(g, 'Vorse Raider', true); settle2(g);
+    return { g, act: true, disc: g.log.some(l => /discarded Sangan/.test(l)) }; };
+  const up = run('atk'), down = run('set');
+  return { ok: up.act && up.disc && down.act && down.disc, msg: `face-up target: activated ${up.act}, Sangan logged as discarded ${up.disc} (want true); face-down target: activated ${down.act}, discarded ${down.disc} (want true)` };
+});
+
+// Spirit's Invitation: when your Spirit monster returns to the hand, you pick which of the opponent's monsters goes back (Goat text)
+report("Spirit's Invitation", () => {
+  const g = duel({ hand: ['Asura Priest'], st: [{ n: "Spirit's Invitation", pos: 'set' }] }, { m: ['Mystic Tomato', 'Vorse Raider'] });
+  H.passUntil(g, p => p.type === 'idle'); let picker = null;
+  E.act(g, [actOpt(g, "Spirit's Invitation").key]); settle2(g); H.passUntil(g, p => p.type === 'idle' && p.p === 0);
+  E.act(g, [g.prompt.opts.find(o => /^ns:/.test(o.key) && H.name(g, o.u) === 'Asura Priest').key]); settle2(g); H.passUntil(g, p => p.type === 'idle' && p.p === 0);
+  E.act(g, [g.prompt.opts.find(o => o.key === 'end').key]);
+  settle2(g, g => { const p = g.prompt; if (p.type === 'pick' && p.opts.some(o => H.name(g, o.u) === 'Vorse Raider')) { picker = p.p; E.act(g, [p.opts.find(o => H.name(g, o.u) === 'Vorse Raider').key]); return true; } return false; }, 80);
+  const back = names2(g, 1, 'hand').includes('Vorse Raider'), stays = names2(g, 1, 'm').includes('Mystic Tomato');
+  return { ok: picker === 0 && back && stays, msg: `picked by player ${picker} (want 0), Vorse Raider back in hand ${back}, Mystic Tomato stays ${stays}` };
+});
+
+// Horus the Black Flame Dragon LV4 (goatformat.com rulings): it destroys a monster by battle, is banished by Interdimensional Matter
+// Transporter, comes back in the End Phase, and can still level up into LV6
+report('Horus the Black Flame Dragon LV4', () => {
+  const g = duel({ m: ['Horus the Black Flame Dragon LV4'], st: [{ n: 'Interdimensional Matter Transporter', pos: 'set' }], deckTop: ['Horus the Black Flame Dragon LV6', ...filler] }, { m: ['Sangan'] });
+  g.p[0].st.forEach(c => { if (c) c.turnIn = -1; });
+  toBattle2(g); attack2(g, 'Horus the Black Flame Dragon LV4'); settle2(g); H.passUntil(g, p => p.type === 'idle' && p.p === 0);
+  const killed = names2(g, 1, 'gy').includes('Sangan');
+  const imt = actOpt(g, 'Interdimensional Matter Transporter'); let banished = false, offered = false;
+  if (imt) { E.act(g, [imt.key]); settle2(g, g => { const p = g.prompt; if (p.type === 'pick' && p.p === 0) { const o = p.opts.find(o => H.name(g, o.u) === 'Horus the Black Flame Dragon LV4'); if (o) { E.act(g, [o.key]); return true; } } return false; }); banished = names2(g, 0, 'ban').includes('Horus the Black Flame Dragon LV4'); H.passUntil(g, p => p.type === 'idle' && p.p === 0); }
+  for (let i = 0; i < 3 && g.prompt && g.prompt.type === 'idle' && g.prompt.p === 0; i++) { const o = g.prompt.opts.find(o => o.key === 'end') || g.prompt.opts.find(o => o.key === 'endbp'); if (!o) break; const k = o.key; E.act(g, [k]); if (k === 'end') break; settle2(g); }
+  settle2(g, g => { const p = g.prompt; if (p.p === 0 && ((p.type === 'yesno' && /Horus/.test(p.text || '')) || ((p.type === 'respond' || p.type === 'idle') && actOpt(g, 'Horus the Black Flame Dragon LV4')))) { offered = true; E.act(g, [p.type === 'yesno' ? 'y' : actOpt(g, 'Horus the Black Flame Dragon LV4').key]); return true; } return false; }, 80);
+  const lv6 = names2(g, 0, 'm').includes('Horus the Black Flame Dragon LV6');
+  return { ok: killed && banished && offered && lv6, msg: `Sangan destroyed ${killed}, Horus banished by IMT ${banished}, level-up offered after it came back ${offered} (want true), LV6 on the field ${lv6}` };
+});
+
+// Michizure (a player's report, 2026-12-03: "Michizure doesn't work"): it plays as its Goat-era version. goatformat.com rulings: it can
+// be activated when a monster of yours is sent from the field to the GY by an effect, but not in the Damage Step, not after a battle,
+// and not in response to a Tribute; it needs a monster on the field to target
+report('Michizure', () => {
+  const setup = (a, b, first = 0) => { const g = duel(a, b); if (first) { /* not used */ } return g; };
+  const sees = (g, n = 80) => { for (let i = 0; i < n && g.prompt; i++) { const p = g.prompt; if (p.p === 1 && p.opts && p.opts.some(o => /^a:/.test(o.key) && H.name(g, o.u) === 'Michizure')) return true; if (p.type === 'idle' && p.p === 0 && i > 0) return false; E.act(g, p.type === 'respond' ? ['pass'] : p.type === 'yesno' ? ['n'] : p.opts.slice(0, Math.max(p.min, 1)).map(o => o.key)); } return false; };
+  // effect: A's Fissure destroys B's Mystic Tomato (lowest ATK); Vorse Raider is left to target
+  const g1 = setup({ hand: ['Fissure'] }, { m: ['Vorse Raider', 'Mystic Tomato'], st: [{ n: 'Michizure', pos: 'set' }] });
+  H.passUntil(g1, p => p.type === 'idle' && p.p === 0); E.act(g1, [actOpt(g1, 'Fissure').key]);
+  const eff = sees(g1); let destroyed = false;
+  if (eff) { E.act(g1, [g1.prompt.opts.find(o => /^a:/.test(o.key) && H.name(g1, o.u) === 'Michizure').key]); settle2(g1, g => { const p = g.prompt; if (p.type === 'pick' && p.p === 1) { const o = p.opts.find(o => H.name(g, o.u) === 'Vorse Raider'); if (o) { E.act(g, [o.key]); return true; } } return false; }); destroyed = names2(g1, 1, 'gy').includes('Vorse Raider'); }
+  // battle: Summoned Skull destroys Vorse Raider; Skull is a target, but Michizure isn't offered
+  const g2 = setup({ m: ['Summoned Skull'] }, { m: ['Vorse Raider'], st: [{ n: 'Michizure', pos: 'set' }] });
+  toBattle2(g2); attack2(g2, 'Summoned Skull'); const bat = sees(g2);
+  return { ok: eff && destroyed && !bat, msg: `after Fissure: offered ${eff} (want true), destroyed Vorse Raider ${destroyed} (want true); after a battle: offered ${bat} (want false)` };
+});

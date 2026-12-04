@@ -159,3 +159,94 @@ report('Mausoleum of the Emperor', () => {
   const [a, ea] = lp(true), [b, eb] = lp(false);
   return { ok: a === 7000 && b === 6000 && ea && eb, msg: `LP after: ${a} with an opposing monster (want 7000), ${b} without (want 6000); summoned ${ea}/${eb}` };
 });
+
+// A Wingbeat of Giant Dragon (shared cards check, 2026-12-02): returning the Dragon is the cost. Solemn Judgment negates it: the
+// Red-Eyes is still back in hand and their Set Mirror Force stays.
+report('A Wingbeat of Giant Dragon', () => {
+  const g = duel({ m: ['Red-Eyes Black Dragon'], hand: ['A Wingbeat of Giant Dragon'] }, { st: [{ n: 'Solemn Judgment', pos: 'set' }, { n: 'Mirror Force', pos: 'set' }] });
+  H.passUntil(g, p => p.type === 'idle');
+  const a = g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'A Wingbeat of Giant Dragon'); if (!a) throw new Error('not offered: ' + H.show(g));
+  E.act(g, [a.key]); let sj = false;
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) {
+    const p = g.prompt, o = p.p === 1 && p.type === 'respond' && p.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Solemn Judgment');
+    if (o && !sj) { sj = true; E.act(g, [o.key]); continue; }
+    E.act(g, [p.type === 'respond' ? 'pass' : p.type === 'yesno' ? 'y' : p.opts[0].key]);
+  }
+  const back = !!H.find(g, 0, 'hand', 'Red-Eyes Black Dragon'), mf = !!g.p[1].st.find(c => c && E.name(c) === 'Mirror Force');
+  return { ok: sj && back && mf, msg: `Solemn chained ${sj}; Red-Eyes back in hand ${back} (want true); Mirror Force stays ${mf} (want true)` };
+});
+
+// Burning Land (shared cards check, 2026-12-02): Edison text "If there are any Field Spell Cards on the field, destroy them", so it can be
+// activated with no Field Spell on the field; the Goat version needs one.
+report('Burning Land', () => {
+  const g = duel({ hand: ['Burning Land'] }, {});
+  const a = g.prompt && g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Burning Land');
+  return { ok: !!a, msg: `offered with no Field Spell on the field: ${!!a} (want true)` };
+});
+
+// YGOPro's Goat-era versions ported to Edison (shared cards, 2026-12-03). A floater activates even with nothing left to summon (Edison
+// rulings for Sangan, Witch of the Black Forest and Gravekeeper's Spy): Mystic Tomato destroyed by battle with no DARK in the Deck.
+report('Mystic Tomato (no DARK in the Deck)', () => {
+  const g = E.newDuel({ decks: [H.deck(), H.deck()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], board: [{ deckTop: ['Vorse Raider', 'Vorse Raider', 'Vorse Raider'], m: ['Mystic Tomato'] }, { deckTop: filler, m: ['Vorse Raider'] }] });
+  H.passUntil(g, p => p.type === 'idle'); E.act(g, ['bp']); H.passUntil(g, p => p.type === 'idle' && p.p === 0);
+  E.act(g, [g.prompt.opts.find(o => /^atk:/.test(o.key)).key]); let offered = false;
+  for (let i = 0; i < 30 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) { const p = g.prompt;
+    if (p.p === 0 && ((p.type === 'yesno' && /Mystic Tomato/.test(p.text)) || (p.opts || []).some(o => /^a:/.test(o.key) && H.name(g, o.u) === 'Mystic Tomato'))) offered = true;
+    E.act(g, [p.type === 'respond' ? 'pass' : p.type === 'yesno' ? 'y' : p.opts[0].key]); }
+  return { ok: offered, msg: `its effect offered with no DARK in the Deck: ${offered} (want true)` };
+});
+// Gravekeeper's Spy flipped with no Gravekeeper's in the Deck: its mandatory Flip effect still activates (Edison ruling)
+report("Gravekeeper's Spy (no Gravekeeper's in the Deck)", () => {
+  const g = E.newDuel({ decks: [H.deck(), H.deck()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], board: [{ deckTop: filler, m: [{ n: "Gravekeeper's Spy", pos: 'set' }] }, { deckTop: filler }] });
+  H.passUntil(g, p => p.type === 'idle'); const f = g.prompt.opts.find(o => /^flip:|^pos:/.test(o.key) && H.name(g, o.u) === "Gravekeeper's Spy");
+  if (!f) throw new Error('no Flip Summon: ' + H.show(g)); E.act(g, [f.key]);
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'y' : g.prompt.opts[0].key]);
+  const act = g.log.some(l => /activated Gravekeeper's Spy/.test(l));
+  return { ok: act, msg: `Flip effect activated with no Gravekeeper's in the Deck: ${act} (want true)` };
+});
+// Super Rejuvenation counts the opponent's Dragon you Tribute with Soul Exchange (Edison ruling). The modern script does; YGOPro's
+// Goat-era version credits it to the Dragon's controller instead, so it is not ported
+report('Super Rejuvenation (Soul Exchange)', () => {
+  const g = duel({ hand: ['Soul Exchange', 'Super Rejuvenation', 'Caius the Shadow Monarch'], deckTop: ['Vorse Raider', 'Vorse Raider', 'Vorse Raider'] }, { m: ['Luster Dragon'] });
+  H.passUntil(g, p => p.type === 'idle');
+  const a = g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Super Rejuvenation'); E.act(g, [a.key]);
+  for (let i = 0; i < 10 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'y' : g.prompt.opts[0].key]);
+  const se = g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Soul Exchange'); E.act(g, [se.key]);
+  for (let i = 0; i < 10 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) { const p = g.prompt; if (p.type === 'pick') { E.act(g, [(p.opts.find(o => H.name(g, o.u) === 'Luster Dragon') || p.opts[0]).key]); continue; } E.act(g, [p.type === 'respond' ? 'pass' : p.type === 'yesno' ? 'y' : p.opts[0].key]); }
+  const ns = g.prompt.opts.find(o => /^ns:/.test(o.key) && H.name(g, o.u) === 'Caius the Shadow Monarch'); E.act(g, [ns.key]);
+  for (let i = 0; i < 10 && g.prompt && g.prompt.type === 'pick'; i++) E.act(g, [(g.prompt.opts.find(o => H.name(g, o.u) === 'Luster Dragon') || g.prompt.opts[0]).key]);
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'n' : g.prompt.opts[0].key]);
+  const deck0 = g.p[0].deck.length; E.act(g, ['end']);
+  for (let i = 0; i < 30 && g.prompt && g.tp === 0; i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'y' : g.prompt.opts[0].key]);
+  const drew = deck0 - g.p[0].deck.length;
+  return { ok: drew === 1, msg: `drew ${drew} in the End Phase for the Tributed Luster Dragon (want 1)` };
+});
+
+// Levia-Dragon - Daedalus (shared cards check, 2026-12-03): flipped face-down by Book of Moon in response, it still isn't destroyed by its
+// own effect (Edison ruling)
+report('Levia-Dragon - Daedalus (Book of Moon in response)', () => {
+  const g = duel({ m: ['Levia-Dragon - Daedalus'], fz: 'Umi' }, { m: ['Vorse Raider'], st: [{ n: 'Book of Moon', pos: 'set' }] });
+  H.passUntil(g, p => p.type === 'idle');
+  const a = g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Levia-Dragon - Daedalus'); if (!a) throw new Error('not offered: ' + H.show(g));
+  E.act(g, [a.key]); let book = false;
+  for (let i = 0; i < 30 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) { const p = g.prompt;
+    const o = p.p === 1 && p.type === 'respond' && p.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Book of Moon');
+    if (o && !book) { book = true; E.act(g, [o.key]); continue; }
+    if (p.type === 'pick' && p.p === 1) { E.act(g, [(p.opts.find(o => H.name(g, o.u) === 'Levia-Dragon - Daedalus') || p.opts[0]).key]); continue; }
+    E.act(g, [p.type === 'respond' ? 'pass' : p.type === 'yesno' ? 'y' : p.opts[0].key]); }
+  const stays = !!g.p[0].m.find(c => c && E.name(c) === 'Levia-Dragon - Daedalus'), vorse = !!g.p[1].m.find(c => c && E.name(c) === 'Vorse Raider');
+  return { ok: book && stays && !vorse, msg: `Book of Moon chained ${book}; Daedalus stays ${stays} (want true); Vorse Raider destroyed ${!vorse} (want true)` };
+});
+// Crimson Sentry (shared cards check, 2026-12-03): used before the battle, it returns your next monster destroyed by battle this turn
+// (Edison ruling: "can be activated before or after your monster(s) are destroyed in battle, similar to Last Will")
+report('Crimson Sentry (before the battle)', () => {
+  const g = duel({ m: ['Crimson Sentry', 'Mystic Tomato'] }, { m: ['Vorse Raider'] });
+  H.passUntil(g, p => p.type === 'idle');
+  const a = g.prompt.opts.find(o => o.kind === 'act' && H.name(g, o.u) === 'Crimson Sentry'); if (!a) throw new Error('not offered before a battle: ' + H.show(g));
+  E.act(g, [a.key]);
+  for (let i = 0; i < 20 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? 'y' : g.prompt.opts[0].key]);
+  E.act(g, ['bp']); H.passUntil(g, p => p.type === 'idle' && p.p === 0); E.act(g, [g.prompt.opts.find(o => /^atk:/.test(o.key)).key]);
+  for (let i = 0; i < 40 && g.prompt && !(g.prompt.type === 'idle' && g.prompt.p === 0); i++) E.act(g, [g.prompt.type === 'respond' ? 'pass' : g.prompt.type === 'yesno' ? (/Mystic Tomato/.test(g.prompt.text) ? 'n' : 'y') : g.prompt.opts[0].key]);
+  const back = g.p[0].deck.some(c => E.name(c) === 'Mystic Tomato') && !g.p[0].gy.some(c => E.name(c) === 'Mystic Tomato');
+  return { ok: back, msg: `Mystic Tomato destroyed by battle went back to the Deck: ${back} (want true)` };
+});

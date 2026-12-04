@@ -604,5 +604,44 @@ T('FUS2. Future Fusion: the player picks each material card, not a list of combi
   ok(inZ(g, 0, 'gy', 'Cyber Dragon') && inZ(g, 0, 'gy', 'Machina Fortress'), 'the picked Machina Fortress went with Cyber Dragon');
 });
 
+T('DRAW1. Neither player can draw (Card Destruction with both Decks empty): the duel ends in a draw without crashing (a random Goat duel, 2026-12-02)', () => {
+  useFmt('goat'); try {
+    const g = E.newDuel({ decks: [{ name: 'a', main: [], extra: [] }, { name: 'b', main: [], extra: [] }], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'],
+      board: [{ hand: ['Card Destruction', 'Mystic Tomato'] }, { hand: ['Mystic Tomato'] }] });
+    for (let i = 0; i < 10 && g.prompt && g.prompt.type !== 'idle'; i++) E.act(g, g.prompt.type === 'respond' ? ['pass'] : ['n']);
+    E.act(g, [g.prompt.opts.find(o => /^a:/.test(o.key)).key]);
+    for (let i = 0; i < 30 && g.prompt && g.winner == null; i++) E.act(g, g.prompt.type === 'respond' ? ['pass'] : g.prompt.type === 'yesno' ? ['n'] : g.prompt.opts.slice(0, Math.max(g.prompt.min, 1)).map(o => o.key));
+    ok(g.winner === -1 && /Neither player could draw/.test(g.why || ''), `DRAW1: winner ${g.winner}, "${g.why}"`);
+  } finally { useFmt('edison'); }
+});
+
+T('TRIB2. A monster worth 2 Tributes can pay for a Level 7+ alone: Kaiser Sea Horse for Blue-Eyes (a player\'s report R-1097, 2026-12-03)', () => {
+  useFmt('goat'); try {
+    const gd = () => ({ deck0: mk(Array(40).fill('Mystic Tomato')), deck1: mk(Array(40).fill('Mystic Tomato')) });
+    const g = duel([{ hand: ['Blue-Eyes White Dragon'], m: ['Neo the Magic Swordsman', 'Kaiser Sea Horse'] }, {}], gd());
+    const o = g.prompt.opts.find(o => /Tribute Summon/.test(o.label)); E.act(g, [o.key]);
+    for (let i = 0; i < 6 && g.prompt && !(g.prompt.type === 'pick' && /Tribute/.test(g.prompt.text)); i++) E.act(g, g.prompt.type === 'yesno' ? ['y'] : [g.prompt.opts[0].key]);
+    const pk = g.prompt, sh = pk.opts.find(x => /Kaiser/.test(x.label)); E.act(g, [sh.key]);
+    for (let i = 0; i < 6 && g.prompt && g.prompt.type !== 'idle'; i++) E.act(g, g.prompt.type === 'respond' ? ['pass'] : g.prompt.type === 'yesno' ? ['n'] : [g.prompt.opts[0].key]);
+    const f = g.p[0].m.filter(Boolean).map(c => E.name(c));
+    ok(pk.min === 1 && f.includes('Blue-Eyes White Dragon') && f.includes('Neo the Magic Swordsman'), `TRIB2: pick min ${pk.min}; field ${f.join(', ')}`);
+  } finally { useFmt('edison'); }
+});
+T('CANCEL1. A pick the core lets you cancel offers Cancel: backing out of a Tribute, and out of an Equip Spell\'s target (players\' reports R-1098, R-1102, 2026-12-03)', () => {
+  useFmt('goat'); try {
+    const gd = () => ({ deck0: mk(Array(40).fill('Mystic Tomato')), deck1: mk(Array(40).fill('Mystic Tomato')) });
+    let g = duel([{ hand: ['Blue-Eyes White Dragon'], m: ['Neo the Magic Swordsman', 'Kaiser Sea Horse'] }, {}], gd());
+    E.act(g, [g.prompt.opts.find(o => /Tribute Summon/.test(o.label)).key]);
+    for (let i = 0; i < 6 && g.prompt && !(g.prompt.type === 'pick' && /Tribute/.test(g.prompt.text)); i++) E.act(g, g.prompt.type === 'yesno' ? ['y'] : [g.prompt.opts[0].key]);
+    const c1 = !!g.prompt.cancel; E.act(g, ['cancel']); const back1 = g.prompt.type === 'idle' && g.p[0].hand.some(c => E.name(c) === 'Blue-Eyes White Dragon');
+    g = duel([{ hand: ['Horn of the Unicorn'], m: ['Neo the Magic Swordsman'] }, { m: ['Kaiser Sea Horse'] }], gd());
+    const a = g.prompt.opts.find(o => /^a:/.test(o.key)); E.act(g, [a.key]);
+    for (let i = 0; i < 6 && g.prompt && g.prompt.type !== 'pick'; i++) E.act(g, g.prompt.type === 'yesno' ? ['y'] : [g.prompt.opts[0].key]);
+    // the core won't cancel an Equip Spell's target once it is activated (the rules), so the pick says back: true and the game undoes the play
+    const c2 = !!(g.prompt && g.prompt.type === 'pick' && !g.prompt.cancel && g.prompt.back);
+    ok(c1 && back1 && c2, `CANCEL1: Tribute cancel offered ${c1}, back to the hand ${back1}; Horn's target can be backed out of (back) ${c2}`);
+  } finally { useFmt('edison'); }
+});
+
 console.log(fails ? `\n${fails} failed (each FAIL above is a real difference, kept on purpose: see the triage notes)` : '\nAll ported root-cause guards passed on YGOPro.');
 process.exit(fails ? 1 : 0);

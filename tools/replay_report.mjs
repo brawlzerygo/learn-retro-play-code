@@ -23,7 +23,7 @@ else { ctx = { console, Math, Date }; ctx.window = ctx; ctx.self = ctx; vm.creat
 const E = ctx.EdisonEngine; E.init(ctx.FORMATS[r.format].cards, { format: r.format });
 const now = (fs.readFileSync(path.join(PLAY, 'index.html'), 'utf8').match(/game\.js\?v=(\d+)/) || [])[1];
 if (now && +now !== r.v) console.log(`NOTE: report made on version ${r.v}, this code is ${now}: replay may differ (check out that version if it does).`);
-const g = E.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1 });
+const g = E.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1, nofind: !!r.nofind, ftfSeat: r.nofind ? 0 : undefined });
 for (let i = 0; i < N; i++) { try { E.act(g, r.history[i], r.pzs && r.pzs[i]); } catch (e) { console.log(`stopped at move ${i}: ${e.message}`); break; } }
 console.log(g.log.slice(-40).join('\n'));
 const nm = c => c ? `${E.name(c)}${c.pos === 'set' ? ' (set)' : c.pos === 'def' ? ' (def)' : ''}` : '-';

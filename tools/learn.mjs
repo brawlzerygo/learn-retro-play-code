@@ -101,7 +101,7 @@ for (const f of fs.readdirSync(RAW)) {
   const rec = { id: row.id, format: r.format, level: row.level, result: row.result, why: row.why, pid: row.pid, first: r.first || 0, engine: isY ? 'ygo' : 'old', spots: [], story: [], dec: [], err: null, eng: engName, sv: SV };
   try {
     if (C.__fmt !== r.format) { EE.init(C.FORMATS[r.format].cards, { format: r.format }); C.__fmt = r.format; }
-    const g = EE.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1 });
+    const g = EE.newDuel({ decks: r.decks, seed: r.seed, first: r.first, names: ['You', 'Computer'], askPos: true, standbyWin: !!r.standbyWin, drawWin: !!r.drawWin, board: r.board || undefined, yv: r.yv || 1, nofind: !!r.nofind, ftfSeat: r.nofind ? 0 : undefined });
     const nameOf = u => { for (const P of g.p) for (const z of ['hand', 'm', 'st', 'gy', 'ban', 'deck', 'extra']) for (const c of (P[z] || [])) if (c && c.u === u) return EE.name(c); return null; };
     let turn = -1; const mark = () => { if (g.turnNo !== turn) { turn = g.turnNo; rec.story.push({ t: g.turnNo, tp: g.tp, s: [snap(g, 0), snap(g, 1)] }); } };
     for (let i = 0; i < r.history.length; i++) {

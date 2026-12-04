@@ -104,10 +104,18 @@ function lineVar(a, t, p) {
 const ATTR = { DARK: '#9b5de5', LIGHT: '#ffd86a', EARTH: '#c98a4a', WATER: '#3aa8ff', FIRE: '#ff5a2a', WIND: '#47d47a', DIVINE: '#ffe27a' };
 const colorOf = id => { const r = rec(fmt(), id); return r && ATTR[r.a] ? ATTR[r.a] : r && r.k === 'spell' ? '#2fbf8f' : r && r.k === 'trap' ? '#d04fa0' : '#ff8a3d'; };
 const nameOf = id => { const r = rec(fmt(), id); return r ? r.n : ''; };
+/* a long name in the summon cut-in fits its band (game-design's duel batch 2a, 2026-12-02): at most 2 lines, stepping the size down from
+   the normal one to a floor of 60%, the same way fitBtn fits button text */
+function fitName(b) {
+  if (!b) return; const base = parseFloat(getComputedStyle(b).fontSize); b.style.fontSize = '';
+  for (let k = 1; k >= 0.6; k -= 0.04) { b.style.fontSize = (base * k).toFixed(1) + 'px'; const lh = parseFloat(getComputedStyle(b).lineHeight) || base * k * 0.9;
+    if (b.scrollWidth <= b.clientWidth + 1 && b.offsetHeight <= lh * 2 + 2) return; }
+}
 const el = (cls, html = '', style = '') => { const d = document.createElement('div'); d.className = 'fx ' + cls; d.innerHTML = html; if (style) d.style.cssText = style; L.appendChild(d); return d; };
 const kill = (d, ms) => setTimeout(() => d.remove(), ms);
 const scr = u => T.cardScreen(u) || null;
-let comboN = 0, comboT = 0;
+let comboN = 0, comboT = 0, CUT = 'big';
+export function setCutins(v) { CUT = v || 'big'; }   // Settings > Summon cut-ins: big | all | off
 
 /* ---------- the camera push (Cinematic): the backdrop, the 3D table and the badges scale together, so cards stay on the painted mat ---------- */
 const CAM = () => ['#scene', '#gl', '#ov'].map(s => document.querySelector(s)).filter(Boolean);
@@ -127,7 +135,11 @@ function ambient() {
 
 /* ---------- summons ---------- */
 export async function summon(u, id, how, p) {
-  if (!on()) return; const pt = scr(u), name = nameOf(id), col = colorOf(id), big = ['synchro', 'fusion', 'ritual', 'special', 'tribute'].includes(how);
+  if (!on()) return; const pt = scr(u), name = nameOf(id), col = colorOf(id), r0 = rec(fmt(), id) || {};
+  /* the big cut-in (a player's report, 2026-12-03: it covered the board on phones for a Level 3 Test Tiger): by default only Synchro, Fusion,
+     Ritual and Tribute Summons and Special Summons of Level 7+ or 2500+ ATK; Settings > Summon cut-ins can show every summon or none */
+  const bigMon = (+r0.lv || 0) >= 7 || (+r0.atk || 0) >= 2500;
+  const big = CUT === 'off' ? false : CUT === 'all' ? ['synchro', 'fusion', 'ritual', 'special', 'tribute'].includes(how) : ['synchro', 'fusion', 'ritual', 'tribute'].includes(how) || (how === 'special' && bigMon);
   const label = { normal: 'Normal Summon', tribute: 'Tribute Summon', special: 'Special Summon', synchro: 'Synchro Summon', fusion: 'Fusion Summon', ritual: 'Ritual Summon', flip: 'Flip Summon', gemini: 'Gemini Summon' }[how] || 'Summon';
   if (STYLE === 'a') {   // a lower-third with the card art, and a ring on the card
     const d = el(`l3 ${p ? 'op' : ''}`, `<div class="l3-art" style="background-image:url(${artUrl(id)})"></div><div class="l3-t"><span>${label}</span><b>${name}</b></div>`, `--c:${col}`); kill(d, 2200);
@@ -137,10 +149,16 @@ export async function summon(u, id, how, p) {
   if (STYLE === 'b') {   // big: letterbox, push in, a full-width art cut-in with the name; normal: a gentle push and a name card
     if (big) {
       letterbox(true); push(pt, 1.14, 600);
-      const d = el('cutin', `<div class="ci-band" style="--c:${col}"><div class="ci-art" style="background-image:url(${artUrl(id)})"></div><div class="ci-t"><span>${label}</span><b>${name}</b></div><i class="ci-sweep"></i></div>`); kill(d, 1900);
+      /* the cream cut-in (Zack, 2026-12-03: "I love the special summon UI"; play/mockups/duel-2b/BUILD_SPEC.md): stripes, the kind of summon,
+         the name and stats, and the monster's art-only crop filling the right side (top of the plate on phones) and fading into the cream */
+      const r = rec(fmt(), id) || {}, crop = (self.TILE_ART && self.TILE_ART.includes(+id)) || (self.CUT_ART && self.CUT_ART.includes(+id));
+      const art = crop ? `background:url(assets/art/${id}.webp) 50% 30%/cover no-repeat` : `background:url(${artUrl(id)}) 50% 37.7%/132.8% auto no-repeat`;
+      const stats = r.atk != null ? `ATK ${r.atk} · DEF ${r.def ?? '?'}${r.lv ? ` · Level ${r.lv}` : ''}` : '';
+      const d = el(`cutin2 ${p ? 'op' : ''}`, `<div class="c2"><div class="c2a" style="${art}"></div><i class="c2s"></i><div class="c2t"><span>${p ? 'Computer · ' : ''}${label}</span><b>${name}</b>${stats ? `<small>${stats}</small>` : ''}</div></div>`); kill(d, 1900); fitName(d.querySelector('.c2t b'));
       await sleep(1450); release(700); letterbox(false); return sleep(250);
     }
-    push(pt, 1.06, 420); const d = el('namecard', `<span>${label}</span><b>${name}</b>`, `left:${pt ? pt.x : 960}px;top:${pt ? pt.y - 150 : 400}px`); kill(d, 1500);
+    push(pt, 1.06, 420); for (const o of L.querySelectorAll('.fx.namecard')) o.remove();   // one name card at a time (Zack's fit rule, 2026-12-03)
+    const d = el('namecard', `<span>${label}</span><b>${name}</b>`, `left:${pt ? pt.x : 960}px;top:${pt ? pt.y - 150 : 400}px`); kill(d, 1500);
     await sleep(700); release(500); return;
   }
   // Arcade: a stamp and a speed-line burst in the card's color
@@ -153,7 +171,7 @@ export async function summon(u, id, how, p) {
 export async function activate(u, id, p, link) {
   if (!on() || id == null) return; const pt = scr(u), name = nameOf(id), col = colorOf(id);
   if (STYLE === 'a') { kill(el(`l3 sm ${p ? 'op' : ''}`, `<div class="l3-art" style="background-image:url(${artUrl(id)})"></div><div class="l3-t"><span>${link > 1 ? 'Chain Link ' + link : 'Activate'}</span><b>${name}</b></div>`, `--c:${col}`), 1800); return; }
-  if (STYLE === 'b') { const d = el('showcard', `<div class="sc-card" style="background-image:url(${artUrl(id)})"></div><b>${name}</b>`, `--c:${col};--x:${pt ? pt.x : 960}px;--y:${pt ? pt.y : 540}px`); kill(d, 1500); await sleep(900); return; }
+  if (STYLE === 'b') { const d = el('showcard', `<div class="sc-card" style="background-image:url(${artUrl(id)})"></div>`, `--c:${col};--x:${pt ? pt.x : 960}px;--y:${pt ? pt.y : 540}px`); kill(d, 1500); await sleep(900); return; }
   if (pt) kill(el('stamp sm', link > 1 ? `Chain ${link}!` : 'Activate!', `left:${pt.x}px;top:${pt.y - 40}px;--c:${col}`), 1100);
 }
 

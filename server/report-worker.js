@@ -10,11 +10,13 @@
 // GET /duels (optional since, format, limit up to 500, before=<id> to page back), GET /duel/<id>: read-only, for tools/duels.mjs; need the admin key (Worker secret ADMIN_KEY, the same value as
 //   LR_DUELS_KEY in learn-edison/.env).
 // GET /votes, POST /vote: roadmap upvotes (see VOTE_ITEMS).
+// POST /share, GET /share/<id>: replay share links, permanent (1.89; Zack, 2026-12-03: "make the links permanent"; table `shares` in schema.sql).
 // GET /where: the visitor's country as {"country": "US"} (Cloudflare's two-letter code, "XX" if unknown), so learnretro.com's
 //   consent.js shows the cookie banner only where the law asks for it (Zack, 2026-11-30, via analytics). No key; nothing is stored
 //   or logged (no D1 write, no IP kept).
 const ORIGINS = ['https://play.learnretro.com', 'https://learnretro.com', 'https://www.learnretro.com', 'https://brawlzerygo.github.io', 'http://localhost:8801'];
 const WINDOW = 10 * 60 * 1000;
+const SHARE_ORIGINS = ['https://play.learnretro.com', 'https://preview-play.learnretro.com', 'http://localhost:8801', 'http://localhost:8833'];   // replay share links (1.89)
 const LIMITS = { report: { bytes: 120000, perIp: 6, daily: 300 }, duel: { bytes: 250000, perIp: 40, daily: 20000 } };
 const WHERE_ORIGINS = ['https://learnretro.com', 'https://www.learnretro.com', 'https://play.learnretro.com', 'https://preview.learnretro.com', 'http://preview.learnretro.com', 'https://brawlzerygo.github.io'];
 // roadmap votes (Zack, 2026-11-30): learnretro.com/roadmap, upvote only, one vote per item per browser (a random id the browser makes;
@@ -69,7 +71,35 @@ export default {
       return out({ counts, mine });
     }
 
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    // /share answers its own preflight below (it allows the preview and localhost too); this one only allows the live game
+    if (request.method === 'OPTIONS' && path !== '/share' && !path.startsWith('/share/')) return new Response(null, { status: 204, headers: cors(origin) });
+
+    // replay share links (1.89, duel-simulator; Zack, 2026-12-02: "yes with share links"): POST /share { meta, data } -> { id }, a random
+    // 10-letter id; GET /share/<id> -> { meta, data }, kept for good (Zack, 2026-12-03). Anyone with the link can read it.
+    if (path === '/share' || path.startsWith('/share/')) {
+      const so = SHARE_ORIGINS.includes(origin) ? origin : SHARE_ORIGINS[0];
+      const sh = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin', 'Access-Control-Allow-Origin': so, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+      const out = (b, st) => new Response(JSON.stringify(b), { status: st, headers: sh });
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: sh });
+      if (request.method === 'GET' && path.startsWith('/share/')) {
+        const id = path.slice(7); if (!/^[A-Za-z0-9]{10}$/.test(id)) return out({ error: 'not found' }, 404);
+        const row = await env.DB.prepare('SELECT created, data FROM shares WHERE id = ?').bind(id).first(); if (!row) return out({ error: 'not found' }, 404);
+        return new Response(row.data, { status: 200, headers: sh });
+      }
+      if (request.method !== 'POST' || path !== '/share') return out({ error: 'not found' }, 404);
+      if (!SHARE_ORIGINS.includes(origin)) return out({ error: 'not allowed' }, 403);
+      const ip = request.headers.get('CF-Connecting-IP') || '', now = Date.now(), key = 'share' + ip, recent = (hits.get(key) || []).filter(t => now - t < WINDOW);
+      if (recent.length >= 20) return out({ error: 'too many, try again later' }, 429);
+      const raw = await request.text(); if (raw.length > 250000) return out({ error: 'too big' }, 413);
+      let r; try { r = JSON.parse(raw); } catch { return out({ error: 'bad request' }, 400); }
+      if (!r || !validDuel(r.data)) return out({ error: 'bad request' }, 400);
+      const today = new Date().toISOString().slice(0, 10);
+      if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM shares WHERE created >= ?').bind(today).first('n')) >= 5000) return out({ error: 'too many today' }, 429);
+      const m = r.meta || {}, meta = { you: s(m.you, 60), cpu: s(m.cpu, 60), fmt: s(m.fmt, 10), level: s(m.level, 20), result: s(m.result, 10), at: Number(m.at) || 0 };
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', b = crypto.getRandomValues(new Uint8Array(10)), id = [...b].map(x => abc[x % abc.length]).join('');
+      await env.DB.prepare('INSERT INTO shares (id, created, data) VALUES (?, ?, ?)').bind(id, new Date().toISOString(), JSON.stringify({ meta, data: r.data })).run();
+      recent.push(now); hits.set(key, recent); return out({ id }, 200);
+    }
 
     // reading saved duels (admin only)
     if (request.method === 'GET' && (path === '/duels' || path.startsWith('/duel/'))) {

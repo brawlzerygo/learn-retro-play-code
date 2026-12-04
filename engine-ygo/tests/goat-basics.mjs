@@ -311,5 +311,15 @@ report('Notice (Gearfried): an Equip card on Gearfried is destroyed without star
   return { ok: !chainAfter && gyNames(g, 0).includes('Blast with Chain'), msg: `Gearfried's effect went on a chain: ${chainAfter}; A GY ${gyNames(g, 0)} (want false, Blast with Chain)` };
 });
 
+/* ---------- a player's report R-1126, 2026-12-03: Black Luster Soldier attacks a Set Gravekeeper's Spy ---------- */
+// by SEGOC the Spy's mandatory flip effect is chain link 1 and BLS's optional "Attack again" comes after it; that chance must read as
+// the player's own effect (trig), not as "Respond?" to the Spy, or players pass it and lose the second attack
+report('Black Luster Soldier vs a Set Gravekeeper\'s Spy: "Attack again" is offered as your own effect', () => {
+  const g = E.newDuel({ decks: [H.deck(), H.deck()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], yv: E.defaultYv, board: [{ deckTop: filler, m: ['Black Luster Soldier - Envoy of the Beginning'] }, { deckTop: ["Gravekeeper's Spy", ...filler], m: [{ n: "Gravekeeper's Spy", pos: 'set' }] }] });
+  drive(g, idleA); E.act(g, ['bp']); drive(g, idleA); E.act(g, [g.prompt.opts.find(o => /^atk:/.test(o.key)).key]);
+  let seen = null; drive(g, g => { const p = g.prompt; if (p.p === 0 && p.type === 'respond' && p.opts.some(o => H.name(g, o.u) === 'Black Luster Soldier - Envoy of the Beginning')) { seen = { text: p.text, trig: !!p.trig }; return true; } return idleA(g); });
+  return { ok: !!seen && seen.trig && /Your effect can activate/.test(seen.text), msg: JSON.stringify(seen) };
+});
+
 console.log(`\n${pass} ok, ${bad} FAIL`);
 if (bad) process.exit(1);

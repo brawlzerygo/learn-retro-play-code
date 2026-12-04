@@ -13,7 +13,7 @@ const load = files => { const ctx = { window: {} }; vm.createContext(ctx); for (
 for (const d of ['engine', 'data', 'img']) fs.mkdirSync(path.join(PLAY, d), { recursive: true });
 
 // the computer
-fs.copyFileSync(path.join(ROOT, 'js/ai.js'), path.join(PLAY, 'engine/ai.js'));
+if (!process.env.NOAI) fs.copyFileSync(path.join(ROOT, 'js/ai.js'), path.join(PLAY, 'engine/ai.js'));   // NOAI=1: data only, leaves the computer as it is in play/
 
 // tokens: the engine's ids and their official token art (the same art the sites show)
 const TOKENS = { 'tok-sheep': [73915052, 73915053, 73915054, 73915055], 'tok-gorz': [44330099], 'tok-fluff': [15341822, 15341823] };
@@ -36,6 +36,31 @@ function pack(fmt, cardsFile, decksFile, cardsVar, decksVar, imgDir, classicFile
     for (const k of ['credit', 'url', 'player', 'event', 'place']) if (d[k]) o[k] = d[k];
     return o;
   });
+  // Edison deck tiers (Zack, 2026-12-03, game-engine's DECK_TIERS_PLAN.md, game-design's spec play/mockups/deck-tiers/): the tournament decks
+  // from TopDeck (Top 5, Competitive, Rogue, each with up to 3 versions and its meta stats), our 40 Starter lists with a line on how each
+  // plays, and the old Casual lists. The site's 55 lists stay whole for the lessons and staples; the game no longer uses them as tiers.
+  let decksOut = out;
+  if (fmt === 'edison') {
+    const rj = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'build/raw', f), 'utf8'));
+    const cur = rj('topdeck/edison-curated.json'), st = rj('starters.json');
+    const idsOf = a => (a || []).map(String).filter(id => byId.has(id));
+    const tour = cur.decks.map(d => { const vs = d.versions.map(v => ({ ...(v.name ? { name: v.name } : {}), label: v.label, player: v.player, event: v.event, date: v.date, players: v.players || null, standing: v.standing, record: v.record, main: idsOf(v.main), extra: idsOf(v.extra), side: idsOf(v.side) }))
+        .sort((x, y) => (x.standing || 99) - (y.standing || 99) || String(y.date).localeCompare(String(x.date)));   // the default is the best finish
+      vs.forEach(v => ['main', 'extra', 'side'].forEach(f => v[f].forEach(id => used.add(id))));
+      return { key: 'td:' + d.name, name: d.name, tier: d.tier, share: d.share, ...(d.first ? { first: 1 } : {}), decksInMeta: d.decksInMeta, winRate: d.winRate, topCut: d.topCut, ...(d.poster ? { poster: String(d.poster) } : {}), versions: vs, main: vs[0].main, extra: vs[0].extra, side: vs[0].side }; });
+    const lines = Object.fromEntries((st.lines ? Object.entries(st.lines) : []).concat((st.keep || []).filter(x => x && typeof x === 'object').map(x => [x.name, x.line])));
+    const keepNames = (st.keep || []).map(x => typeof x === 'string' ? x : x.name), posters = st.posters || st.poster || {};
+    const byName = new Map(out.map(o => [o.name, o]));
+    // edison-engine's beginner lists (starters.json `lists`: exactly 40 cards, Extra Deck, a line on how it plays); the site's 55 lists stay as they are
+    const SL = st.lists || {};
+    const starters = keepNames.filter(n => SL[n] || byName.has(n)).map(n => { const L = SL[n], o = byName.get(n) || { name: n };
+      if (L) { const mm = idsOf(L.main), ex = idsOf(L.extra), sd = idsOf(L.side); [mm, ex, sd].forEach(a => a.forEach(id => used.add(id))); return { name: n, key: n, tier: 'Starter', main: mm, extra: ex, side: sd.length ? sd : (o.side || []), ...(L.line || lines[n] ? { line: L.line || lines[n] } : {}), ...(posters[n] ? { poster: String(posters[n]) } : {}) }; }
+      return { ...o, key: n, tier: 'Starter', ...(lines[n] ? { line: lines[n] } : {}), ...(posters[n] ? { poster: String(posters[n]) } : {}) }; });
+    const casual = out.filter(o => o.tier === 'Casual').map(o => ({ ...o, key: 'casual:' + o.name, tier: 'Casual' }));
+    decksOut = [...tour, ...casual, ...starters];
+    console.log(`edison tiers: ${tour.length} tournament decks (${tour.reduce((n, d) => n + d.versions.length, 0)} versions), ${starters.length} Starter, ${casual.length} Casual (source ${cur.source}, ${cur.fetched})`);
+    globalThis.__tdMeta = { source: cur.source, fetched: cur.fetched, events: cur.events || null, decks: cur.decks.reduce((n, d) => n + (d.decksInMeta || 0), 0) };
+  }
   // the deck builder's pool: every card the engine can play in this format (scripted, or a Normal monster), plus every deck card
   // every card YGOPro can play in this format (engine-ygo/playable.json, written by node play/engine-ygo/playable.mjs; game-engine, 2026-12-01)
   const PLAYABLE = JSON.parse(fs.readFileSync(path.join(PLAY, 'engine-ygo/playable.json'), 'utf8'));
@@ -48,10 +73,10 @@ function pack(fmt, cardsFile, decksFile, cardsVar, decksVar, imgDir, classicFile
     if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) fs.copyFileSync(src, dst);
     arts.add(`${c.id}.webp`);
   }
-  const js = `// written by tools/sync.mjs from the ${fmt} site's data (${keep.length} cards in ${out.length} decks)\n` +
-    `self.FORMATS = self.FORMATS || {};\nself.FORMATS[${JSON.stringify(fmt)}] = ${JSON.stringify({ cards: keep, decks: out })};\n`;
+  const js = `// written by tools/sync.mjs from the ${fmt} site's data (${keep.length} cards in ${decksOut.length} decks)\n` +
+    `self.FORMATS = self.FORMATS || {};\nself.FORMATS[${JSON.stringify(fmt)}] = ${JSON.stringify({ cards: keep, decks: decksOut, ...(fmt === 'edison' && globalThis.__tdMeta ? { tdMeta: globalThis.__tdMeta } : {}) })};\n`;
   fs.writeFileSync(path.join(PLAY, 'data', `${fmt}.js`), js);
-  console.log(`${fmt}: ${keep.length} cards, ${out.length} decks, ${(js.length / 1024).toFixed(0)} KB`);
+  console.log(`${fmt}: ${keep.length} cards, ${decksOut.length} decks, ${(js.length / 1024).toFixed(0)} KB`);
 }
 pack('edison', 'data/cards.js', 'data/decks.js', 'EDISON_CARDS', 'EDISON_DECKS', 'img');
 pack('goat', 'goat/data/cards.js', 'goat/data/decks.js', 'GOAT_CARDS', 'GOAT_DECKS', 'goat/img', 'play/data/classic-cards.js');

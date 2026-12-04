@@ -153,4 +153,53 @@ if (RUN('shared')) { // shared
     const k = AI.decide(g, 0, 'tournament'); ok(/^atk:/.test(k[0]), `AI20 tournament: attacks the empty field before its Main Phase 2 Synchro (${k.join(' ')})`); }
   finally { Math.random = random; } }
 }
+if (RUN('shared')) { // shared
+// AI21: no pointless switch to Attack Position (a player's report R-1044, 2026-12-01: a Scapegoat Sheep Token turned to Attack Position for
+// no reason; it tied the best move, so every level picked it often). A Defense Position Sangan facing Airknight Parshath beats nothing
+{ E.init(F.cards, { format: 'edison' });
+  for (const lv of LV) { let bad = 0, tried = 0; for (let i = 0; i < N(lv) * 2; i++) {
+    const g = dz([{ m: [{ n: 'Sangan', pos: 'def' }], hand: [FILL] }, { m: ['Airknight Parshath'] }]); const o = optX(g, /^pos:/); if (!o) continue; tried++;
+    if (AI.decide(g, 0, lv)[0] === o.key) bad++; }
+  ok(tried && !bad, `AI21 ${lv}: no pointless switch to Attack Position (${bad} of ${tried})`); } }
+}
+if (RUN('shared')) { // shared
+// AI22: reading their Set cards (readSets, 2026-12-02, Zack: "if the player... has already played Mirror Force, it should take that into its
+// decision making"). Jinzo, then Dark Armed Dragon, then its effect, against a Set Torrential Tribute: with readSets the Set-card check looks
+// as deep as the deeper re-check, so Jinzo goes first (rubric E-SEQ-2)
+{ E.init(F.cards, { format: 'edison' }); const random = Math.random; Math.random = () => 0.5;
+  try { const g = dz([{ m: ['Gene-Warped Warwolf'], hand: ['Jinzo', 'Dark Armed Dragon'], gy: ['Blackwing - Kalut the Moon Shadow', 'Blackwing - Bora the Spear', 'Blackwing - Shura the Blue Flame'] }, { st: [{ n: 'Torrential Tribute', pos: 'set' }] }]);
+    const L = { setRisk: 1, readSets: 1 }, sc = AI.scoreMoves(g, 0, L).sort((a, b) => b.v - a.v), top = g.prompt.opts.find(o => o.key === sc[0].k[0]);
+    ok(top && /Jinzo/.test(E.name(g.p[0].hand.find(c => c.u === top.u) || {})), `AI22 readSets: Jinzo before Dark Armed Dragon into a Set Torrential (${top && top.label})`); }
+  finally { Math.random = random; } }
+// AI23: card counting: with their only Mirror Force (Limited) already in their Graveyard, Mirror Force drops out of the guesses, and the
+// computer attacks into their one Set card that it otherwise fears (Goat: the guess list is Mirror Force, Sakuretsu, Torrential)
+{ const G = ctx.FORMATS.goat; E.init(G.cards, { format: 'goat' }); const random = Math.random; Math.random = () => 0.5;
+  const gid = n => G.cards.find(c => c.n === n).id, gk = () => ({ name: 't', main: Array(40).fill(gid('Mystic Tomato')), extra: [] });
+  const gz = b => E.newDuel({ decks: [gk(), gk()], seed: 1, first: 0, noShuffle: true, names: ['A', 'B'], board: b });
+  try { const score = gy => { const g = gz([{ m: ['Jinzo #7', 'Mystic Tomato'] }, { st: [{ n: 'Mirror Force', pos: 'set' }], gy }]); E.act(g, ['bp']); passMine(g, 0);
+      const sc = AI.scoreMoves(g, 0, { readSets: 1 }), atk = sc.filter(s => /^atk:/.test(s.k[0])).reduce((m, s) => Math.max(m, s.v), -Infinity), end = (sc.find(s => s.k[0] === 'endbp') || {}).v; return atk - end; };
+    const fresh = score([]), used = score(['Mirror Force', 'Sakuretsu Armor', 'Sakuretsu Armor']);
+    ok(used > fresh, `AI23 readSets: attacking scores better once their Mirror Force and Sakuretsus are used (${Math.round(fresh)} -> ${Math.round(used)})`); }
+  finally { Math.random = random; E.init(F.cards, { format: 'edison' }); } }
+// AI24: my battling monster's Damage Step effect inside a line (dmgStep): Injection Fairy Lily attacks a 2000 ATK monster
+{ E.init(F.cards, { format: 'edison' }); const random = Math.random; Math.random = () => 0.5;
+  try { const g = dz([{ m: ['Injection Fairy Lily'] }, { m: ['Gene-Warped Warwolf'] }]); E.act(g, ['bp']); passMine(g, 0);
+    const sc = AI.scoreMoves(g, 0, { dmgStep: 1 }), atk = (sc.find(s => /^atk:/.test(s.k[0])) || {}).v, end = (sc.find(s => s.k[0] === 'endbp') || {}).v;
+    ok(atk > end, `AI24 dmgStep: Injection Fairy Lily attacks, counting her own boost (attack ${Math.round(atk)}, end battle ${Math.round(end)})`); }
+  finally { Math.random = random; } }
+}
+if (RUN('goat')) { // goat
+// AI25: a slip never plays a card that only hurts the computer (a player's report R-1099, 2026-12-03: Intermediate's slip used Tribute to
+// the Doomed with two of its own Berserk Gorillas and nothing on the other side, so it destroyed its own). Without the check the levels
+// below pick it 10 to 33 times in 200 here; with it, never.
+{ const G = ctx.FORMATS.goat; E.init(G.cards, { format: 'goat' });
+  const gid = n => G.cards.find(c => c.n === n).id, gk = () => ({ name: 't', main: Array(40).fill(gid('Mystic Tomato')), extra: [] });
+  try { for (const lv of ['beginner', 'intermediate']) { let bad = 0, n = 0;
+      for (let i = 0; i < 100; i++) {
+        const g = E.newDuel({ decks: [gk(), gk()], seed: 1 + i, first: 0, noShuffle: true, names: ['A', 'B'], board: [{ hand: ['Tribute to the Doomed', 'Nobleman of Crossout', 'Nobleman of Crossout'], m: ['Berserk Gorilla', 'Berserk Gorilla'] }, {}] });
+        const t = g.prompt.opts.find(o => /^a:/.test(o.key) && /Tribute to the Doomed/.test(E.name(g.p[0].hand.find(c => c.u === o.u) || {})));
+        if (!t) continue; n++; if (AI.decide(g, 0, lv)[0] === t.key) bad++; }
+      ok(n > 0 && !bad, `AI25 ${lv}: no slip uses Tribute to the Doomed on its own monster (${bad} of ${n})`); } }
+  finally { E.init(F.cards, { format: 'edison' }); } }
+}
 console.log(fails ? `${fails} failed` : `Computer guards passed on YGOPro (${ONLY === 'all' ? 'all' : ONLY === 'shared' ? 'shared' : 'shared + ' + ONLY}).`); process.exit(fails ? 1 : 0);

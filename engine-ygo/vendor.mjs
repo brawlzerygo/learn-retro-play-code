@@ -44,6 +44,11 @@ if (cmd === 'fetch') {
   }
   if (!APPLY) { console.log('Nothing changed. Add --apply to move to these versions (rebuild and every check, undone if a check fails).'); process.exit(0); }
   const old = JSON.stringify(VER, null, 2), done = [];
+  /* the period-text check (text-check.mjs, edison-engine 2026-12-02, Zack: "ok set it up with edison and goat engine"): a modern script whose
+   wording changes play (send vs discard, destroy, banish, Tribute, target, "you can") must not slip in with an update. The cards each
+   format already has flagged are the baseline; a card newly flagged by the update stops it, and everything is put back. */
+  const flagged = f => { sh('node', ['engine-ygo/text-check.mjs', f]); const j = JSON.parse(fs.readFileSync(path.join(HERE, `text-check-${f}.json`), 'utf8')); return new Set((j.flagged || []).map(x => x.n || x.name || JSON.stringify(x))); };
+  const before = { edison: flagged('edison'), goat: flagged('goat') };
   try {
     for (const n of ['CardScripts', 'BabelCDB']) if (next[n] && next[n] !== VER[n].commit) { git(path.join(V, SRC[n]), 'checkout', '-q', next[n]); VER[n].commit = next[n]; done.push(n); }
     if (!done.length) { console.log('Already up to date.'); process.exit(0); }
@@ -51,6 +56,9 @@ if (cmd === 'fetch') {
     console.log(sh('node', ['engine-ygo/build.mjs']).trim());
     for (const t of fs.readdirSync(path.join(HERE, 'tests')).filter(f => f.endsWith('.mjs') && !f.startsWith('_'))) { sh('node', [path.join('engine-ygo/tests', t)]); console.log(`ok   tests/${t}`); }
     for (const f of ['edison', 'goat']) { const out = sh('node', ['tools/test_worker.js', '6', f], { env: { ...process.env, QUICK: '1', ENGINE: 'ygo' } }); console.log('ok   ' + out.trim().split('\n').pop()); }
+    for (const f of ['edison', 'goat']) { const now = flagged(f), fresh = [...now].filter(n => !before[f].has(n));
+      if (fresh.length) throw new Error(`FAIL text-check ${f}: the update changes the wording of ${fresh.length} card(s) in play: ${fresh.slice(0, 8).join(', ')} (see engine-ygo/text-check-${f}.json)`);
+      console.log(`ok   text-check ${f}: ${now.size} flagged (${before[f].size} before)`); }
     console.log(`Updated ${done.join(' and ')}. Commit VERSIONS.json and the rebuilt bundles with the game's next release.`);
   } catch (e) {
     console.log('FAILED: ' + String(e.stdout || e.message).split('\n').filter(l => /FAIL|rror/.test(l)).slice(0, 8).join('\n'));
